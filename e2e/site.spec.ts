@@ -226,3 +226,69 @@ test('classic mode keeps the carousel, keyboard controls, and case-study links',
   await expect(page.getByRole('button', { name: 'carousel', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(carousel.getByRole('heading')).toHaveText('Zung Zung Sangco');
 });
+
+test('desktop project index previews the hovered row and keeps its link clickable', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/v4/#work-list');
+  const project = page.locator('#work-list a').filter({ hasText: 'Municipality of Socorro' });
+  await project.hover();
+  const preview = page.locator('.work-preview');
+  await expect(preview).toBeVisible();
+  await expect(preview.locator('img')).toHaveAttribute('src', await project.locator('source').getAttribute('srcset') ?? '');
+  await project.click();
+  await expect(page).toHaveURL(/work\/municipality-of-socorro\/$/);
+});
+
+test('carousel follows a mouse drag and snaps to the selected case study', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/v4/#work');
+  await page.getByRole('button', { name: 'carousel', exact: true }).click();
+  const viewport = page.locator('.carousel-viewport');
+  await viewport.scrollIntoViewIfNeeded();
+  const bounds = (await viewport.boundingBox())!;
+  const x = bounds.x + bounds.width / 2;
+  const y = bounds.y + bounds.height / 2;
+  const ring = viewport.locator('.carousel-ring');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x - 130, y, { steps: 8 });
+  await expect(ring).not.toHaveCSS('transform', 'none');
+  await expect(viewport).toHaveAttribute('data-dragging', 'true');
+  await page.mouse.up();
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+  await expect(viewport).toHaveAttribute('data-dragging', 'false');
+});
+
+test('touch swipe rotates the carousel and vertical swipe scrolls the page', async ({ browser }) => {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:' + (process.env.PORT || '4173') });
+  try {
+    const page = await context.newPage();
+    await page.goto('/v4/#work');
+    await page.getByRole('button', { name: 'carousel', exact: true }).click();
+    const viewport = page.locator('.carousel-viewport');
+    await viewport.scrollIntoViewIfNeeded();
+    const bounds = (await viewport.boundingBox())!;
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    const session = await context.newCDPSession(page);
+    const swipe = async (dx: number, dy: number) => {
+      await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
+      for (let step = 1; step <= 8; step++) {
+        await session.send('Input.dispatchTouchEvent', {
+          type: 'touchMove',
+          touchPoints: [{ x: x + dx * step / 8, y: y + dy * step / 8 }],
+        });
+      }
+      await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    };
+    await swipe(-120, 0);
+    await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+    const initialScroll = await page.evaluate(() => scrollY);
+    await swipe(0, -120);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(initialScroll);
+    await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+  } finally {
+    await context.close();
+  }
+});

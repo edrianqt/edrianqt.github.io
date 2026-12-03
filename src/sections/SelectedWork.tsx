@@ -15,17 +15,52 @@ function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
   const project = projects[index]!;
   const step = 360 / N;
   const move = (delta: number) => setTurn((current) => current + delta);
+  const gesture = useRef<{ id: number; startX: number; distancePerCard: number } | null>(null);
+  const [dragTurns, setDragTurns] = useState<number | null>(null);
+
+  const finishDrag = (event: React.PointerEvent<HTMLDivElement>, commit: boolean) => {
+    const drag = gesture.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    gesture.current = null;
+    setDragTurns(null);
+    const distance = drag.startX - event.clientX;
+    if (commit && Math.abs(distance) >= 24) {
+      move(Math.sign(distance) * Math.max(1, Math.round(Math.abs(distance) / drag.distancePerCard)));
+    }
+  };
 
   return (
     <section className="wrap project-carousel" aria-label="Project carousel">
-      <div className="carousel-viewport" aria-hidden="true">
-        <div className="carousel-ring" style={{ transform: 'translateZ(calc(-1 * var(--radius))) rotateY(' + (-turn * step) + 'deg)' }}>
+      <div
+        className="carousel-viewport"
+        aria-hidden="true"
+        data-dragging={dragTurns !== null}
+        onPointerDown={(event) => {
+          if (gesture.current || !event.isPrimary || event.button !== 0) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          gesture.current = {
+            id: event.pointerId,
+            startX: event.clientX,
+            distancePerCard: Math.max(100, Math.min(240, event.currentTarget.clientWidth / 2)),
+          };
+          setDragTurns(0);
+        }}
+        onPointerMove={(event) => {
+          const drag = gesture.current;
+          if (drag?.id === event.pointerId) setDragTurns((drag.startX - event.clientX) / drag.distancePerCard);
+        }}
+        onPointerUp={(event) => finishDrag(event, true)}
+        onPointerCancel={(event) => finishDrag(event, false)}
+        onLostPointerCapture={(event) => finishDrag(event, false)}
+      >
+        <div className="carousel-ring" style={{ transform: 'translateZ(calc(-1 * var(--radius))) rotateY(' + (-(turn + (dragTurns ?? 0)) * step) + 'deg)' }}>
           {projects.map((item, i) => (
-            <img key={item.slug} src={asset(item.image + '.webp')} alt="" width={1200} height={750}
+            <img key={item.slug} src={asset(item.image + '.webp')} alt="" width={1200} height={750} draggable={false}
               decoding="async" style={{ transform: 'rotateY(' + (i * step) + 'deg) translateZ(var(--radius))' }} />
           ))}
         </div>
       </div>
+      <p className="carousel-hint mono soft">Drag or swipe to rotate</p>
       <div className="carousel-caption">
         <div aria-live="polite" aria-atomic="true">
           <p className="mono soft">{index + 1} / {N} · {project.category}</p>
@@ -76,6 +111,7 @@ function useActiveIndex(track: React.RefObject<HTMLDivElement | null>, spatial: 
 
 export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection & { view: GalleryView; setView: (view: GalleryView) => void }) {
   const track = useRef<HTMLDivElement>(null);
+  const [preview, setPreview] = useState<(typeof projects)[number] | null>(null);
   const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   const spatial = view === 'spatial';
   const active = useActiveIndex(track, spatial);
@@ -206,11 +242,26 @@ export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection
             className="work-list"
             id="work-list"
             aria-labelledby="work-list-h"
+            onPointerMove={(event) => {
+              event.currentTarget.style.setProperty('--preview-x', event.clientX + 'px');
+              event.currentTarget.style.setProperty('--preview-y', event.clientY + 'px');
+            }}
+            onPointerLeave={() => setPreview(null)}
             style={{ listStyle: 'none', padding: 0, margin: 0 }}
           >
             {projects.map((q, i) => (
               <li key={q.slug}>
-                <Link className="work-row" to={href({ name: 'work', slug: q.slug })}>
+                <Link
+                  className="work-row"
+                  to={href({ name: 'work', slug: q.slug })}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType !== 'touch' && matchMedia('(any-hover: hover) and (any-pointer: fine)').matches) {
+                      setPreview(q);
+                    }
+                  }}
+                  onFocus={() => setPreview(q)}
+                  onBlur={() => setPreview(null)}
+                >
                   <span className="mono soft">{String(i + 1).padStart(2, '0')}</span>
                   <b>{q.title}</b>
                   <span className="c3 soft">{q.category}</span>
@@ -229,6 +280,12 @@ export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection
                 </Link>
               </li>
             ))}
+            {preview && (
+              <li className="work-preview" aria-hidden="true">
+                <img src={asset(preview.image + '.webp')} alt="" width={1200} height={750} />
+                <span>View</span>
+              </li>
+            )}
           </ol>
 
           <div className="clients" id="clients">
