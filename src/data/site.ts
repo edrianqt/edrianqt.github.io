@@ -49,7 +49,7 @@ export const journey: JourneyItem[] = [
     kind: 'education',
   },
   {
-    period: '2023 – 2026',
+    period: '2022 – 2026',
     title: 'Freelance Web Developer',
     org: 'Web Hive PH',
     place: 'Remote',

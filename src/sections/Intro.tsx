@@ -123,7 +123,7 @@ export function Engineer() {
             <div>
               <dt className="sr-only">Freelance</dt>
               <dd style={{ margin: 0 }}>
-                <b>2023–26</b>
+                <b>2022–26</b>
                 <span>freelance, Web Hive PH</span>
               </dd>
             </div>

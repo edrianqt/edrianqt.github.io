@@ -25,7 +25,7 @@ Every fact on the site traces to one of these sources:
 
 | Period | Role | Source |
 | --- | --- | --- |
-| 2023 – 2026 | Freelance Web Developer, Web Hive PH | P, R |
+| 2022 – 2026 | Freelance Web Developer, Web Hive PH (dates updated by Edrian, 3 Dec 2026) | P, R |
 | 2025 | SAP ABAP Developer Intern (OJT), Accenture Philippines, Accenture Training Academy, Cebu City. Material Master report for SAP MM: selection screens, validation, modular processing, SALV output, hotspot navigation to MM03, OO ABAP | R |
 | 2022 – 2026 | BS Computer Science, University of Cebu. Coursework: DSA, OOP, database systems, software engineering | P, R |
 | 2018 – 2020 | IT Support & Network Technician, Socorro | P, R |
@@ -110,4 +110,4 @@ Observation: Bank Forward, Avalon, Vanna Vans and Northern Plains Track share on
 
 ## Numbers used on the site
 
-Only countable, verified facts: 16 live sites (6 case studies + 10 client sites), 7 public repositories, 3 languages, 2023–2026 freelance period. No visitor, revenue or client-satisfaction figures exist, so none are shown.
+Only countable, verified facts: 16 live sites (6 case studies + 10 client sites), 7 public repositories, 3 languages, 2022–2026 freelance period. No visitor, revenue or client-satisfaction figures exist, so none are shown.
