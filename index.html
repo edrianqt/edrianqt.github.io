@@ -759,7 +759,7 @@ footer a:hover{color:var(--ink)}
         <div>
           <span class="eyebrow">About</span>
           <h2>I'm Edrian. I build for the places I'm from.</h2>
-          <p>I'm a Computer Science graduate of the University of Cebu and freelanced through Web Hive PH from 2023 to 2026. I've built the official website for the Municipality of Socorro, a booking site for Siargao, and the website for Post Meridiem Spirits, a cocktail company in Atlanta.</p>
+          <p>I'm a Computer Science graduate of the University of Cebu and freelanced through Web Hive PH from 2023 to 2026. I've built the official website for the Municipality of Socorro, a booking site for Siargao, the website for Post Meridiem Spirits, a cocktail company in Atlanta, and sites for a bank, an eye clinic, a law firm, an event venue and a camper van builder in the U.S.</p>
           <p class="muted">Before that I fixed networks and computers around Socorro, and I interned as an SAP ABAP developer at Accenture in Cebu. I care about sites that work on slow connections and that real staff can manage, and I offer ongoing admin support for clients who want the day-to-day handled too.</p>
         </div>
       </div>
@@ -835,7 +835,47 @@ const work = [
   {id:"alagamind", tab:"AlagaMind", title:"AlagaMind", url:"alagamind.app", href:"https://alagamind.app/",
    need:"Our University of Cebu thesis: mental wellness support in the languages people here actually speak.",
    built:["Built the conversational screens in Cebuano, Tagalog and English","Built daily mood tracking and the crisis-resource links","Ran functional and usability testing in all three languages"],
-   tags:["React","TypeScript","Python","Thesis team"], screen:"chat", img:"img/alaga-dashboard.jpg", more:"#alagamind"}
+   tags:["React","TypeScript","Python","Thesis team"], screen:"chat", img:"img/alaga-dashboard.jpg", more:"#alagamind"},
+  {id:"bhhs", tab:"BHHS", title:"Berkshire Hathaway HomeServices", url:"bhhs.com", href:"https://www.bhhs.com/",
+   need:"A national real estate network needed one front door for buyers, sellers and agents: home, agent and office search, rentals, and a free home value report.",
+   built:["Tabbed search for homes, agents, offices and rentals, with filters, plus sign in, saved properties and saved searches", "Currency and language switching and a location-aware hero", "The \"Sell Smarter\" home value report and market research sections"],
+   tags:["JavaScript", "Cloudflare", "Google Tag Manager", "Live"], screen:"book", img:"img/clients/bhhs.jpg", cs:"https://edrianqt.github.io/v3/work/bhhs/"},
+  {id:"northern-plains-track", tab:"Northern Plains Track", title:"Northern Plains Track", url:"northernplainstrack.com", href:"https://www.northernplainstrack.com/",
+   need:"A Camso track supplier needed farmers and dealers to find the right track for their exact machine and order it correctly the first time.",
+   built:["A track and wheel finder by type, brand, model and year across five industries", "A WooCommerce catalog with a B2BKing dealer login, dashboard and announcements", "English and French versions, a dealer locator and a product-number contact form"],
+   tags:["WordPress", "Elementor Pro", "WooCommerce", "Live"], screen:"book", img:"img/clients/northernplains.jpg", cs:"https://edrianqt.github.io/v3/work/northern-plains-track/"},
+  {id:"bank-forward", tab:"Bank Forward", title:"Bank Forward", url:"bankforward.com", href:"https://bankforward.com/",
+   need:"A community bank with branches across North Dakota and Minnesota needed customers to find their branch’s hours and the right number for banking, insurance, investing or tax.",
+   built:["A location selector with lobby and drive-up hours and per-service phone numbers, from structured branch data", "A Learning Center with online banking guides and video tutorials", "Contact forms with spam protection, live chat, an accessibility mode and FDIC disclosures"],
+   tags:["WordPress", "Elementor Pro", "JetEngine", "Live"], screen:"book", img:"img/clients/bankforward.jpg", cs:"https://edrianqt.github.io/v3/work/bank-forward/"},
+  {id:"stylesafe", tab:"StyleSafe", title:"StyleSafe Bath & Shower", url:"stylesafefargo.com", href:"https://www.stylesafefargo.com/",
+   need:"A Fargo bath and accessibility remodeler needed homeowners to understand many similar services and request a free quote.",
+   built:["Service pages for bath remodels, walk-in tubs, stair lifts, ramps and grab bars, each with a quote form", "A Design Resources page linking three bath designer tools", "Testimonials, gallery and projects, tuned for speed with WP Rocket on Kinsta"],
+   tags:["WordPress", "Elementor Pro", "WP Rocket", "Live"], screen:"book", img:"img/clients/stylesafe.jpg", cs:"https://edrianqt.github.io/v3/work/stylesafe/"},
+  {id:"eyes-on-45th", tab:"Eyes on 45th", title:"Eyes on 45th", url:"eyeson45th.com", href:"https://eyeson45th.com/",
+   need:"An independent Fargo eye clinic needed patients to see it offers medical and specialty eye care, not just glasses, and to book easily.",
+   built:["Specialty clinic pages for dry eye, myopia, contact lenses, macular degeneration and glaucoma", "Appointment requests and click-to-call on every page", "Doctors and careers pages with an employment application"],
+   tags:["Custom JavaScript site", "Replit", "Google Tag Manager", "Live"], screen:"book", img:"img/clients/eyeson45th.jpg", cs:"https://edrianqt.github.io/v3/work/eyes-on-45th/"},
+  {id:"avalon-events-center", tab:"Avalon Events", title:"Avalon Events Center", url:"avaloneventscenter.com", href:"https://avaloneventscenter.com/",
+   need:"A Fargo event center needed couples and planners to compare its five ballrooms and event packages and send an inquiry.",
+   built:["Pages for weddings, corporate, social and non-profit events", "Five ballroom pages from one structured template, plus menus and testimonials", "Live chat, a WeddingWire rating badge and spam-protected inquiries"],
+   tags:["WordPress", "Elementor Pro", "JetEngine", "Live"], screen:"book", img:"img/clients/avalon.jpg", cs:"https://edrianqt.github.io/v3/work/avalon-events-center/"},
+  {id:"vanna-vans", tab:"Vanna Vans", title:"Vanna Vans", url:"vannavans.com", href:"https://vannavans.com/",
+   need:"A West Fargo camper van builder needed buyers to compare eight models and request custom builds, and renters to book vans.",
+   built:["Eight model pages with per-model option forms", "Custom build, chassis specs, gallery and recent projects", "A rentals section with rates, information, testimonials and video tours"],
+   tags:["WordPress", "Elementor Pro", "JetEngine", "Live"], screen:"book", img:"img/clients/vannavans.jpg", cs:"https://edrianqt.github.io/v3/work/vanna-vans/"},
+  {id:"christensen-law", tab:"Christensen Law", title:"Christensen Law PLLC", url:"christensen-law.com", href:"https://christensen-law.com/",
+   need:"A Minneapolis law firm needed clients to find their exact legal issue and call for a free consultation.",
+   built:["Practice area pages, with sub-pages for EFTA, FCRA, FDCPA and foreclosure defense", "Attorney bios, a blog and a contact page with map", "Call Now in the header and a BBB seal"],
+   tags:["WordPress", "Elementor Pro", "Google Maps", "Live"], screen:"book", img:"img/clients/christensen.jpg", cs:"https://edrianqt.github.io/v3/work/christensen-law/"},
+  {id:"renue-health", tab:"ReNue Health", title:"ReNue Health", url:"renuehealth.com", href:"https://www.renuehealth.com/",
+   need:"A hormone therapy clinic needed patients to understand each treatment and request a consultation or start telemedicine online.",
+   built:["Treatment pages for testosterone, menopause, thyroid, HGH and more, with FAQs", "Telemedicine intake and VIP program questionnaires in Gravity Forms", "Consultation forms with reCAPTCHA and redirects for old URLs"],
+   tags:["WordPress", "Avada", "Gravity Forms", "Live"], screen:"book", img:"img/clients/renue.jpg", cs:"https://edrianqt.github.io/v3/work/renue-health/"},
+  {id:"luna-xpress", tab:"Luna Xpress", title:"Luna Xpress", url:"luna-xpress.com", href:"https://luna-xpress.com/",
+   need:"A Philippine courier needed to publish its rates, explain its services and recruit provincial franchise partners.",
+   built:["Air, sea, land and last-mile service sections", "Shipping and domestic cargo rate pages", "A franchising page and a protected contact form"],
+   tags:["WordPress", "Elementor Pro", "Ultimate Addons", "Live"], screen:"book", img:"img/clients/lunaxpress.jpg", cs:"https://edrianqt.github.io/v3/work/luna-xpress/"}
 ];
 const screens = {
   lgu:`<div class="h"></div><div class="p" style="width:80%"></div><div class="row"><div class="tile a"></div><div class="tile"></div><div class="tile"></div></div><div class="p" style="width:60%"></div><span class="pill">A+  A−  Contrast</span>`,
@@ -847,7 +887,7 @@ const frame = document.getElementById("frame"), furl = document.getElementById("
 tabs.insertAdjacentHTML("beforeend", work.map((w,i) => `<button role="tab" type="button" id="t-${w.id}" aria-controls="panel" aria-selected="${i===0}" tabindex="${i===0?0:-1}" data-i="${i}">${w.tab}</button>`).join(""));
 tabs.classList.add("has-ind");
 stack.innerHTML = work.map((w,k) => w.img
-  ? `<div class="shot-layer${k===0?" on":""}"><img src="${w.img}" alt="Homepage of ${w.title}" width="1200" height="750"></div>`
+  ? `<div class="shot-layer${k===0?" on":""}"><img src="${w.img}" alt="Homepage of ${w.title}" width="1200" height="750"${k>5?' loading="lazy" decoding="async"':""}></div>`
   : `<div class="shot-layer screen${k===0?" on":""}">${screens[w.screen]}</div>`).join("");
 const tabBtns = [...tabs.querySelectorAll("button")], layers = [...stack.children];
 let cur = -1;
@@ -856,7 +896,7 @@ function detailHTML(w){
       <p class="need">${w.need}</p>
       <ul>${w.built.map(b=>`<li>${b}</li>`).join("")}</ul>
       <div class="meta">${w.tags.map(t=>`<span>${t}</span>`).join("")}</div>
-      <a class="go" href="${w.href}" target="_blank" rel="noopener">Visit ${w.url} ↗</a>${w.src ? `<a class="go" href="${w.src}" target="_blank" rel="noopener">Source code on GitHub ↗</a>` : ""}${w.more ? `<a class="go" href="${w.more}">Read the full case study ↓</a>` : ""}`;
+      <a class="go" href="${w.href}" target="_blank" rel="noopener">Visit ${w.url} ↗</a>${w.src ? `<a class="go" href="${w.src}" target="_blank" rel="noopener">Source code on GitHub ↗</a>` : ""}${w.more ? `<a class="go" href="${w.more}">Read the full case study ↓</a>` : ""}${w.cs ? `<a class="go" href="${w.cs}" target="_blank" rel="noopener">Read the full case study ↗</a>` : ""}`;
 }
 function placeInd(){
   const b = tabBtns[Math.max(cur,0)];
