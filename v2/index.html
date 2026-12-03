@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edrian Sangco Portfolio</title>
+<meta name="description" content="Edrian Nathaniel Sangco, full-stack developer from Socorro, Surigao del Norte. Interactive 3D websites, web apps and ongoing support for businesses in the Philippines and abroad.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:ital,wght@0,400;0,600;0,800;1,400&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap">
+<style>
+/* VOICE occasion: a personal website, confident and calm, made to win clients and recruiters
+   IDEA a nautical chart of his home waters around Bucas Grande Island; his name sits in the chart's title block
+   PICTURE a full-width generated sea chart: depth contours, soundings, islands, the Socorro light flashing, a compass rose
+   COLOUR land-paper ground, chart-sea blue fields, contour brown for land lines, chart magenta for lights and actions; night chart in dark
+   TYPE Overpass 800 display + Overpass text; Newsreader italic only for place names, as charts label water and land
+   LAYOUT laptop: chart full bleed with the title block in its open western sea; phone: title block, then the chart */
+:root{color-scheme:light dark;--bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#12303d);--deep:light-dark(#dff1f6,#0f2731);--ink:light-dark(#13242e,#e4eef2);--soft:light-dark(#4b5c66,#a3b6c0);--line:light-dark(#d6dccf,#24404c);--brown:light-dark(#a8551b,#d08a55);--mag:light-dark(#c8106f,#ff5fae);--panel:light-dark(#fbfbf2,#0f222b);--land:light-dark(#f3ecd6,#1a2c33)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Overpass,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;letter-spacing:-.02em;text-wrap:balance;margin:0}
+h2{font-size:clamp(32px,4.4vw,52px)}
+h3{font-size:clamp(26px,3vw,34px)}
+p{margin:0}
+a{color:inherit}
+.place{font-family:Newsreader,Georgia,serif;font-style:italic}
+.band{padding-block:clamp(40px,6vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--ink);font-weight:600;text-decoration:none;background:none;color:var(--ink);font-size:16px;cursor:pointer;font-family:inherit}
+.btn.go{background:var(--mag);border-color:var(--mag);color:#fff}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--mag);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px max(5vw,16px)}
+.top .wrap{max-width:none}
+.brand{font-weight:800;text-decoration:none;font-size:18px;white-space:nowrap}
+.top nav{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center}
+.top nav a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+.top nav a:hover{color:var(--mag)}
+.top .btn{min-height:40px;padding:6px 16px;font-size:15px}
+@media(max-width:720px){.top nav .ln{display:none}}
+</style>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Edrian Sangco</a>
+    <nav aria-label="Sections">
+      <a class="ln" href="#work">Work</a>
+      <a class="ln" href="#services">Services</a>
+      <a class="ln" href="#about">About</a>
+      <a class="btn go" href="#contact">Start a project</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;background:var(--sea);border-bottom:2px solid var(--ink)}
+.chart{position:relative;height:clamp(560px,78vh,760px)}
+.sea{position:absolute;inset:0}
+.sea svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sea svg text{paint-order:stroke;stroke:var(--sea);stroke-width:3px}
+.tb{position:absolute;z-index:2;left:max(5vw,16px);top:clamp(28px,5vh,56px);width:min(560px,46vw);background:var(--panel);border:2px solid var(--ink);padding:clamp(22px,2.6vw,34px);box-shadow:8px 8px 0 color-mix(in srgb,var(--ink) 14%,transparent)}
+.tb h1{font-size:clamp(40px,5.2vw,72px)}
+.tb .role{font-size:clamp(19px,1.8vw,23px);font-weight:600;margin-top:14px}
+.tb .lede{color:var(--soft);margin-top:12px;max-width:44ch}
+.tb .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tb .meta{display:flex;flex-wrap:wrap;gap:4px 22px;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:15px;color:var(--soft)}
+.tb .meta b{color:var(--ink);font-weight:600}
+.note{position:absolute;z-index:2;right:max(5vw,16px);bottom:14px;font-size:13px;color:var(--soft)}
+@media(max-width:860px){.chart{height:auto;display:flex;flex-direction:column}.tb{position:relative;left:auto;top:auto;width:auto;margin:16px 16px 0;box-shadow:none}.sea{position:relative;height:340px}.note{bottom:10px}}
+</style>
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="chart" id="chart">
+    <div class="tb">
+      <h1>Edrian Nathaniel Sangco</h1>
+      <p class="role">Full-stack developer for interactive websites and web apps</p>
+      <p class="lede">I build sites people want to explore, from 3D farms to couture ateliers, and keep them running after launch. Working from <span class="place">Socorro, Bucas Grande Island</span>, for clients in the Philippines and the U.S.</p>
+      <div class="acts"><a class="btn go" href="#work">See the work</a><a class="btn" href="resume.pdf" target="_blank" rel="noopener">Résumé (PDF)</a></div>
+      <div class="meta"><span><b>3 years</b> freelancing</span><span><b>6</b> live sites</span><span><b>2</b> interactive 3D builds</span></div>
+    </div>
+    <div class="sea" id="seabox"><svg id="sea" role="img" aria-label="Illustrated nautical chart of Bucas Grande Island with the Socorro light flashing"></svg></div>
+    <p class="note">Illustrated chart, not for navigation.</p>
+  </div>
+</section>
+
+<style>
+.intro .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:end}
+.intro p{font-size:19px;color:var(--soft);max-width:60ch}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink)}
+.facts div{padding:16px 0 18px;border-bottom:1px solid var(--line)}
+.facts div:nth-child(odd){padding-right:16px}
+.facts strong{display:block;font-size:clamp(34px,4vw,48px);font-weight:800;line-height:1;color:var(--mag)}
+.facts span{font-size:15px;color:var(--soft)}
+@media(max-width:760px){.intro .wrap{grid-template-columns:1fr}}
+</style>
+<section class="band intro" aria-label="Summary">
+  <div class="wrap">
+    <div>
+      <h2>Frontend first, full stack when the project needs it.</h2>
+      <p style="margin-top:18px">Computer Science graduate of the University of Cebu. I design and build the parts people touch, in React, Three.js and WordPress, and the parts they don't see, in Django, Express and PostgreSQL. Every site I ship is fast on island mobile data, accessible, and easy for the owner to update.</p>
+    </div>
+    <div class="facts">
+      <div><strong>2023–26</strong><span>Freelance web developer, Web Hive PH</span></div>
+      <div><strong>PH + US</strong><span>Clients in Surigao, Siargao, Cebu and Atlanta</span></div>
+      <div><strong>3</strong><span>Languages on my sites: English, Bisaya, Filipino</span></div>
+      <div><strong>2025</strong><span>SAP ABAP internship at Accenture, Cebu</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.work{background:var(--deep);border-block:2px solid var(--ink)}
+.work .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px;margin-bottom:clamp(28px,4vw,56px)}
+.work .head p{color:var(--soft);max-width:46ch}
+.proj{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3.5vw,56px);align-items:center;padding-block:clamp(28px,4vw,56px);border-top:1px solid var(--line)}
+.proj:nth-child(even) .shot{order:2}
+.shot{display:block;border:2px solid var(--ink);background:var(--bg);overflow:hidden;box-shadow:8px 8px 0 color-mix(in srgb,var(--ink) 12%,transparent)}
+.shot img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top;transition:transform .5s ease}
+a.shot:hover img{transform:scale(1.025)}
+.proj .where{color:var(--brown);font-size:18px;margin-top:8px}
+.proj .need{color:var(--soft);margin-top:14px}
+.proj ul{margin:14px 0 0;padding-left:20px}
+.proj li{margin-bottom:6px}
+.proj li::marker{color:var(--mag)}
+.proj .stack{font-size:15px;color:var(--soft);margin-top:14px}
+.proj .stack b{color:var(--ink);font-weight:600}
+.proj .btn{margin-top:18px}
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{flex:0 0 100%;margin:0;scroll-snap-align:start;position:relative}
+.gal img{display:block;width:100%;height:auto;aspect-ratio:1200/690;object-fit:cover;object-position:top}
+.gal figcaption{position:absolute;left:10px;bottom:10px;background:var(--panel);border:1px solid var(--ink);padding:3px 10px;font-size:14px;font-weight:600}
+.galnav{display:flex;align-items:center;gap:10px;margin-top:12px}
+.galnav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-size:18px;cursor:pointer}
+.galnav span{font-size:15px;color:var(--soft)}
+@media(max-width:820px){.proj{grid-template-columns:1fr}.proj:nth-child(even) .shot{order:0}}
+</style>
+<section class="band work" id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <div class="head"><h2 id="work-h">Selected work</h2><p>Six sites that are live today. Each one started with a real problem for a real business, school or town.</p></div>
+    <div id="projects"></div>
+  </div>
+</section>
+
+<style>
+.svc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2.5vw,32px);margin-top:clamp(24px,3vw,40px)}
+.svc article{border-top:4px solid var(--ink);padding-top:18px}
+.svc h3{font-size:26px}
+.svc p{color:var(--soft);margin-top:10px}
+.svc ul{margin:14px 0 0;padding-left:20px}
+.svc li{margin-bottom:6px}
+.svc li::marker{color:var(--mag)}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:clamp(32px,4vw,56px);background:var(--sea);border:2px solid var(--ink);padding:clamp(18px,2.4vw,30px)}
+.how b{display:block;font-size:19px}
+.how span{font-size:15px;color:var(--soft)}
+@media(max-width:900px){.svc{grid-template-columns:1fr}.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.how{grid-template-columns:1fr}}
+</style>
+<section class="band" id="services" aria-labelledby="svc-h">
+  <div class="wrap">
+    <h2 id="svc-h">What I can build for you</h2>
+    <div class="svc">
+      <article><h3>Websites that sell</h3><p>For shops, resorts, farms and local offices that need to be found and booked.</p><ul><li>Mobile-first pages in WordPress or code</li><li>Bookings, payments, Messenger ordering</li><li>SEO, Google Analytics and SSL from day one</li></ul></article>
+      <article><h3>Interactive and 3D</h3><p>For brands that want visitors to remember the site, not just scan it.</p><ul><li>Explorable 3D scenes in Three.js</li><li>Scroll stories and motion with GSAP</li><li>Fallbacks for slow phones and older devices</li></ul></article>
+      <article><h3>Ongoing support</h3><p>For owners who want the day-to-day handled after launch, a few hours a week or more.</p><ul><li>Content, price and photo updates</li><li>Inquiries, data entry and weekly reports</li><li>Fixes before customers notice</li></ul></article>
+    </div>
+    <div class="how" aria-label="How a project runs">
+      <div><b>Free call</b><span>We talk through your business and goals. You get a fixed written quote.</span></div>
+      <div><b>Preview link</b><span>You check the build on your own phone and ask for changes.</span></div>
+      <div><b>Launch</b><span>Domain, SSL, analytics and search setup, done for you.</span></div>
+      <div><b>Hand over</b><span>Training for you or your staff, and support after launch.</span></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.skills{background:var(--sea);border-block:2px solid var(--ink)}
+.skills .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:clamp(24px,5vw,80px)}
+.rows{border-top:2px solid var(--ink)}
+.rows div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.rows b{font-weight:800}
+.tl{margin-top:24px;border-top:2px solid var(--ink)}
+.tl div{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent)}
+.tl time{font-weight:800;white-space:nowrap}
+.tl span{color:var(--soft);font-size:15px;display:block}
+@media(max-width:820px){.skills .wrap{grid-template-columns:1fr}}
+@media(max-width:480px){.rows div{grid-template-columns:1fr;gap:2px}}
+</style>
+<section class="band skills" aria-labelledby="sk-h">
+  <div class="wrap">
+    <div>
+      <h2 id="sk-h">Experience</h2>
+      <div class="tl">
+        <div><time>2023–2026</time><p><b>Freelance Web Developer</b>, Web Hive PH<span>Designed, built and launched client sites, from requirements to editor training.</span></p></div>
+        <div><time>2025</time><p><b>SAP ABAP Developer Intern</b>, Accenture<span>Built a Material Master report with input validation and ALV output.</span></p></div>
+        <div><time>2022–2026</time><p><b>BS Computer Science</b>, University of Cebu<span>Thesis: AlagaMind, a multilingual mental wellness app.</span></p></div>
+        <div><time>2018–2020</time><p><b>IT Support &amp; Network Technician</b><span>Kept local networks and computers running in Socorro.</span></p></div>
+      </div>
+    </div>
+    <div>
+      <h2>Tools I ship with</h2>
+      <div class="rows" style="margin-top:24px">
+        <div><b>Frontend</b><span>React, TypeScript, Three.js, React Three Fiber, GSAP, Tailwind CSS, HTML and CSS, WCAG accessibility, Figma</span></div>
+        <div><b>Backend</b><span>Django, Express.js, ASP.NET MVC, REST APIs, Drizzle ORM, PHP</span></div>
+        <div><b>Data</b><span>PostgreSQL, MySQL, SQL Server, SQLite, schema design</span></div>
+        <div><b>Shipping</b><span>Docker, Gunicorn, Caddy, Cloudflare Workers, GitHub, WordPress, Elementor</span></div>
+        <div><b>AI tools</b><span>Claude Code, Cursor, OpenAI Codex, used daily to build, debug and test</span></div>
+        <div><b>Languages</b><span>English, Tagalog, Cebuano</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.about .wrap{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:clamp(24px,5vw,80px);align-items:center}
+.inset{margin:0;border:2px solid var(--ink);padding:10px;background:var(--land);position:relative}
+.inset::before{content:"";position:absolute;inset:4px;border:1px dashed color-mix(in srgb,var(--ink) 35%,transparent);pointer-events:none}
+.inset img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;border:1px solid var(--ink)}
+.inset figcaption{font-size:14px;color:var(--soft);padding:8px 2px 0}
+.about p{color:var(--soft);margin-top:16px;max-width:62ch;font-size:18px}
+@media(max-width:760px){.about .wrap{grid-template-columns:1fr}.inset{max-width:320px}}
+</style>
+<section class="band about" id="about" aria-labelledby="ab-h">
+  <div class="wrap">
+    <figure class="inset"><img src="img/edrian.jpg" alt="Portrait of Edrian Nathaniel Sangco" width="640" height="800" loading="lazy"><figcaption>Plan: <span class="place">Edrian, Socorro</span></figcaption></figure>
+    <div>
+      <h2 id="ab-h">I build for the places I'm from, and for clients far from them.</h2>
+      <p>I grew up in Socorro on Bucas Grande Island, where I spent two years fixing the town's networks and computers before I wrote my first website. That taught me to build things that work on slow connections and that real staff can manage.</p>
+      <p>Since then I've built the official site for our municipality, a booking platform for Siargao, a 3D website for a family dairy farm, a couture atelier's site, and a site for a cocktail brand in Atlanta. I care about the details people notice and the ones they never should.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.contact{background:var(--ink);color:var(--bg)}
+.contact .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px)}
+.contact h2{font-size:clamp(40px,5.4vw,68px)}
+.contact .sub{color:color-mix(in srgb,var(--bg) 72%,var(--ink));margin-top:16px;max-width:42ch}
+.mail{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:24px}
+.mail code{font:600 18px Overpass,sans-serif;overflow-wrap:anywhere}
+.mail button,.contact .btn{border-color:var(--bg);color:var(--bg)}
+.contact .btn.go{border-color:var(--mag);color:#fff}
+.links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px}
+.links a{font-weight:600}
+form{display:grid;gap:14px;background:var(--bg);color:var(--ink);border:2px solid var(--bg);padding:clamp(18px,2.4vw,30px)}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+input,select,textarea{font:16px Overpass,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);padding:10px 12px;min-height:46px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--ink)}
+textarea{min-height:120px;resize:vertical}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.msg{font-size:15px}
+.msg.ok{color:light-dark(#0b6b3a,#5fd39b)}
+.msg.bad{color:var(--mag)}
+form .btn{justify-self:start;border-color:var(--mag);color:#fff}
+@media(max-width:820px){.contact .wrap{grid-template-columns:1fr}}
+@media(max-width:480px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band contact" id="contact" aria-labelledby="ct-h">
+  <div class="wrap">
+    <div>
+      <h2 id="ct-h">Have a site in mind?</h2>
+      <p class="sub">Tell me about your business and what you need. I reply within a day, in English, Tagalog or Cebuano, and the first call is free.</p>
+      <div class="mail"><code id="email">edriansangco23@gmail.com</code><button class="btn" type="button" id="copy">Copy email</button></div>
+      <div class="links"><a href="https://github.com/edrianqt" target="_blank" rel="noopener">GitHub</a><a href="https://webhiveph.com/our-work/" target="_blank" rel="noopener">Web Hive PH work</a><a href="resume.pdf" target="_blank" rel="noopener">Résumé</a></div>
+    </div>
+    <form id="qf" novalidate>
+      <div class="two">
+        <label for="f-name">Your name<input id="f-name" name="name" autocomplete="name" required></label>
+        <label for="f-email">Your email<input id="f-email" name="email" type="email" autocomplete="email" required></label>
+      </div>
+      <label for="f-kind">What do you need?<select id="f-kind" name="need"><option>A new website</option><option>An interactive or 3D site</option><option>A web app or system</option><option>Ongoing support</option><option>A full-time developer</option><option>Not sure yet</option></select></label>
+      <label for="f-msg">Tell me a little more<textarea id="f-msg" name="message" placeholder="For example: we run a resort in General Luna and want guests to book directly."></textarea></label>
+      <input type="text" id="f-honey" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+      <button class="btn go" type="submit" id="f-send">Send message</button>
+      <p class="msg" id="f-msg-out" role="status"></p>
+    </form>
+  </div>
+</section>
+
+<style>
+.foot{padding:22px max(5vw,16px);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;font-size:15px;color:var(--soft);border-top:1px solid var(--line)}
+.foot a{color:inherit}
+</style>
+<footer class="foot">
+  <span>© 2026 Edrian Nathaniel Sangco, <span class="place">Socorro, Surigao del Norte</span>, 9°37′N 125°58′E</span>
+  <span><a href="../">Previous portfolio</a> · <a href="#top">Back to top</a></span>
+</footer>
+
+<script>
+{
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- Projects ---------- */
+const P = [
+  {id:"hillsbrook", name:"Hillsbrook Farm", kind:"Family dairy farm", place:"Socorro, Bucas Grande", url:"https://hillsbrook.farm/", host:"hillsbrook.farm", img:"img/hillsbrook.jpg",
+   need:"A family dairy farm wanted a site that tells its story, shows how its Island Pure Cow's Milk gets from the hills to Siargao, and makes ordering easy.",
+   built:["An explorable 3D farm with clickable buildings and cows you can tap","A five-step Farm to You journey, from feed to the Saturday boat to Siargao","English, Bisaya and Filipino versions, and one-tap ordering through Messenger"],
+   stack:"React, Three.js, React Three Fiber, GSAP"},
+  {id:"zung", name:"Zung Zung Sangco", kind:"Couture atelier and event styling", place:"Socorro, Siargao and Bucas Grande", url:"https://zungzungsangco.com/", host:"zungzungsangco.com", img:"img/zung.jpg",
+   need:"A couture atelier and event stylist needed an elegant home for custom gowns, entourage rentals and event styling.",
+   built:["A 3D hero of flowing silk and floating pearls, set in refined editorial type","Collections, a four-step gown process and five rental packages","Event styling for weddings, debuts and fiestas, plus booking"],
+   stack:"React, 3D, Cloudflare Workers"},
+  {id:"socorro", name:"Municipality of Socorro", kind:"Official town website", place:"Socorro, Surigao del Norte", url:"https://alamid.dict.gov.ph/~foukepyurler/", host:"alamid.dict.gov.ph", img:"img/socorro.jpg",
+   need:"The town needed an official site every resident can use, including older residents and people with poor eyesight.",
+   built:["Built on the Philippine Government Website Template","High-contrast mode, text resizing and keyboard shortcuts for WCAG 2.0","Emergency hotlines, public services and transparency documents"],
+   stack:"WordPress, PHP, HTML and CSS"},
+  {id:"postmeridiem", name:"Post Meridiem Spirits", kind:"Craft cocktail brand", place:"Atlanta, Georgia, USA", url:"https://postmeridiemspirits.com/", host:"postmeridiemspirits.com", img:"img/postmeridiem.jpg",
+   need:"An Atlanta cocktail company needed a site that shows off its canned cocktails and sends people straight to a store, the shop or pickup.",
+   built:["A full-width video hero and a sliding menu of every cocktail","A page for each cocktail with ingredients, proof and awards","A Find Us page with a store locator, online ordering and pickup"],
+   stack:"WordPress, Elementor, PHP"},
+  {id:"siargao", name:"SiargaoHotels.ph", kind:"Travel booking platform", place:"Siargao Island", url:"https://siargaohotels.ph", host:"siargaohotels.ph", img:"img/siargao.jpg",
+   need:"A Siargao travel business wanted guests to book hotels, tours and vehicle rentals directly, without long message threads.",
+   built:["Date search across hotels, tours and rentals","Cart, reviews and Google Sign-In","Prices that switch between pesos and dollars"],
+   stack:"WordPress, Elementor, PHP"},
+  {id:"alagamind", name:"AlagaMind", kind:"Mental wellness app, university thesis", place:"Cebu City", url:"https://alagamind.app/", host:"alagamind.app",
+   gal:[["dashboard","Dashboard"],["ai-companion","AI companion"],["smart-journal","Journal"],["exercises","Exercises"],["insights","Insights"],["reframinglab","Reframing Lab"]],
+   need:"Our thesis team set out to offer mental wellness support in the languages people here actually speak.",
+   built:["Conversation screens in Cebuano, Tagalog and English","Daily mood tracking and one-tap crisis resources","Usability testing across every workflow in all three languages"],
+   stack:"React, TypeScript, Python"}
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+document.getElementById("projects").innerHTML = P.map(p => {
+  const media = p.gal
+    ? `<div><div class="shot"><div class="gal" id="gal" tabindex="0" aria-label="AlagaMind screens">${p.gal.map(([k,t]) => `<figure><img src="img/alaga-${k}.jpg" alt="AlagaMind ${esc(t)} screen" width="1200" height="690" loading="lazy"><figcaption>${esc(t)}</figcaption></figure>`).join("")}</div></div><div class="galnav"><button type="button" id="gp" aria-label="Previous screen">←</button><button type="button" id="gn" aria-label="Next screen">→</button><span id="gc">1 of ${p.gal.length}</span></div></div>`
+    : `<a class="shot" href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="Open ${esc(p.name)}"><img src="${esc(p.img)}" alt="Homepage of ${esc(p.name)}" width="1200" height="750" loading="lazy"></a>`;
+  return `<article class="proj" id="${esc(p.id)}">${media}<div><h3>${esc(p.name)}</h3><p class="where">${esc(p.kind)}, <span class="place">${esc(p.place)}</span></p><p class="need">${esc(p.need)}</p><ul>${p.built.map(b => `<li>${esc(b)}</li>`).join("")}</ul><p class="stack"><b>Built with</b> ${esc(p.stack)}</p><a class="btn" href="${esc(p.url)}" target="_blank" rel="noopener">Visit ${esc(p.host)} ↗</a></div></article>`;
+}).join("");
+
+/* AlagaMind gallery */
+const gal = document.getElementById("gal"), gc = document.getElementById("gc"), n = gal.children.length;
+const cur = () => Math.round(gal.scrollLeft / gal.clientWidth);
+const go = i => gal.children[(i + n) % n].scrollIntoView({behavior: reduce ? "auto" : "smooth", block: "nearest", inline: "start"});
+document.getElementById("gp").onclick = () => go(cur() - 1);
+document.getElementById("gn").onclick = () => go(cur() + 1);
+gal.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); go(cur() + 1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(cur() - 1); } });
+gal.addEventListener("scroll", () => { gc.textContent = `${cur() + 1} of ${n}`; }, {passive: true});
+
+/* ---------- Sea chart ---------- */
+const svg = document.getElementById("sea"), box = document.getElementById("seabox");
+const isles = [[.70,.56,.20,.30,1.25],[.53,.27,.06,.07,1],[.86,.86,.07,.06,1],[1.06,.20,.17,.30,1.2],[.40,.92,.05,.05,.9]];
+const field = (u, v) => {
+  let f = 0;
+  for (const [x, y, rx, ry, k] of isles) { const dx = (u - x) / rx, dy = (v - y) / ry; f += k * Math.exp(-(dx * dx + dy * dy)); }
+  return f + .07 * Math.sin(u * 17 + v * 5) * Math.cos(v * 13 - u * 3) + .04 * Math.sin(u * 31 - v * 23);
+};
+const draw = () => {
+  const W = box.clientWidth, H = box.clientHeight, narrow = innerWidth <= 860;
+  const ox = narrow ? -.18 : 0, s = narrow ? 11 : 13;
+  const F = (x, y) => field(x / W + ox * (1 - x / W) , y / H);
+  const cols = Math.ceil(W / s) + 1, rows = Math.ceil(H / s) + 1, g = [];
+  for (let j = 0; j < rows; j++) { g[j] = []; for (let i = 0; i < cols; i++) g[j][i] = F(i * s, j * s); }
+  const iso = lv => {
+    let d = "";
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) {
+      const a = g[j][i], b = g[j][i + 1], c = g[j + 1][i + 1], e = g[j + 1][i];
+      const pts = [], x = i * s, y = j * s;
+      const t = (p, q) => (lv - p) / (q - p);
+      if ((a > lv) !== (b > lv)) pts.push([x + s * t(a, b), y]);
+      if ((b > lv) !== (c > lv)) pts.push([x + s, y + s * t(b, c)]);
+      if ((e > lv) !== (c > lv)) pts.push([x + s * t(e, c), y + s]);
+      if ((a > lv) !== (e > lv)) pts.push([x, y + s * t(a, e)]);
+      if (pts.length >= 2) d += `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}L${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
+      if (pts.length === 4) d += `M${pts[2][0].toFixed(1)} ${pts[2][1].toFixed(1)}L${pts[3][0].toFixed(1)} ${pts[3][1].toFixed(1)}`;
+    }
+    return d;
+  };
+  /* land as filled cells, drawn as small squares merged by the land colour */
+  let land = "";
+  for (let j = 0; j < rows - 1; j++) for (let i = 0; i < cols - 1; i++) if (F(i * s + s / 2, j * s + s / 2) > 1) land += `M${i * s} ${j * s}h${s + .6}v${s + .6}h-${s + .6}z`;
+  /* soundings */
+  let seed = 7, snd = "";
+  const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+  const count = Math.round(W * H / (narrow ? 5200 : 7000));
+  for (let k = 0; k < count; k++) {
+    const x = rnd() * W, y = rnd() * H, f = F(x, y);
+    if (f > .92 || y < 12 || y > H - 30) continue;
+    const m = Math.max(2, Math.round((1 - f) * 46));
+    snd += `<text x="${x.toFixed(0)}" y="${y.toFixed(0)}">${m}</text>`;
+  }
+  /* Socorro light: west coast of the main island */
+  const cy = .56 * H; let lx = (narrow ? .58 : .70) * W;
+  while (lx > 0 && F(lx, cy) > 1) lx -= 3;
+  lx += 14;
+  const rose = narrow ? "" : (() => {
+    const R = Math.min(64, H * .1), rx = W - R - 40, ry = H - R - 56;
+    let t = `<g transform="translate(${rx} ${ry})" class="rose"><circle r="${R}" fill="none" stroke="var(--ink)" stroke-width="1.2"/><circle r="${R * .78}" fill="none" stroke="var(--ink)" stroke-width=".6" stroke-dasharray="2 4"/>`;
+    for (let a = 0; a < 360; a += 10) { const r1 = a % 90 ? R * .92 : R * .82, c = Math.cos(a * Math.PI / 180), si = Math.sin(a * Math.PI / 180); t += `<line x1="${(c * r1).toFixed(1)}" y1="${(si * r1).toFixed(1)}" x2="${(c * R).toFixed(1)}" y2="${(si * R).toFixed(1)}" stroke="var(--ink)" stroke-width=".8"/>`; }
+    t += `<path d="M0 ${-R * .7}L${R * .12} 0L0 ${R * .7}L${-R * .12} 0Z" fill="var(--ink)"/><path d="M${-R * .7} 0L0 ${R * .12}L${R * .7} 0L0 ${-R * .12}Z" fill="var(--ink)" opacity=".55"/><path d="M0 ${-R * .7}L${R * .12} 0L0 0Z" fill="var(--mag)"/><text y="${-R - 8}" text-anchor="middle" font-weight="800">N</text></g>`;
+    return t;
+  })();
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML =
+    `<g fill="none" stroke="color-mix(in srgb, var(--ink) 30%, transparent)" stroke-width=".9" stroke-linecap="round">${[.82,.66,.5].map(l => `<path d="${iso(l)}"/>`).join("")}</g>` +
+    `<path d="${iso(.92)}" fill="none" stroke="color-mix(in srgb, var(--ink) 45%, transparent)" stroke-width="1" stroke-dasharray="3 3"/>` +
+    `<path d="${land}" fill="var(--land)"/>` +
+    `<path d="${iso(1)}" fill="none" stroke="var(--brown)" stroke-width="2" stroke-linecap="round"/>` +
+    `<g fill="none" stroke="var(--brown)" stroke-width=".8" opacity=".7">${[1.2,1.45].map(l => `<path d="${iso(l)}"/>`).join("")}</g>` +
+    `<g font-family="Overpass, sans-serif" font-size="11" fill="color-mix(in srgb, var(--ink) 62%, transparent)" text-anchor="middle">${snd}</g>` +
+    `<g font-family="Newsreader, Georgia, serif" font-style="italic" fill="var(--ink)"><text x="${(narrow ? .66 : .74) * W}" y="${.70 * H}" font-size="${narrow ? 17 : 22}" text-anchor="middle">Bucas Grande I.</text>${narrow ? "" : `<text x="${W - 16}" y="${.13 * H}" font-size="20" text-anchor="end">Siargao I.</text>`}</g>` +
+    `<g transform="translate(${lx.toFixed(0)} ${cy.toFixed(0)})"><circle class="flash" r="26" fill="var(--mag)" opacity="0"/><path d="M0 -11L3 -3L11 0L3 3L0 11L-3 3L-11 0L-3 -3Z" fill="var(--mag)"/><text x="16" y="-10" font-family="Overpass, sans-serif" font-weight="800" font-size="15" fill="var(--ink)">Socorro</text><text x="16" y="8" font-family="Overpass, sans-serif" font-size="12" fill="var(--mag)">Fl 5s</text></g>` +
+    rose;
+};
+const ro = new ResizeObserver(draw);
+ro.observe(box);
+
+/* ---------- Copy email ---------- */
+document.getElementById("copy").addEventListener("click", e => {
+  const el = document.getElementById("email"), b = e.currentTarget;
+  const sel = () => { const r = document.createRange(); r.selectNodeContents(el); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = "Press Ctrl+C"; };
+  if (navigator.clipboard) navigator.clipboard.writeText(el.textContent).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy email", 1600); }).catch(sel); else sel();
+});
+
+/* ---------- Contact form ---------- */
+document.getElementById("qf").addEventListener("submit", async e => {
+  e.preventDefault();
+  const out = document.getElementById("f-msg-out"), btn = document.getElementById("f-send");
+  const name = document.getElementById("f-name"), mail = document.getElementById("f-email");
+  out.className = "msg bad";
+  if (!name.value.trim()) { out.textContent = "Add your name so I know who to reply to."; name.focus(); return; }
+  if (!mail.value.trim() || !mail.checkValidity()) { out.textContent = "Add an email address I can reply to, like name@example.com."; mail.focus(); return; }
+  btn.disabled = true; btn.textContent = "Sending…"; out.textContent = "";
+  const body = {name: name.value.trim(), email: mail.value.trim(), need: document.getElementById("f-kind").value, message: document.getElementById("f-msg").value.trim() || "—", _subject: `Portfolio inquiry from ${name.value.trim()}`, _template: "table", _honey: document.getElementById("f-honey").value};
+  try {
+    const r = await fetch("https://formsubmit.co/ajax/edriansangco23@gmail.com", {method: "POST", headers: {"Content-Type": "application/json", Accept: "application/json"}, body: JSON.stringify(body)});
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || String(d.success) === "false") throw 0;
+    out.className = "msg ok"; out.textContent = `Message sent. I'll reply to ${body.email} within a day.`; e.target.reset();
+  } catch (_) {
+    out.className = "msg bad"; out.textContent = "Your message couldn't be sent from here. Please email edriansangco23@gmail.com directly.";
+  }
+  btn.disabled = false; btn.textContent = "Send message";
+});
+}
+</script>
+<style>
+.flash{animation:fl 5s infinite}
+@keyframes fl{0%,88%,100%{opacity:0}92%{opacity:.35}96%{opacity:0}}
+</style>
+</body>
+</html>
