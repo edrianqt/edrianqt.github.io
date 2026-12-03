@@ -7,7 +7,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const dist = join(root, 'dist');
 import { readdirSync } from 'node:fs';
 const fonts = readdirSync(join(dist, 'assets')).filter((f) =>
-  /^(space-grotesk|inter|jetbrains-mono)-latin-wght-normal-.*\.woff2$/.test(f),
+  /^(big-shoulders|space-grotesk|inter|jetbrains-mono)-latin-wght-normal-.*\.woff2$/.test(f),
 );
 const preload = fonts
   .map((f) => `<link rel="preload" href="/v4/assets/${f}" as="font" type="font/woff2" crossorigin>`)

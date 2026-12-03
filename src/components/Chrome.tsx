@@ -127,7 +127,7 @@ export function Header() {
           ))}
           <Link to={href({ name: 'playground' })}>Lab</Link>
           <a href={BASE + person.resume} target="_blank" rel="noopener">
-            RÃ©sumÃ©
+            Résumé
           </a>
         </nav>
         <ExperienceSwitch />
@@ -155,10 +155,10 @@ export function Header() {
             </Link>
           ))}
           <Link to={href({ name: 'playground' })} onClick={() => setOpen(false)}>
-            <span>â†—</span>Playground
+            <span>↗</span>Playground
           </Link>
           <a href={BASE + person.resume} target="_blank" rel="noopener">
-            <span>PDF</span>RÃ©sumÃ©
+            <span>PDF</span>Résumé
           </a>
         </div>
       )}
@@ -198,7 +198,7 @@ export function QualityControl() {
         <option value="off">Off (static)</option>
       </select>
       <span id="quality-now" className="mono">
-        {mounted ? (q.tier === 'off' ? `static Â· ${q.reason.toLowerCase()}` : q.tier) : ''}
+        {mounted ? (q.tier === 'off' ? `static · ${q.reason.toLowerCase()}` : q.tier) : ''}
       </span>
     </label>
   );
@@ -208,17 +208,17 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <span>Â© 2026 {person.name}</span>
-        <Clock prefix="Socorro Â· " />
+        <span>© 2026 {person.name}</span>
+        <Clock prefix="Socorro · " />
         <QualityControl />
         <a
           href="https://github.com/edrianqt/edrianqt.github.io/tree/v4-source"
           target="_blank"
           rel="noopener"
         >
-          Source on GitHub â†—
+          Source on GitHub ↗
         </a>
-        <a href="#top">Back to top â†‘</a>
+        <a href="#top">Back to top ↑</a>
       </div>
     </footer>
   );

@@ -102,7 +102,7 @@ export function Capabilities() {
     <section id="capabilities" className="chapter" aria-labelledby="cap-h">
       <div className="wrap">
         <ChapterHead
-          n="05"
+          n="06"
           id="cap-h"
           title="Capabilities"
           lede="No skill bars. Each technology links to the projects where it was actually used. Pick one."

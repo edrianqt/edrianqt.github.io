@@ -73,11 +73,11 @@ export const journey: JourneyItem[] = [
 
 export const chapters = [
   { id: 'entrance', n: '01', label: 'Entrance' },
-  { id: 'engineer', n: '02', label: 'The Engineer' },
-  { id: 'work', n: '03', label: 'Selected Work' },
-  { id: 'systems', n: '04', label: 'Engineering Systems' },
-  { id: 'capabilities', n: '05', label: 'Capabilities' },
-  { id: 'journey', n: '06', label: 'Journey' },
+  { id: 'work', n: '02', label: 'Selected Work' },
+  { id: 'engineer', n: '03', label: 'The Engineer' },
+  { id: 'journey', n: '04', label: 'Journey' },
+  { id: 'systems', n: '05', label: 'Engineering Systems' },
+  { id: 'capabilities', n: '06', label: 'Capabilities' },
   { id: 'lab', n: '07', label: 'Laboratory' },
   { id: 'contact', n: '08', label: 'Contact' },
 ] as const;

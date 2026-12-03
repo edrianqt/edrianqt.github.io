@@ -34,6 +34,7 @@ export function buildKeys(anchors: Anchor[], vh: number, aspect: number, fovDeg:
   keys.push({
     ...base,
     y: 0,
+    core: 0,
     pos: narrow ? v(0, 0, 17) : v(0, 0.2, 11),
     target: narrow ? v(0, -2.6, 0) : v(-2.7, 0, 0),
   });

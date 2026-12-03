@@ -31,7 +31,7 @@ export function Journey() {
   return (
     <section id="journey" className="chapter" aria-labelledby="journey-h">
       <div className="wrap">
-        <ChapterHead n="06" id="journey-h" title="Experience and journey" />
+        <ChapterHead n="04" id="journey-h" title="Experience and journey" />
         <div className="journey-grid">
           <figure className="portrait" data-reveal>
             <picture>

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { scrollState } from '../lib/scroll';
 import { clientProjects, projects, repos } from '../data/projects';
-import { Link, asset, href } from '../lib/router';
+import { Link, asset, href, useRouter } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
 import { ChapterHead } from './Intro';
 
@@ -14,8 +14,10 @@ function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
   const index = ((turn % N) + N) % N;
   const project = projects[index]!;
   const step = 360 / N;
+  const { navigate } = useRouter();
+  const suppressClick = useRef(false);
   const move = (delta: number) => setTurn((current) => current + delta);
-  const gesture = useRef<{ id: number; startX: number; distancePerCard: number } | null>(null);
+  const gesture = useRef<{ id: number; startX: number; distancePerCard: number; lastX: number; lastTime: number; velocity: number; moved: boolean } | null>(null);
   const [dragTurns, setDragTurns] = useState<number | null>(null);
 
   const finishDrag = (event: React.PointerEvent<HTMLDivElement>, commit: boolean) => {
@@ -24,8 +26,12 @@ function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
     gesture.current = null;
     setDragTurns(null);
     const distance = drag.startX - event.clientX;
+    suppressClick.current = drag.moved;
     if (commit && Math.abs(distance) >= 24) {
-      move(Math.sign(distance) * Math.max(1, Math.round(Math.abs(distance) / drag.distancePerCard)));
+      const velocity = event.timeStamp - drag.lastTime < 100 ? drag.velocity : 0;
+      const momentum = Math.max(-drag.distancePerCard, Math.min(drag.distancePerCard, velocity * 95));
+      const steps = Math.round(Math.abs(distance + momentum) / drag.distancePerCard);
+      move(Math.sign(distance) * Math.max(1, steps));
     }
   };
 
@@ -33,30 +39,58 @@ function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
     <section className="wrap project-carousel" aria-label="Project carousel">
       <div
         className="carousel-viewport"
-        aria-hidden="true"
         data-dragging={dragTurns !== null}
         onPointerDown={(event) => {
           if (gesture.current || !event.isPrimary || event.button !== 0) return;
-          event.currentTarget.setPointerCapture(event.pointerId);
+          suppressClick.current = false;
           gesture.current = {
             id: event.pointerId,
             startX: event.clientX,
+            lastX: event.clientX,
+            lastTime: event.timeStamp,
+            velocity: 0,
+            moved: false,
             distancePerCard: Math.max(100, Math.min(240, event.currentTarget.clientWidth / 2)),
           };
-          setDragTurns(0);
         }}
         onPointerMove={(event) => {
           const drag = gesture.current;
-          if (drag?.id === event.pointerId) setDragTurns((drag.startX - event.clientX) / drag.distancePerCard);
+          if (drag?.id !== event.pointerId) return;
+          const distance = drag.startX - event.clientX;
+          if (!drag.moved && Math.abs(distance) < 6) return;
+          if (!drag.moved) {
+            drag.moved = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }
+          drag.velocity = (drag.lastX - event.clientX) / Math.max(8, event.timeStamp - drag.lastTime);
+          drag.lastX = event.clientX;
+          drag.lastTime = event.timeStamp;
+          setDragTurns(distance / drag.distancePerCard);
         }}
         onPointerUp={(event) => finishDrag(event, true)}
+        onPointerLeave={(event) => {
+          if (!gesture.current?.moved) finishDrag(event, false);
+        }}
         onPointerCancel={(event) => finishDrag(event, false)}
-        onLostPointerCapture={(event) => finishDrag(event, false)}
+        onLostPointerCapture={(event) => {
+          if (event.target === event.currentTarget) finishDrag(event, false);
+        }}
       >
         <div className="carousel-ring" style={{ transform: 'translateZ(calc(-1 * var(--radius))) rotateY(' + (-(turn + (dragTurns ?? 0)) * step) + 'deg)' }}>
           {projects.map((item, i) => (
-            <img key={item.slug} src={asset(item.image + '.webp')} alt="" width={1200} height={750} draggable={false}
-              decoding="async" style={{ transform: 'rotateY(' + (i * step) + 'deg) translateZ(var(--radius))' }} />
+            <button key={item.slug} type="button" className="carousel-card"
+              aria-label={i === index ? 'Open ' + item.title : 'Select ' + item.title}
+              aria-current={i === index ? 'true' : undefined}
+              tabIndex={i === index ? 0 : -1}
+              onClick={(event) => {
+                if (event.detail && suppressClick.current) return;
+                if (i === index) navigate(href({ name: 'work', slug: item.slug }));
+                else move(((i - index + N * 2) % N + Math.floor(N / 2)) % N - Math.floor(N / 2));
+              }}
+              style={{ transform: 'rotateY(' + (i * step) + 'deg) translateZ(var(--radius))' }}>
+              <img src={asset(item.image + '.webp')} alt="" width={1200} height={750} draggable={false} decoding="async" />
+              <span>{item.title}</span>
+            </button>
           ))}
         </div>
       </div>
@@ -65,6 +99,7 @@ function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
         <div aria-live="polite" aria-atomic="true">
           <p className="mono soft">{index + 1} / {N} · {project.category}</p>
           <h3>{project.title}</h3>
+          <p className="mono soft">{project.stack.join(' · ')}</p>
         </div>
         <div className="carousel-actions" role="group" aria-label="Carousel controls" onKeyDown={(e) => {
           if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
@@ -144,7 +179,7 @@ export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection
     <section id="work" className="chapter" aria-labelledby="work-h" style={{ paddingBottom: 0 }}>
       <div className="wrap">
         <ChapterHead
-          n="03"
+          n="02"
           id="work-h"
           title="Selected work"
           lede={`Six case studies, each built for a real business, town or team, and ${clientProjects.length} more client sites below.`}
@@ -245,6 +280,7 @@ export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection
             onPointerMove={(event) => {
               event.currentTarget.style.setProperty('--preview-x', event.clientX + 'px');
               event.currentTarget.style.setProperty('--preview-y', event.clientY + 'px');
+              event.currentTarget.style.setProperty('--preview-tilt', (event.clientX / window.innerWidth - .5) * 10 + 'deg');
             }}
             onPointerLeave={() => setPreview(null)}
             style={{ listStyle: 'none', padding: 0, margin: 0 }}
