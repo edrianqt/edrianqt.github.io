@@ -61,7 +61,7 @@ Descriptions come from each site's own title and meta description. Platform is l
 
 | Site | What it is | Platform seen |
 | --- | --- | --- |
-| bhhs.com | Berkshire Hathaway HomeServices, real estate network | not visible (site blocks automated browsers; no screenshot) |
+| bhhs.com | Berkshire Hathaway HomeServices, real estate network | not visible (site blocks automated browsers; screenshot supplied by Edrian) |
 | northernplainstrack.com | Camso track systems dealer | WordPress, Elementor |
 | bankforward.com | Community bank, ND and MN | WordPress |
 | stylesafefargo.com | Bath remodels and accessibility, Fargo | WordPress |

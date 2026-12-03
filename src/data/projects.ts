@@ -442,6 +442,7 @@ export const clientSites: ClientSite[] = [
     industry: 'Real estate network',
     place: 'United States',
     platform: [],
+    image: 'images/clients/bhhs',
   },
   {
     slug: 'northernplains',
