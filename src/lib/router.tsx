@@ -11,7 +11,7 @@ import {
 } from 'react';
 
 /** Public base path. Matches vite.config.ts `base`. */
-export const BASE = '/v4/';
+export const BASE = '/';
 
 export type Route =
   { name: 'home' } | { name: 'work'; slug: string } | { name: 'playground' } | { name: 'notfound' };

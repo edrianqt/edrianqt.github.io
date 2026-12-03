@@ -4,7 +4,7 @@ import { href, type Route } from './router';
 
 export type Head = { title: string; description: string; canonical: string; image: string; jsonld: object };
 
-const origin = 'https://edrianqt.github.io';
+const origin = 'https://edrian.dev';
 const ogImage = siteUrl + 'images/og.png';
 
 const personLd = {

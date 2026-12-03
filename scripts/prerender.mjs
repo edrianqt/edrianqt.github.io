@@ -10,7 +10,7 @@ const fonts = readdirSync(join(dist, 'assets')).filter((f) =>
   /^(big-shoulders|space-grotesk|inter|jetbrains-mono)-latin-wght-normal-.*\.woff2$/.test(f),
 );
 const preload = fonts
-  .map((f) => `<link rel="preload" href="/v4/assets/${f}" as="font" type="font/woff2" crossorigin>`)
+  .map((f) => `<link rel="preload" href="/assets/${f}" as="font" type="font/woff2" crossorigin>`)
   .join('\n    ');
 const template = readFileSync(join(dist, 'index.html'), 'utf8').replace(
   '<!--app-head-->',
@@ -21,18 +21,24 @@ const { render, routes } = await import(pathToFileURL(join(root, 'dist-ssr', 'en
 for (const url of routes) {
   const { html, head } = render(url);
   const page = template.replace('<!--app-head-->', head).replace('<!--app-html-->', html);
-  const rel = url.replace(/^\/v4\//, '');
+  const rel = url.replace(/^\//, '');
   const out = join(dist, rel, 'index.html');
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, page);
   console.log('prerendered', url);
 }
 
-// Not-found page for unknown /v4/work/* links is handled client-side; GitHub Pages serves the root 404.
+// Real 404 page: Cloudflare Pages serves 404.html (with status 404) for unknown paths.
+{
+  const { html, head } = render('/404/');
+  writeFileSync(join(dist, '404.html'), template.replace('<!--app-head-->', head.replace(/<link rel="canonical"[^>]*>/, '') + '\n    <meta name="robots" content="noindex">').replace('<!--app-html-->', html));
+  console.log('prerendered 404.html');
+}
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${routes.map((r) => `  <url><loc>https://edrianqt.github.io${r}</loc></url>`).join('\n')}
+${routes.map((r) => `  <url><loc>https://edrian.dev${r}</loc></url>`).join('\n')}
 </urlset>
 `;
 writeFileSync(join(dist, 'sitemap.xml'), sitemap);
+writeFileSync(join(dist, 'robots.txt'), 'User-agent: *\nAllow: /\nSitemap: https://edrian.dev/sitemap.xml\n');
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true });

@@ -13,5 +13,5 @@ export default defineConfig({
     baseURL,
     launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },
   },
-  webServer: { command: 'node scripts/serve.mjs', url: baseURL + '/v4/', reuseExistingServer: true },
+  webServer: { command: 'node scripts/serve.mjs', url: baseURL + '/', reuseExistingServer: true },
 });

@@ -33,7 +33,7 @@ for (const w of widths) {
   test(`home at ${w}px: no horizontal overflow, all chapters, no errors`, async ({ page }) => {
     const errors = collectErrors(page);
     await page.setViewportSize({ width: w, height: w < 800 ? 844 : 900 });
-    await page.goto('/v4/');
+    await page.goto('/');
     await page.waitForLoadState('networkidle');
     for (const id of ['entrance', 'engineer', 'work', 'systems', 'capabilities', 'journey', 'lab', 'contact'])
       await expect(page.locator(`#${id}`)).toHaveCount(1);
@@ -48,7 +48,7 @@ for (const w of widths) {
 
 for (const slug of slugs) {
   test(`deep link and refresh: ${slug}`, async ({ page }) => {
-    const r = await page.goto(`/v4/work/${slug}/`);
+    const r = await page.goto(`/work/${slug}/`);
     expect(r?.status()).toBe(200);
     // Content is in the HTML before JavaScript runs.
     const html = await r!.text();
@@ -61,16 +61,16 @@ for (const slug of slugs) {
 }
 
 test('opening a case study and going back restores the scroll position', async ({ page }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.waitForLoadState('networkidle');
   const row = page.locator('#work-list a').nth(2);
   await row.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   await row.click();
-  await expect(page).toHaveURL(/\/v4\/work\/municipality-of-socorro\/$/);
+  await expect(page).toHaveURL(/\/work\/municipality-of-socorro\/$/);
   await expect(page.locator('h1')).toHaveText('Municipality of Socorro');
   await page.goBack();
-  await expect(page).toHaveURL(/\/v4\/$/);
+  await expect(page).toHaveURL(/edrian\.dev\/$|:\d+\/$/);
   await page.waitForTimeout(400);
   const after = await page.evaluate(() => scrollY);
   expect(Math.abs(after - before)).toBeLessThan(40);
@@ -79,7 +79,7 @@ test('opening a case study and going back restores the scroll position', async (
 });
 
 test('"All work" link returns to the previous position', async ({ page }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.waitForLoadState('networkidle');
   const row = page.locator('#work-list a').first();
   await row.scrollIntoViewIfNeeded();
@@ -91,7 +91,7 @@ test('"All work" link returns to the previous position', async ({ page }) => {
 });
 
 test('keyboard: skip link moves focus to main; project ticks work with keys', async ({ page }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.keyboard.press('Tab');
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -108,7 +108,7 @@ test('graphics fallback when WebGL is unavailable', async ({ page }) => {
       return orig.call(this, type, ...rest);
     };
   });
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.stage canvas')).toHaveCount(0);
   await expect(page.locator('img.core-poster')).toHaveCount(1);
@@ -119,7 +119,7 @@ test('graphics fallback when WebGL is unavailable', async ({ page }) => {
 test('reduced motion turns the 3D off and keeps all content', async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.waitForLoadState('networkidle');
   await expect(page.locator('.stage canvas')).toHaveCount(0);
   await expect(page.locator('#quality-now')).toContainText('reduced motion');
@@ -128,7 +128,7 @@ test('reduced motion turns the 3D off and keeps all content', async ({ browser }
 });
 
 test('WebGL context loss falls back to the static poster', async ({ page }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.waitForSelector('.stage canvas', { timeout: 20000 });
   await page.evaluate(() => {
     const c = document.querySelector('.stage canvas') as HTMLCanvasElement;
@@ -142,7 +142,7 @@ test('WebGL context loss falls back to the static poster', async ({ page }) => {
 test('missing project textures do not break the gallery', async ({ page }) => {
   const errors = collectErrors(page);
   await page.route('**/*-tex.webp', (r) => r.abort());
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'spatial', exact: true }).click();
   await page.waitForSelector('#work-track', { timeout: 20000 });
   await page.evaluate(() =>
@@ -157,7 +157,7 @@ test('missing project textures do not break the gallery', async ({ page }) => {
 
 test('height-only viewport changes (mobile toolbars) do not move the document', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/v4/');
+  await page.goto('/');
   await page.getByRole('button', { name: 'spatial', exact: true }).click();
   await page.waitForSelector('#work-track', { timeout: 20000 });
   await page.evaluate(() => scrollTo(0, document.getElementById('work-track')!.offsetTop + 1500));
@@ -171,12 +171,12 @@ test('height-only viewport changes (mobile toolbars) do not move the document', 
 });
 
 test('contact: email, résumé and external links resolve', async ({ page, request }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   await expect(page.locator('a[href="mailto:edriansangco23@gmail.com"]')).toHaveCount(1);
-  const res = await request.get('/v4/documents/Edrian_Sangco_Resume.pdf');
+  const res = await request.get('/documents/Edrian_Sangco_Resume.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
-  const internal = await page.$$eval('a[href^="/v4/"]', (as) => [
+  const internal = await page.$$eval('a[href^="/"]', (as) => [
     ...new Set(as.map((a) => (a as HTMLAnchorElement).pathname)),
   ]);
   for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
@@ -184,7 +184,7 @@ test('contact: email, résumé and external links resolve', async ({ page, reque
 
 test('playground: one experiment canvas at a time, pause and reset work', async ({ page }) => {
   const errors = collectErrors(page);
-  await page.goto('/v4/playground/#shader');
+  await page.goto('/playground/#shader');
   await expect(page.locator('.pg-stage canvas')).toHaveCount(1, { timeout: 15000 });
   await expect(page.locator('.stage canvas')).toHaveCount(0); // home 3D is never loaded on a direct playground visit
   await page.getByRole('tab', { name: /Particle intelligence/ }).click();
@@ -200,20 +200,20 @@ test('playground: one experiment canvas at a time, pause and reset work', async 
 });
 
 test('SEO basics on every route', async ({ request }) => {
-  for (const path of ['/v4/', '/v4/playground/', ...slugs.map((s) => `/v4/work/${s}/`)]) {
+  for (const path of ['/', '/playground/', ...slugs.map((s) => `/work/${s}/`)]) {
     const html = await (await request.get(path)).text();
     expect(html, path).toMatch(/<title>[^<]{10,}<\/title>/);
     expect(html, path).toContain('rel="canonical"');
     expect(html, path).toContain('property="og:image"');
     expect(html, path).toContain('name="description"');
   }
-  expect((await request.get('/v4/sitemap.xml')).status()).toBe(200);
+  expect((await request.get('/sitemap.xml')).status()).toBe(200);
 });
 
 
 test('classic mode keeps the carousel, keyboard controls, and case-study links', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('ens-v4-quality', 'off'));
-  await page.goto('/v4/');
+  await page.goto('/');
   await expect(page.getByRole('button', { name: 'Classic mode' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'carousel', exact: true }).click();
   const carousel = page.getByRole('region', { name: 'Project carousel' });
@@ -230,7 +230,7 @@ test('classic mode keeps the carousel, keyboard controls, and case-study links',
 test('desktop project index previews the hovered row and keeps its link clickable', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v4/#work-list');
+  await page.goto('/#work-list');
   const project = page.locator('#work-list a').filter({ hasText: 'Municipality of Socorro' });
   await project.hover();
   const preview = page.locator('.work-preview');
@@ -242,7 +242,7 @@ test('desktop project index previews the hovered row and keeps its link clickabl
 
 test('carousel follows a mouse drag and snaps to the selected case study', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v4/#work');
+  await page.goto('/#work');
   await page.getByRole('button', { name: 'carousel', exact: true }).click();
   const viewport = page.locator('.carousel-viewport');
   await viewport.scrollIntoViewIfNeeded();
@@ -264,7 +264,7 @@ test('touch swipe rotates the carousel and vertical swipe scrolls the page', asy
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce', baseURL: 'http://127.0.0.1:' + (process.env.PORT || '4173') });
   try {
     const page = await context.newPage();
-    await page.goto('/v4/#work');
+    await page.goto('/#work');
     await page.getByRole('button', { name: 'carousel', exact: true }).click();
     const viewport = page.locator('.carousel-viewport');
     await viewport.scrollIntoViewIfNeeded();
@@ -295,7 +295,7 @@ test('touch swipe rotates the carousel and vertical swipe scrolls the page', asy
 
 test('carousel is the default and visible cards select and open case studies', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/v4/#work');
+  await page.goto('/#work');
   await expect(page.getByRole('button', { name: 'carousel', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'Select Zung Zung Sangco' }).click();
   await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
@@ -309,7 +309,7 @@ test('carousel is the default and visible cards select and open case studies', a
 });
 
 test('dual marquee pauses on request', async ({ page }) => {
-  await page.goto('/v4/');
+  await page.goto('/');
   const pause = page.getByRole('button', { name: 'Pause skills marquee' });
   await pause.click();
   await expect(page.locator('.skill-track')).toHaveCount(2);
@@ -319,7 +319,7 @@ test('dual marquee pauses on request', async ({ page }) => {
 
 test('portrait sample failure retains the static photo', async ({ page }) => {
   await page.route('**/images/edrian.webp', (route) => route.abort());
-  await page.goto('/v4/');
+  await page.goto('/');
   await expect(page.locator('.stage canvas')).toHaveCount(1);
   const fallback = page.locator('img.core-poster');
   await expect(fallback).toHaveJSProperty('complete', true);
