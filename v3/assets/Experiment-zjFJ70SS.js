@@ -1,0 +1,45 @@
+import{E as e,M as t,O as n,a as r,b as i,c as a,g as o,i as s,j as c,l,m as u,n as d,o as f,p,r as m,t as h,u as g,x as _,y as v}from"./noise-BweaU5Q4.js";import{b as y,c as b,f as x,g as S,h as C,p as w,u as T}from"./index-CvWwHkmr.js";var E=y(S(),1),D=C(),O=new g(`#BAFF66`);function k(){let{gl:e}=r(),t=(0,E.useRef)(new c(9,9));return(0,E.useEffect)(()=>{let n=e.domElement,r=e=>{let r=n.getBoundingClientRect();t.current.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1)},i=()=>t.current.set(9,9);return n.addEventListener(`pointermove`,r),n.addEventListener(`pointerdown`,r),n.addEventListener(`pointerleave`,i),()=>{n.removeEventListener(`pointermove`,r),n.removeEventListener(`pointerdown`,r),n.removeEventListener(`pointerleave`,i)}},[e]),t}function A({param:t}){let n=w.get().tier,i=n===`off`?0:x[n].dust*12,o=k(),{viewport:u}=r(),d=(0,E.useMemo)(()=>{let e=new l,t=new Float32Array(i*3);for(let e=0;e<i;e++)t[e*3]=Math.random()*2-1,t[e*3+1]=Math.random()*2-1,t[e*3+2]=Math.random();return e.setAttribute(`position`,new a(t,3)),e},[i]),f=(0,E.useMemo)(()=>new e({transparent:!0,depthWrite:!1,blending:2,uniforms:{uT:{value:0},uP:{value:new c},uS:{value:new c(1,1)},uK:{value:.5},uLime:{value:O}},vertexShader:`
+          uniform float uT; uniform vec2 uP; uniform vec2 uS; uniform float uK; varying float vA; varying float vHot;
+          ${h}
+          void main(){
+            vec3 s = position;
+            float life = fract(s.z + uT * .05);
+            vec2 q = s.xy * 1.3;
+            // advect along a noise field for "life" steps (cheap: two evaluations)
+            for (int i = 0; i < 2; i++) {
+              float a = snoise(vec3(q * 1.4, uT * .08 + float(i))) * 3.14159 * 2.;
+              q += vec2(cos(a), sin(a)) * life * (.25 + uK * .6);
+            }
+            vec2 world = q * uS * .5;
+            vec2 d = world - uP;
+            float f = smoothstep(.9, 0., length(d));
+            world += normalize(d + .0001) * f * .6;
+            vHot = f;
+            vA = sin(life * 3.14159);
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(world, 0., 1.);
+            gl_PointSize = 1.6 + f * 2.5;
+          }`,fragmentShader:`
+          uniform vec3 uLime; varying float vA; varying float vHot;
+          void main(){ vec3 c = mix(vec3(.75,.78,.8), uLime, vHot); gl_FragColor = vec4(c, vA * .5); }`}),[]);return(0,E.useEffect)(()=>()=>(d.dispose(),f.dispose()),[d,f]),s(e=>{f.uniforms.uT.value=e.clock.elapsedTime,f.uniforms.uK.value=t,f.uniforms.uS.value.set(u.width,u.height),f.uniforms.uP.value.set(o.current.x*u.width/2,o.current.y*u.height/2)}),(0,D.jsx)(`points`,{geometry:d,material:f,frustumCulled:!1})}function j({param:e}){let t=(0,E.useRef)(null),n=(0,E.useMemo)(()=>new i({color:`#c9ced6`,metalness:.7,roughness:.25,flatShading:!1}),[]),r=(0,E.useRef)(null);(0,E.useMemo)(()=>{n.onBeforeCompile=e=>{e.uniforms.uT={value:0},e.uniforms.uK={value:.5},e.vertexShader=e.vertexShader.replace(`#include <common>`,`#include <common>\nuniform float uT; uniform float uK;\n${h}\nfloat h(vec3 p){ return snoise(p*1.4+uT*.25)*.22*uK + snoise(p*4.+uT*.4)*.05*uK; }`).replace(`#include <beginnormal_vertex>`,`vec3 pp = normalize(position);
+           vec3 t1 = normalize(cross(pp, vec3(0.,1.,.001)));
+           vec3 t2 = cross(pp, t1);
+           float e = .01;
+           vec3 p0 = pp * (1. + h(pp));
+           vec3 pa = normalize(pp + t1*e); pa *= 1. + h(pa);
+           vec3 pb = normalize(pp + t2*e); pb *= 1. + h(pb);
+           vec3 objectNormal = normalize(cross(pa - p0, pb - p0));`).replace(`#include <begin_vertex>`,`vec3 transformed = p0;`),r.current=e}},[n]);let a=(0,E.useMemo)(()=>new u(1.4,64),[]);return(0,E.useEffect)(()=>()=>(a.dispose(),n.dispose()),[a,n]),s((n,i)=>{r.current&&(r.current.uniforms.uT.value=n.clock.elapsedTime,r.current.uniforms.uK.value=.2+e*1.8),t.current&&(t.current.rotation.y+=i*.15)}),(0,D.jsx)(`mesh`,{ref:t,geometry:a,material:n,scale:1})}function M({param:t}){let{viewport:n}=r(),i=k(),a=(0,E.useMemo)(()=>new e({uniforms:{uT:{value:0},uK:{value:.5},uL:{value:new c(.3,.3)},uLime:{value:O}},vertexShader:`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }`,fragmentShader:`
+          varying vec2 vUv; uniform float uT; uniform float uK; uniform vec2 uL; uniform vec3 uLime;
+          ${h}
+          float fbm(vec2 p){ float a=.5, s=0.; for(int i=0;i<5;i++){ s+=a*snoise(vec3(p,uT*.05)); p*=2.02; a*=.5; } return s; }
+          float field(vec2 p){ vec2 q=vec2(fbm(p),fbm(p+5.2)); return fbm(p + q*(1.+uK*3.)); }
+          void main(){
+            vec2 p = vUv*3.;
+            float h = field(p);
+            float e = .01;
+            vec3 n = normalize(vec3(field(p+vec2(e,0.))-h, field(p+vec2(0.,e))-h, .04));
+            vec3 l = normalize(vec3(uL - vUv, .35));
+            float diff = max(dot(n,l),0.);
+            vec3 col = mix(vec3(.03,.035,.045), vec3(.55,.58,.62), diff);
+            col += uLime * smoothstep(.55,.62,h*.5+.5) * .5;
+            gl_FragColor = vec4(col,1.);
+          }`}),[]),o=(0,E.useMemo)(()=>new c,[]);return(0,E.useEffect)(()=>()=>a.dispose(),[a]),s(e=>{a.uniforms.uT.value=e.clock.elapsedTime,a.uniforms.uK.value=t;let n=e.clock.elapsedTime;i.current.x<8?o.set(i.current.x*.5+.5,i.current.y*.5+.5):o.set(.5+Math.cos(n*.4)*.35,.5+Math.sin(n*.5)*.35),a.uniforms.uL.value.lerp(o,.08)}),(0,D.jsxs)(`mesh`,{scale:[n.width,n.height,1],children:[(0,D.jsx)(`planeGeometry`,{}),(0,D.jsx)(`primitive`,{object:a,attach:`material`})]})}function N({param:e}){let r=(0,E.useRef)(null),{nodes:i,edges:a}=(0,E.useMemo)(()=>{let e=[...T.map(e=>e.slug),...b.filter(e=>e.used.some(e=>T.some(t=>t.slug===e))).map(e=>e.name)],n=e=>T.some(t=>t.slug===e),r=[];b.forEach(t=>t.used.forEach(n=>{let i=e.indexOf(t.name),a=e.indexOf(n);i>=0&&a>=0&&r.push([i,a])}));let i=5,a=()=>(i=i*16807%0x7fffffff)/0x7fffffff-.5,o=e.map(()=>new t(a()*4,a()*4,a()*4)),s=e.map(()=>new t),c=new t;for(let e=0;e<260;e++){for(let e=0;e<o.length;e++)for(let t=e+1;t<o.length;t++){c.subVectors(o[e],o[t]);let n=Math.max(.05,c.lengthSq());c.multiplyScalar(.02/n),s[e].add(c),s[t].sub(c)}for(let[e,t]of r)c.subVectors(o[t],o[e]).multiplyScalar(.012),s[e].add(c),s[t].sub(c);o.forEach((e,t)=>{s[t].addScaledVector(e,-.004),e.add(s[t]),s[t].multiplyScalar(.82)})}return{nodes:e.map((e,t)=>({n:e,p:o[t],project:n(e)})),edges:r}},[]),o=(0,E.useMemo)(()=>{let e=new l,t=[];return a.forEach(([e,n])=>t.push(...i[e].p.toArray(),...i[n].p.toArray())),e.setAttribute(`position`,new p(t,3)),e},[i,a]),c=(0,E.useRef)(null),u=(0,E.useMemo)(()=>new n(1,16,12),[]);return(0,E.useEffect)(()=>{let e=c.current;if(!e)return;let t=new _,n=new g;i.forEach((r,i)=>{t.position.copy(r.p),t.scale.setScalar(r.project?.13:.06),t.updateMatrix(),e.setMatrixAt(i,t.matrix),e.setColorAt(i,n.set(r.project?`#BAFF66`:`#F5F5F1`))}),e.instanceMatrix.needsUpdate=!0,e.instanceColor&&(e.instanceColor.needsUpdate=!0)},[i]),(0,E.useEffect)(()=>()=>(o.dispose(),u.dispose()),[o,u]),s((t,n)=>{r.current&&(r.current.rotation.y+=n*(.05+e*.4),r.current.rotation.x=Math.sin(r.current.rotation.y*.5)*.2)}),(0,D.jsxs)(`group`,{ref:r,children:[(0,D.jsx)(`lineSegments`,{geometry:o,children:(0,D.jsx)(`lineBasicMaterial`,{color:`#3a414c`})}),(0,D.jsx)(`instancedMesh`,{ref:c,args:[u,void 0,i.length],children:(0,D.jsx)(`meshBasicMaterial`,{})})]})}function P({param:e}){let{gl:t,scene:i}=r();(0,E.useEffect)(()=>{let e=new f(t),n=new d,r=e.fromScene(n,.04).texture;return i.environment=r,()=>{i.environment=null,r.dispose(),e.dispose(),n.dispose()}},[t,i]);let a=(0,E.useMemo)(()=>[new v({color:`#d8dbe0`,metalness:1,roughness:.15}),new v({color:`#1b2a14`,metalness:0,roughness:.4,clearcoat:1,clearcoatRoughness:.05}),new v({color:`#ffffff`,metalness:0,roughness:.05,transmission:1,thickness:1.2,ior:1.5}),new v({color:`#202226`,metalness:0,roughness:.9}),new v({color:`#BAFF66`,metalness:.85,roughness:.35})],[]),c=(0,E.useMemo)(()=>new n(.62,64,48),[]),l=(0,E.useRef)(null);return(0,E.useEffect)(()=>()=>(a.forEach(e=>e.dispose()),c.dispose()),[a,c]),s(t=>{a.forEach((t,n)=>{n!==2&&(t.roughness=o.clamp([.15,.4,.05,.9,.35][n]*(.3+e*1.4),.02,1))}),l.current&&(l.current.rotation.y=Math.sin(t.clock.elapsedTime*.3)*.3)}),(0,D.jsxs)(`group`,{ref:l,children:[a.map((e,t)=>(0,D.jsx)(`mesh`,{geometry:c,material:e,position:[(t-2)*1.45,t%2?-.35:.35,0]},t)),(0,D.jsx)(`directionalLight`,{position:[3,4,5],intensity:1.2})]})}var F={particles:A,geometry:j,shader:M,graph:N,materials:P};function I({id:e,paused:t,param:n}){let r=F[e]??A,i=w.get().tier,a=i===`off`?1:x[i].dpr;return(0,D.jsxs)(m,{dpr:[1,a],frameloop:t?`never`:`always`,camera:{position:[0,0,e===`particles`||e===`shader`?5:6.5],fov:40},gl:{antialias:!0,alpha:!1},onCreated:({gl:e})=>{e.toneMapping=4},children:[(0,D.jsx)(`color`,{attach:`background`,args:[`#101217`]}),(0,D.jsx)(`ambientLight`,{intensity:.3}),(0,D.jsx)(`directionalLight`,{position:[4,5,6],intensity:1.4}),(0,D.jsx)(r,{param:n})]})}export{I as default};
