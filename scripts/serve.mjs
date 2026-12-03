@@ -1,4 +1,4 @@
-// Minimal static server that mirrors GitHub Pages: dist/ is served at /v3/, directories resolve to index.html.
+// Minimal static server that mirrors GitHub Pages: dist/ is served at /v4/, directories resolve to index.html.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -22,8 +22,8 @@ const port = Number(process.env.PORT || 4173);
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (!url.pathname.startsWith('/v3/')) {
-    res.writeHead(url.pathname === '/v3' ? 301 : 404, { Location: '/v3/' }).end('Not found');
+  if (!url.pathname.startsWith('/v4/')) {
+    res.writeHead(url.pathname === '/v4' ? 301 : 404, { Location: '/v4/' }).end('Not found');
     return;
   }
   let file = normalize(join(dist, decodeURIComponent(url.pathname.slice(4))));
@@ -35,4 +35,4 @@ createServer(async (req, res) => {
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
   }
-}).listen(port, () => console.log(`serving dist at http://localhost:${port}/v3/`));
+}).listen(port, () => console.log(`serving dist at http://localhost:${port}/v4/`));

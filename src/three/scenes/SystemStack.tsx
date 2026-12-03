@@ -5,7 +5,7 @@ import { layers } from '../../data/layers';
 import { damp, systemsState } from '../state';
 import { LAYER_GAP, STACK_POS } from './layout';
 
-const LIME = new THREE.Color('#BAFF66');
+const LIME = new THREE.Color('#FF5A36');
 const IDLE = new THREE.Color('#3a414c');
 const W = 3.6;
 const D = 2.1;
@@ -31,7 +31,7 @@ export function SystemStack() {
     [],
   );
   const packetGeo = useMemo(() => new THREE.BoxGeometry(0.06, 0.06, 0.06), []);
-  const packetMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#BAFF66' }), []);
+  const packetMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FF5A36' }), []);
   const packets = useRef<THREE.InstancedMesh>(null);
   const seeds = useMemo(
     () =>

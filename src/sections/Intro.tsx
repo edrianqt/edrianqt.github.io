@@ -1,9 +1,9 @@
-import { useSyncExternalStore } from 'react';
+import { useState } from 'react';
 import { clientProjects, projects, repos } from '../data/projects';
 import { person } from '../data/site';
 import { Clock } from '../components/Chrome';
 import { BASE, asset } from '../lib/router';
-import { qualityStore } from '../three/performance/quality';
+
 
 export function ChapterHead({
   n,
@@ -35,10 +35,10 @@ export function ChapterHead({
 }
 
 export function Hero() {
-  const { tier, ready } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
+
   return (
     <section id="entrance" className="hero" aria-labelledby="hero-h">
-      {ready && tier === 'off' && (
+
         <img
           className="core-poster"
           src={asset('images/core-poster.webp')}
@@ -46,8 +46,8 @@ export function Hero() {
           width={1200}
           height={1200}
         />
-      )}
       <div className="wrap">
+        <p className="hero-kicker mono">Creative frontend &amp; full-stack development</p>
         <h1 id="hero-h" aria-label={person.name}>
           <span className="line">
             <span>Edrian</span>
@@ -59,18 +59,12 @@ export function Hero() {
             <span>Sangco</span>
           </span>
         </h1>
-        <p className="role mono">
-          <span>{person.role}</span>
-          {person.disciplines.map((d) => (
-            <span key={d}>{d}</span>
-          ))}
-        </p>
-        <p className="statement">{person.statement}</p>
+        <p className="statement">I build booking platforms, civic websites and interactive 3D experiences from Bucas Grande Island in the Philippines.</p>
         <div className="ctas">
           <a className="btn primary" href="#work">
             Explore work <span className="arrow">→</span>
           </a>
-          <a className="btn" href={BASE + person.resume} target="_blank" rel="noopener">
+          <a className="btn" href={BASE + person.resume} download>
             Download résumé (PDF)
           </a>
         </div>
@@ -87,8 +81,32 @@ export function Hero() {
   );
 }
 
+const skills = ['React', 'Three.js', 'GSAP', 'TypeScript', 'Django', 'WordPress', 'PostgreSQL', 'Docker'];
+const services = [
+  ['Websites & booking', 'Mobile-first websites for shops, farms and local offices, with bookings, payments and a handover for staff.'],
+  ['Interactive 3D', 'Explorable Three.js scenes and scroll-driven stories with lightweight alternatives for slower phones.'],
+  ['Ongoing support', 'Content updates, inquiry handling, reporting and fixes after launch.'],
+];
+
+function Services() {
+  const [paused, setPaused] = useState(false);
+  return <>
+    <section id="services" className="services wrap" aria-labelledby="services-h">
+      <h2 id="services-h">What I build</h2>
+      <dl>{services.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
+    </section>
+    <div className="skill-strip" aria-label="Technology skills">
+      <div className="skill-window"><div className={paused ? 'skill-track paused' : 'skill-track'}>
+        {[false, true].map(copy => <ul key={String(copy)} aria-hidden={copy || undefined}>{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>)}
+      </div></div>
+      <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play skills marquee' : 'Pause skills marquee'}>{paused ? 'Play' : 'Pause'}</button>
+    </div>
+  </>;
+}
+
 export function Engineer() {
   return (
+    <>
     <section id="engineer" className="chapter engineer" aria-labelledby="engineer-h">
       <div className="wrap">
         <ChapterHead n="02" id="engineer-h" title={<>The engineer</>} />
@@ -138,5 +156,7 @@ export function Engineer() {
         </div>
       </div>
     </section>
+    <Services />
+    </>
   );
 }

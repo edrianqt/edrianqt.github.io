@@ -52,7 +52,7 @@ function Frame({ index }: { index: number }) {
           uHas: { value: 0 },
           uActive: { value: 0 },
           uTime: { value: 0 },
-          uLime: { value: new THREE.Color('#BAFF66') },
+          uLime: { value: new THREE.Color('#FF5A36') },
         },
       }),
     [],
@@ -80,6 +80,10 @@ function Frame({ index }: { index: number }) {
     if (!requested.current && dist < 2.2 && galleryState.presence > 0) {
       requested.current = true;
       new THREE.TextureLoader().load(asset(`${p.image}-tex.webp`), (t) => {
+        if (!group.current) {
+          t.dispose();
+          return;
+        }
         t.colorSpace = THREE.SRGBColorSpace;
         t.anisotropy = 4;
         loaded.current = t;
@@ -106,7 +110,7 @@ function Frame({ index }: { index: number }) {
       {/* lime index bar under the active frame */}
       <mesh ref={marker} position={[-FRAME_W / 2 + 0.6, -FRAME_H / 2 - 0.16, 0]}>
         <planeGeometry args={[1.2, 0.025]} />
-        <meshBasicMaterial color="#BAFF66" />
+        <meshBasicMaterial color="#FF5A36" />
       </mesh>
       <lineSegments position={[0, 0, 0.002]}>
         <edgesGeometry args={[new THREE.PlaneGeometry(FRAME_W, FRAME_H)]} />

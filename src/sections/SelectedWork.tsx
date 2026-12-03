@@ -1,22 +1,62 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { scrollState } from '../lib/scroll';
 import { clientProjects, projects, repos } from '../data/projects';
 import { Link, asset, href } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
 import { ChapterHead } from './Intro';
 
 const N = projects.length;
+const views = ['list', 'carousel', 'spatial'] as const;
+export type GalleryView = (typeof views)[number];
+export type CarouselSelection = { turn: number; setTurn: React.Dispatch<React.SetStateAction<number>> };
+
+function ProjectCarousel({ turn, setTurn }: CarouselSelection) {
+  const index = ((turn % N) + N) % N;
+  const project = projects[index]!;
+  const step = 360 / N;
+  const move = (delta: number) => setTurn((current) => current + delta);
+
+  return (
+    <section className="wrap project-carousel" aria-label="Project carousel">
+      <div className="carousel-viewport" aria-hidden="true">
+        <div className="carousel-ring" style={{ transform: 'translateZ(calc(-1 * var(--radius))) rotateY(' + (-turn * step) + 'deg)' }}>
+          {projects.map((item, i) => (
+            <img key={item.slug} src={asset(item.image + '.webp')} alt="" width={1200} height={750}
+              decoding="async" style={{ transform: 'rotateY(' + (i * step) + 'deg) translateZ(var(--radius))' }} />
+          ))}
+        </div>
+      </div>
+      <div className="carousel-caption">
+        <div aria-live="polite" aria-atomic="true">
+          <p className="mono soft">{index + 1} / {N} · {project.category}</p>
+          <h3>{project.title}</h3>
+        </div>
+        <div className="carousel-actions" role="group" aria-label="Carousel controls" onKeyDown={(e) => {
+          if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+          e.preventDefault();
+          move(e.key === 'ArrowLeft' ? -1 : 1);
+        }}>
+          <button className="round" type="button" aria-label="Previous project" onClick={() => move(-1)}>&#8592;</button>
+          <button className="round" type="button" aria-label="Next project" onClick={() => move(1)}>&#8594;</button>
+          <Link className="btn primary" to={href({ name: 'work', slug: project.slug })}>Open case study</Link>
+        </div>
+      </div>
+    </section>
+  );
+}
 
 /** Index of the project in view, from native scroll position. Updates React only on change. */
-function useActiveIndex(track: React.RefObject<HTMLDivElement | null>) {
+function useActiveIndex(track: React.RefObject<HTMLDivElement | null>, spatial: boolean) {
   const [i, setI] = useState(0);
   useEffect(() => {
+    if (!spatial) return;
     let raf = 0;
     const read = () => {
       raf = 0;
       const el = track.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const span = Math.max(1, r.height - document.documentElement.clientHeight);
+      const span = Math.max(1, r.height - scrollState.vh);
       const p = Math.min(1, Math.max(0, -r.top / span));
       const next = Math.round(p * (N - 1));
       setI((prev) => (prev === next ? prev : next));
@@ -30,15 +70,15 @@ function useActiveIndex(track: React.RefObject<HTMLDivElement | null>) {
       removeEventListener('scroll', onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [track]);
+  }, [track, spatial]);
   return i;
 }
 
-export function SelectedWork() {
+export function SelectedWork({ view, setView, turn, setTurn }: CarouselSelection & { view: GalleryView; setView: (view: GalleryView) => void }) {
   const track = useRef<HTMLDivElement>(null);
-  const active = useActiveIndex(track);
-  const { tier, ready } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
-  const spatial = ready && tier !== 'off';
+  const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
+  const spatial = view === 'spatial';
+  const active = useActiveIndex(track, spatial);
   const p = projects[active]!;
 
   /** One programmatic scroll per explicit user action; native scrolling does the rest. */
@@ -46,7 +86,7 @@ export function SelectedWork() {
     const el = track.current;
     if (!el) return;
     const top = el.getBoundingClientRect().top + scrollY;
-    const span = el.offsetHeight - document.documentElement.clientHeight;
+    const span = el.offsetHeight - scrollState.vh;
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     scrollTo({
       top: top + (span * Math.max(0, Math.min(N - 1, i))) / (N - 1) + 2,
@@ -71,10 +111,17 @@ export function SelectedWork() {
           n="03"
           id="work-h"
           title="Selected work"
-          lede={`Six case studies, each built for a real business, town or team, and ${clientProjects.length} more client sites below. Keep scrolling to fly past the case studies, or jump to the list.`}
+          lede={`Six case studies, each built for a real business, town or team, and ${clientProjects.length} more client sites below.`}
         />
+        <div className="gallery-views" role="group" aria-label="Project view">
+          {views.map((value) => (
+            <button key={value} className="btn" type="button" aria-pressed={view === value}
+              disabled={value === 'spatial' && tier === 'off'} onClick={() => setView(value)}>{value}</button>
+          ))}
+        </div>
       </div>
 
+      {view === 'carousel' && <ProjectCarousel turn={turn} setTurn={setTurn} />}
       {spatial && (
         <div id="work-track" className="work-track" ref={track} style={{ ['--n' as string]: N }}>
           <div className="work-sticky">
@@ -136,7 +183,7 @@ export function SelectedWork() {
                   →
                 </button>
                 <a className="btn" href="#work-list">
-                  List view
+                  Project index
                 </a>
               </div>
             </div>
@@ -152,8 +199,8 @@ export function SelectedWork() {
             paddingBottom: 'clamp(96px, 14vw, 200px)',
           }}
         >
-          <h3 className="sr-only" id="work-list-h">
-            All projects
+          <h3 id="work-list-h">
+            Project index
           </h3>
           <ol
             className="work-list"

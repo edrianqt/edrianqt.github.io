@@ -45,7 +45,7 @@ export function Playground() {
       </p>
 
       <div className="pg-tabs" role="tablist" aria-label="Experiments">
-        {experiments.map((e) => (
+        {experiments.map((e, index) => (
           <button
             key={e.id}
             id={`tab-${e.id}`}
@@ -53,6 +53,22 @@ export function Playground() {
             type="button"
             className="chip"
             aria-selected={e.id === active}
+            tabIndex={e.id === active ? 0 : -1}
+            onKeyDown={(event) => {
+              const last = experiments.length - 1;
+              const targets: Record<string, number> = {
+                ArrowLeft: index === 0 ? last : index - 1,
+                ArrowRight: index === last ? 0 : index + 1,
+                Home: 0,
+                End: last,
+              };
+              const target = targets[event.key];
+              if (target === undefined) return;
+              event.preventDefault();
+              const next = experiments[target]!.id;
+              choose(next);
+              document.getElementById(`tab-${next}`)?.focus();
+            }}
             aria-controls="pg-panel"
             onClick={() => choose(e.id)}
           >

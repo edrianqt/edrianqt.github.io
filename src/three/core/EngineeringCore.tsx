@@ -5,7 +5,7 @@ import type { Budget } from '../performance/quality';
 import { simplex3 } from '../shaders/noise';
 import { coreState, damp, pointer } from '../state';
 
-const LIME = new THREE.Color('#BAFF66');
+const LIME = new THREE.Color('#FF5A36');
 
 /** Even points on a sphere (Fibonacci lattice). */
 function fibonacci(n: number, radius: number, out: THREE.Vector3[] = []) {
@@ -177,7 +177,7 @@ function Rings({ extra }: { extra: boolean }) {
       new THREE.MeshBasicMaterial({ color: '#F5F5F1', transparent: true, opacity: 0.32, depthWrite: false }),
     [],
   );
-  const tickMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#BAFF66' }), []);
+  const tickMat = useMemo(() => new THREE.MeshBasicMaterial({ color: '#FF5A36' }), []);
   const geos = useMemo(() => radii.map((r) => new THREE.TorusGeometry(r, 0.006, 4, 220)), [radii]);
   const tickGeo = useMemo(() => new THREE.BoxGeometry(0.012, 0.09, 0.012), []);
   const ticks = useRef<THREE.InstancedMesh>(null);

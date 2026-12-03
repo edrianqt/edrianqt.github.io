@@ -1,3 +1,5 @@
+import { GraphicsBoundary, useRenderVisibility } from './GraphicsBoundary';
+import { ContextGuard } from './ContextGuard';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
@@ -12,15 +14,26 @@ import { sceneFlags } from './state';
 function Environment() {
   const { gl, scene } = useThree();
   useEffect(() => {
-    const pmrem = new THREE.PMREMGenerator(gl);
-    const room = new RoomEnvironment();
-    const env = pmrem.fromScene(room, 0.04).texture;
-    scene.environment = env;
+    // Allow the direct-lit core to paint before generating its reflection environment.
+    let target: THREE.WebGLRenderTarget | undefined;
+    const generate = () => {
+      const pmrem = new THREE.PMREMGenerator(gl);
+      const room = new RoomEnvironment();
+      try {
+        target = pmrem.fromScene(room, 0.04, 0.1, 100, { size: 64 });
+        scene.environment = target.texture;
+      } finally {
+        pmrem.dispose();
+        room.dispose();
+      }
+    };
+    const idle = window.requestIdleCallback?.(generate, { timeout: 1500 });
+    const timer = idle === undefined ? window.setTimeout(generate, 150) : undefined;
     return () => {
+      if (idle !== undefined) window.cancelIdleCallback(idle);
+      window.clearTimeout(timer);
       scene.environment = null;
-      env.dispose();
-      pmrem.dispose();
-      room.dispose();
+      target?.dispose();
     };
   }, [gl, scene]);
   return null;
@@ -57,69 +70,54 @@ function Dust({ count }: { count: number }) {
 
 /** Feeds frame times to the adaptive controller (auto mode only). */
 function PerfMonitor({ tier }: { tier: Tier }) {
-  const ctl = useRef(new AdaptiveController(tier));
-  useEffect(() => {
-    ctl.current = new AdaptiveController(tier, qualityStore.get().detected === 'ultra' ? 'ultra' : 'high');
-  }, [tier]);
+  const ctl = useRef<AdaptiveController | null>(null);
   useFrame((_, dt) => {
+    const { setting, detected } = qualityStore.get();
+    if (setting !== 'auto') {
+      ctl.current = null;
+      return;
+    }
+    if (!ctl.current) ctl.current = new AdaptiveController(tier, detected);
     const next = ctl.current.sample(dt);
     if (next !== tier) qualityStore.adapt(next);
   });
   return null;
 }
 
-function ContextGuard() {
-  const { gl } = useThree();
-  useEffect(() => {
-    const el = gl.domElement;
-    let timer = 0;
-    const lost = (e: Event) => {
-      e.preventDefault();
-      timer = window.setTimeout(() => qualityStore.fail('WebGL context lost'), 3000);
-    };
-    const restored = () => clearTimeout(timer);
-    el.addEventListener('webglcontextlost', lost);
-    el.addEventListener('webglcontextrestored', restored);
-    return () => {
-      clearTimeout(timer);
-      el.removeEventListener('webglcontextlost', lost);
-      el.removeEventListener('webglcontextrestored', restored);
-    };
-  }, [gl]);
-  return null;
-}
-
-export default function Stage({ active }: { active: boolean }) {
+export default function Stage({ active, spatial }: { active: boolean; spatial: boolean }) {
   const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
-  sceneFlags.running = active;
+  const visible = useRenderVisibility();
+  sceneFlags.running = active && visible;
   if (tier === 'off') return null;
   const budget = budgets[tier];
   return (
     <div className="stage" aria-hidden="true">
-      <Canvas
-        dpr={[1, budget.dpr]}
-        frameloop={active ? 'always' : 'never'}
-        gl={{ antialias: tier !== 'low', powerPreference: 'high-performance', alpha: false }}
-        camera={{ fov: 35, near: 0.1, far: 220, position: [0, 0, 11] }}
-        onCreated={({ gl }) => {
-          gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.05;
-        }}
-      >
-        <color attach="background" args={['#08090C']} />
-        <fog attach="fog" args={['#08090C', 16, 52]} />
-        <ambientLight intensity={0.25} />
-        <directionalLight position={[5, 6, 8]} intensity={1.6} />
-        <directionalLight position={[-6, -2, -4]} intensity={0.6} color="#BAFF66" />
-        <Environment />
-        <EngineeringCore budget={budget} />
-        <SpatialGallery />
-        <SystemStack />
-        <Dust key={budget.dust} count={budget.dust} />
-        <CameraRig />
-        <PerfMonitor tier={tier} />
-        <ContextGuard />
-      </Canvas>
+      <GraphicsBoundary>
+        <Canvas
+          dpr={[1, budget.dpr]}
+          frameloop={active && visible ? 'always' : 'never'}
+          gl={{ antialias: tier !== 'low', powerPreference: 'high-performance', alpha: false }}
+          camera={{ fov: 35, near: 0.1, far: 220, position: [0, 0, 11] }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+            gl.toneMappingExposure = 1.05;
+          }}
+        >
+          <color attach="background" args={['#08090C']} />
+          <fog attach="fog" args={['#08090C', 16, 52]} />
+          <ambientLight intensity={0.25} />
+          <directionalLight position={[5, 6, 8]} intensity={1.6} />
+          <directionalLight position={[-6, -2, -4]} intensity={0.6} color="#FF5A36" />
+          {tier !== 'low' && <Environment />}
+          <EngineeringCore budget={budget} />
+          {spatial && <SpatialGallery />}
+          <SystemStack />
+          <Dust key={budget.dust} count={budget.dust} />
+          <CameraRig />
+          <PerfMonitor tier={tier} />
+          <ContextGuard hero />
+        </Canvas>
+      </GraphicsBoundary>
     </div>
   );
 }

@@ -154,13 +154,13 @@ export function Contact() {
           email,
           topic: data.get('topic'),
           message,
-          _subject: `Portfolio v3 message from ${name}`,
+          _subject: `Portfolio V4 message from ${name}`,
           _template: 'table',
           _honey: data.get('_honey'),
         }),
       });
       const d = (await r.json().catch(() => ({}))) as { success?: string | boolean };
-      if (!r.ok || String(d.success) === 'false') throw new Error('rejected');
+      if (!r.ok || (d?.success !== true && d?.success !== 'true')) throw new Error('rejected');
       setStatus({ kind: 'ok', text: `Sent. I’ll reply to ${email} within a day.` });
       f.reset();
     } catch {

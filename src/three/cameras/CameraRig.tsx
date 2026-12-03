@@ -93,7 +93,7 @@ export function buildKeys(anchors: Anchor[], vh: number, aspect: number, fovDeg:
       y: centre(cap),
       explode: 0.4,
       f: projects.length - 1,
-      gallery: 1,
+      gallery: track ? 1 : 0,
       systems: 1,
       pos: v(17, 11, 7),
       target: v(0, -1, -42),

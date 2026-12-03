@@ -7,7 +7,7 @@ export function Mark({ size = 26 }: { size?: number }) {
   // The Engineering Core reduced to a glyph: core, one plate ring, one orbit.
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true">
-      <circle cx="16" cy="16" r="5" fill="#BAFF66" />
+      <circle cx="16" cy="16" r="5" fill="#FF5A36" />
       <circle
         cx="16"
         cy="16"
@@ -58,6 +58,7 @@ export function Clock({ prefix = '' }: { prefix?: string }) {
 
 const navItems = [
   { id: 'work', label: 'Work' },
+  { id: 'services', label: 'Services' },
   { id: 'systems', label: 'Systems' },
   { id: 'capabilities', label: 'Capabilities' },
   { id: 'journey', label: 'Journey' },
@@ -126,9 +127,10 @@ export function Header() {
           ))}
           <Link to={href({ name: 'playground' })}>Lab</Link>
           <a href={BASE + person.resume} target="_blank" rel="noopener">
-            Résumé
+            RÃ©sumÃ©
           </a>
         </nav>
+        <ExperienceSwitch />
         <button
           ref={btn}
           className="menu-btn mono"
@@ -145,6 +147,7 @@ export function Header() {
           <button className="menu-btn mono close" type="button" onClick={() => setOpen(false)} autoFocus>
             Close
           </button>
+          <Link to={to("services")} onClick={() => setOpen(false)}>Services</Link>
           {chapters.map((c) => (
             <Link key={c.id} to={to(c.id)} onClick={() => setOpen(false)}>
               <span>{c.n}</span>
@@ -152,14 +155,26 @@ export function Header() {
             </Link>
           ))}
           <Link to={href({ name: 'playground' })} onClick={() => setOpen(false)}>
-            <span>↗</span>Playground
+            <span>â†—</span>Playground
           </Link>
           <a href={BASE + person.resume} target="_blank" rel="noopener">
-            <span>PDF</span>Résumé
+            <span>PDF</span>RÃ©sumÃ©
           </a>
         </div>
       )}
     </header>
+  );
+}
+
+function ExperienceSwitch() {
+  const q = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
+  const classic = q.setting === 'off' || (q.ready && q.detected === 'off');
+  return (
+    <button type="button" className="btn experience-switch" aria-label="Classic mode" aria-pressed={classic}
+      disabled={q.ready && q.detected === 'off'}
+      onClick={() => qualityStore.set(classic ? 'auto' : 'off')}>
+      {classic ? 'Classic' : 'Immersive'}
+    </button>
   );
 }
 
@@ -183,7 +198,7 @@ export function QualityControl() {
         <option value="off">Off (static)</option>
       </select>
       <span id="quality-now" className="mono">
-        {mounted ? (q.tier === 'off' ? `static · ${q.reason.toLowerCase()}` : q.tier) : ''}
+        {mounted ? (q.tier === 'off' ? `static Â· ${q.reason.toLowerCase()}` : q.tier) : ''}
       </span>
     </label>
   );
@@ -193,17 +208,17 @@ export function Footer() {
   return (
     <footer className="site-footer">
       <div className="wrap">
-        <span>© 2026 {person.name}</span>
-        <Clock prefix="Socorro · " />
+        <span>Â© 2026 {person.name}</span>
+        <Clock prefix="Socorro Â· " />
         <QualityControl />
         <a
-          href="https://github.com/edrianqt/edrianqt.github.io/tree/v3-source"
+          href="https://github.com/edrianqt/edrianqt.github.io/tree/v4-source"
           target="_blank"
           rel="noopener"
         >
-          Source on GitHub ↗
+          Source on GitHub â†—
         </a>
-        <a href="#top">Back to top ↑</a>
+        <a href="#top">Back to top â†‘</a>
       </div>
     </footer>
   );

@@ -11,7 +11,7 @@ import {
 } from 'react';
 
 /** Public base path. Matches vite.config.ts `base`. */
-export const BASE = '/v3/';
+export const BASE = '/v4/';
 
 export type Route =
   { name: 'home' } | { name: 'work'; slug: string } | { name: 'playground' } | { name: 'notfound' };
@@ -59,7 +59,13 @@ export function RouterProvider({ initialPath, children }: { initialPath: string;
     const url = new URL(to, location.href);
     const hash = opts?.hash ? '#' + opts.hash : url.hash;
     if (url.pathname === location.pathname) {
-      if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+      if (hash) {
+        if (location.hash !== hash) history.pushState(history.state, '', url.pathname + hash);
+        document.getElementById(hash.slice(1))?.scrollIntoView();
+      } else {
+        if (location.hash) history.pushState(history.state, '', url.pathname);
+        window.scrollTo(0, 0);
+      }
       return;
     }
     // Remember where the visitor was so Back (browser or in-page) returns them there.

@@ -1,5 +1,5 @@
 {
-  "name": "edrian-portfolio-v3",
+  "name": "edrian-portfolio-v4",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -7,7 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",
-    "preview": "vite preview --base /v3/",
+    "preview": "vite preview --base /v4/",
     "typecheck": "tsc --noEmit -p .",
     "lint": "eslint .",
     "format": "prettier --write .",
@@ -19,7 +19,6 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.0",
     "@fontsource-variable/space-grotesk": "^5.3.0",
     "@react-three/fiber": "^9.8.2",
-    "gsap": "^3.15.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "three": "^0.187.0"

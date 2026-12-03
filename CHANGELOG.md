@@ -1,5 +1,11 @@
 # Changelog
 
+## Portfolio V4 · 2026-12-03
+
+- Added an editorial homepage, services, skills marquee and shared project presentations.
+- Added a persistent Classic mode and revised graphics initialization and keyboard navigation.
+- Moved production routes, canonical URLs and sitemap generation to /v4/.
+
 ## 1.2.0 (2026-12-03)
 
 - feat: full case studies for the ten client sites (reconstructed from the live sites), 18 prerendered routes

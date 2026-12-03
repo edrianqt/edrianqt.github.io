@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useLayoutEffect, useState, useSyncExternalStore } from 'react';
 import { Footer, Header } from '../components/Chrome';
 import { projectBySlug } from '../data/projects';
 import { chapters } from '../data/site';
@@ -10,7 +10,7 @@ import { Playground } from '../pages/Playground';
 import { Capabilities } from '../sections/Capabilities';
 import { Contact, Journey, Lab } from '../sections/Closing';
 import { Engineer, Hero } from '../sections/Intro';
-import { SelectedWork } from '../sections/SelectedWork';
+import { SelectedWork, type CarouselSelection, type GalleryView } from '../sections/SelectedWork';
 import { Systems } from '../sections/Systems';
 import { detectCapabilities, qualityStore } from '../three/performance/quality';
 
@@ -23,47 +23,31 @@ const anchorIds = [...chapters.map((c) => c.id), 'work-track'] as const;
 
 function useReveals(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    let ctx: { revert: () => void } | undefined;
-    let cancelled = false;
-    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([{ gsap }, { ScrollTrigger }]) => {
-      if (cancelled) return;
-      gsap.registerPlugin(ScrollTrigger);
-      // Mobile toolbars resize the viewport; do not recompute triggers for height-only changes.
-      ScrollTrigger.config({
-        ignoreMobileResize: true,
-        autoRefreshEvents: 'visibilitychange,DOMContentLoaded,load',
-      });
-      ctx = gsap.context(() => {
-        const vh = document.documentElement.clientHeight;
-        gsap.utils.toArray<HTMLElement>('[data-reveal]').forEach((el) => {
-          // Never hide content that is already on screen.
-          if (el.getBoundingClientRect().top < vh) return;
-          gsap.from(el, {
-            y: 36,
-            opacity: 0,
-            duration: 1.1,
-            ease: 'expo.out',
-            scrollTrigger: { trigger: el, start: 'top 92%', once: true },
-          });
+    if (!enabled || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        observer.unobserve(entry.target);
+        entry.target.animate?.([{ transform: 'translateY(12px)' }, { transform: 'translateY(0)' }], {
+          duration: 320,
+          easing: 'ease-out',
         });
-      });
+      }
     });
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
+    document.querySelectorAll('[data-reveal]').forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
   }, [enabled]);
 }
 
-function Home() {
+function Home({ view, setView, turn, setTurn }: CarouselSelection & { view: GalleryView; setView: (view: GalleryView) => void }) {
   useEffect(() => startScrollTracking(anchorIds), []);
-  useReveals(true);
+  const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
+  useReveals(tier !== 'off');
   return (
     <>
       <Hero />
       <Engineer />
-      <SelectedWork />
+      <SelectedWork view={view} setView={setView} turn={turn} setTurn={setTurn} />
       <Systems />
       <Capabilities />
       <Journey />
@@ -78,10 +62,10 @@ function NotFound() {
     <div className="wrap nf">
       <p className="mono lime">404</p>
       <h1>Nothing here.</h1>
-      <p className="soft">That page doesn’t exist. The work does.</p>
+      <p className="soft">That page doesnâ€™t exist. The work does.</p>
       <p>
         <Link className="btn primary" to={BASE}>
-          Back to the start →
+          Back to the start â†’
         </Link>
       </p>
     </div>
@@ -90,22 +74,21 @@ function NotFound() {
 
 function Shell() {
   const { route, path } = useRouter();
-  const [ready, setReady] = useState(false);
+  const { ready, tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   const home = route.name === 'home';
-  // The 3D stage is only loaded once the home route has been shown; case studies never pay for it.
-  const [stageWanted, setStageWanted] = useState(home);
-  useEffect(() => {
-    if (home) setStageWanted(true);
-  }, [home]);
+  const [view, setView] = useState<GalleryView>('list');
+  const [turn, setTurn] = useState(0);
+  const galleryView = view === 'spatial' && tier === 'off' ? 'list' : view;
+  const graphicsRoute = home || route.name === 'playground';
 
   // 3D starts only after the page has loaded and the main thread is idle,
   // so text paints first (LCP) and the canvas never competes with it.
   useEffect(() => {
+    if (!graphicsRoute || qualityStore.get().ready) return;
     let idle = 0;
     let timer = 0;
     const start = () => {
       qualityStore.init(detectCapabilities());
-      setReady(true);
     };
     const schedule = () => {
       const ric = (
@@ -121,7 +104,7 @@ function Shell() {
       clearTimeout(timer);
       (window as Window & { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback?.(idle);
     };
-  }, []);
+  }, [graphicsRoute]);
 
   // After every route change: update head, then restore or reset scroll.
   useIsoLayoutEffect(() => {
@@ -144,14 +127,14 @@ function Shell() {
         Skip to content
       </a>
       <Header />
-      {ready && stageWanted && (
+      {ready && home && tier !== 'off' && (
         <Suspense fallback={null}>
-          <Stage active={home} />
+          <Stage active={home} spatial={galleryView === 'spatial'} />
         </Suspense>
       )}
-      <main id="main" tabIndex={-1}>
+      <main id="main" tabIndex={-1} data-experience={tier === 'off' ? 'classic' : 'immersive'}>
         <span id="top" />
-        {home && <Home />}
+        {home && <Home view={galleryView} setView={setView} turn={turn} setTurn={setTurn} />}
         {route.name === 'work' &&
           (projectBySlug(route.slug) ? <CaseStudy slug={route.slug} /> : <NotFound />)}
         {route.name === 'playground' && <Playground />}

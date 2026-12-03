@@ -98,7 +98,7 @@ export class AdaptiveController {
 /* ---------- store ---------- */
 
 type State = { ready: boolean; setting: Setting; tier: Tier; detected: Tier; reason: string };
-const KEY = 'ens-v3-quality';
+const KEY = 'ens-v4-quality';
 
 // Not ready until init() runs in the browser, so prerendered and hydrated markup match.
 let state: State = { ready: false, setting: 'auto', tier: 'off', detected: 'off', reason: 'pending' };
@@ -139,7 +139,11 @@ export const qualityStore = {
     } catch {
       /* ignore */
     }
-    state = { ...state, setting, tier: setting === 'auto' ? state.detected : (setting as Tier) };
+    state = {
+      ...state,
+      setting,
+      tier: state.detected === 'off' || setting === 'auto' ? state.detected : setting,
+    };
     emit();
   },
   /** Adaptive updates from the render loop (only in auto). */
@@ -160,7 +164,7 @@ export function detectCapabilities(): Capabilities {
   let renderer: string | undefined;
   try {
     const c = document.createElement('canvas');
-    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext | null;
+    const gl = c.getContext('webgl2');
     if (gl) {
       webgl = true;
       const ext = gl.getExtension('WEBGL_debug_renderer_info');

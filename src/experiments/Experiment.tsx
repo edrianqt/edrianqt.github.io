@@ -1,3 +1,5 @@
+import { GraphicsBoundary, useRenderVisibility } from '../three/GraphicsBoundary';
+import { ContextGuard } from '../three/ContextGuard';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
@@ -8,7 +10,7 @@ import { simplex3 } from '../three/shaders/noise';
 import { budgets, qualityStore } from '../three/performance/quality';
 
 type P = { param: number };
-const LIME = new THREE.Color('#BAFF66');
+const LIME = new THREE.Color('#FF5A36');
 
 /** Pointer in the canvas, shared by experiments (touch included: it is the experiment's input). */
 function usePointer() {
@@ -265,7 +267,7 @@ function Graph({ param }: P) {
       o.scale.setScalar(n.project ? 0.13 : 0.06);
       o.updateMatrix();
       m.setMatrixAt(i, o.matrix);
-      m.setColorAt(i, c.set(n.project ? '#BAFF66' : '#F5F5F1'));
+      m.setColorAt(i, c.set(n.project ? '#FF5A36' : '#F5F5F1'));
     });
     m.instanceMatrix.needsUpdate = true;
     if (m.instanceColor) m.instanceColor.needsUpdate = true;
@@ -295,8 +297,8 @@ function Materials({ param }: P) {
   useEffect(() => {
     const pm = new THREE.PMREMGenerator(gl);
     const room = new RoomEnvironment();
-    const env = pm.fromScene(room, 0.04).texture;
-    scene.environment = env;
+    const env = pm.fromScene(room, 0.04, 0.1, 100, { size: 64 });
+    scene.environment = env.texture;
     return () => {
       scene.environment = null;
       env.dispose();
@@ -323,7 +325,7 @@ function Materials({ param }: P) {
         ior: 1.5,
       }),
       new THREE.MeshPhysicalMaterial({ color: '#202226', metalness: 0, roughness: 0.9 }),
-      new THREE.MeshPhysicalMaterial({ color: '#BAFF66', metalness: 0.85, roughness: 0.35 }),
+      new THREE.MeshPhysicalMaterial({ color: '#FF5A36', metalness: 0.85, roughness: 0.35 }),
     ],
     [],
   );
@@ -356,23 +358,30 @@ const map = {
 } as const;
 
 export default function Experiment({ id, paused, param }: { id: string; paused: boolean; param: number }) {
+  const container = useRef<HTMLDivElement>(null);
+  const visible = useRenderVisibility(container);
   const Comp = map[id as keyof typeof map] ?? Particles;
   const tier = qualityStore.get().tier;
   const dpr = tier === 'off' ? 1 : budgets[tier].dpr;
   return (
-    <Canvas
-      dpr={[1, dpr]}
-      frameloop={paused ? 'never' : 'always'}
-      camera={{ position: [0, 0, id === 'particles' || id === 'shader' ? 5 : 6.5], fov: 40 }}
-      gl={{ antialias: true, alpha: false }}
-      onCreated={({ gl }) => {
-        gl.toneMapping = THREE.ACESFilmicToneMapping;
-      }}
-    >
-      <color attach="background" args={['#101217']} />
-      <ambientLight intensity={0.3} />
-      <directionalLight position={[4, 5, 6]} intensity={1.4} />
-      <Comp param={param} />
-    </Canvas>
+    <div ref={container} style={{ width: '100%', height: '100%' }}>
+      <GraphicsBoundary>
+        <Canvas
+          dpr={[1, dpr]}
+          frameloop={paused || !visible ? 'never' : 'always'}
+          camera={{ position: [0, 0, id === 'particles' || id === 'shader' ? 5 : 6.5], fov: 40 }}
+          gl={{ antialias: true, alpha: false }}
+          onCreated={({ gl }) => {
+            gl.toneMapping = THREE.ACESFilmicToneMapping;
+          }}
+        >
+          <color attach="background" args={['#101217']} />
+          <ambientLight intensity={0.3} />
+          <directionalLight position={[4, 5, 6]} intensity={1.4} />
+          <ContextGuard />
+          <Comp param={param} />
+        </Canvas>
+      </GraphicsBoundary>
+    </div>
   );
 }

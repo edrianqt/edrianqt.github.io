@@ -21,7 +21,7 @@ export const person = {
     'I turn complicated requirements into software people can actually use, from booking systems and government sites to explorable 3D websites. Computer Science graduate, University of Cebu.',
 } as const;
 
-export const siteUrl = 'https://edrianqt.github.io/v3/';
+export const siteUrl = 'https://edrianqt.github.io/v4/';
 
 export type JourneyItem = {
   period: string;

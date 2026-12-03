@@ -29,8 +29,7 @@ export function measureAnchors(ids: readonly string[]) {
     anchors.push({ id, top: r.top + scrollY, height: r.height });
   }
   scrollState.anchors = anchors;
-  // svh-equivalent: use the smallest stable viewport we have seen at this width.
-  scrollState.vh = document.documentElement.clientHeight;
+  // Keep the height recorded for this layout width across toolbar resizes.
   scrollState.version++;
 }
 
@@ -42,6 +41,13 @@ export function startScrollTracking(ids: readonly string[]) {
     const w = document.documentElement.clientWidth;
     const h = document.documentElement.scrollHeight;
     if (w !== lastWidth || h !== lastDocHeight) {
+      if (w !== lastWidth) {
+        const probe = document.createElement('div');
+        probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:100svh';
+        document.body.appendChild(probe);
+        scrollState.vh = probe.offsetHeight || document.documentElement.clientHeight;
+        probe.remove();
+      }
       lastWidth = w;
       lastDocHeight = h;
       measureAnchors(ids);
