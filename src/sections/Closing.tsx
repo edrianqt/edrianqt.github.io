@@ -200,6 +200,18 @@ export function Contact() {
             </div>
             <ul>
               <li>
+                <a href={person.phoneHref}>
+                  <span>Phone</span>
+                  <span className="mono soft">{person.phone}</span>
+                </a>
+              </li>
+              <li>
+                <a href={person.facebook} target="_blank" rel="noopener">
+                  <span>Facebook</span>
+                  <span className="mono soft">edrian.sangco23 ↗</span>
+                </a>
+              </li>
+              <li>
                 <a href={person.github} target="_blank" rel="noopener">
                   <span>GitHub</span>
                   <span className="mono soft">edrianqt ↗</span>

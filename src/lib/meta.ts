@@ -13,7 +13,8 @@ const personLd = {
   jobTitle: 'Software Developer',
   email: `mailto:${person.email}`,
   url: siteUrl,
-  sameAs: [person.github],
+  telephone: '+63 963 926 1461',
+  sameAs: [person.github, person.facebook],
   address: {
     '@type': 'PostalAddress',
     addressLocality: 'Socorro',
