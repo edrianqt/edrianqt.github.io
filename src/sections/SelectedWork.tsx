@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { clientSites, projects, repos } from '../data/projects';
+import { clientProjects, projects, repos } from '../data/projects';
 import { Link, asset, href } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
 import { ChapterHead } from './Intro';
@@ -71,7 +71,7 @@ export function SelectedWork() {
           n="03"
           id="work-h"
           title="Selected work"
-          lede={`Six case studies, each built for a real business, town or team, and ${clientSites.length} more client sites below. Keep scrolling to fly past the case studies, or jump to the list.`}
+          lede={`Six case studies, each built for a real business, town or team, and ${clientProjects.length} more client sites below. Keep scrolling to fly past the case studies, or jump to the list.`}
         />
       </div>
 
@@ -188,44 +188,37 @@ export function SelectedWork() {
             <div className="clients-head">
               <h3>More client sites</h3>
               <p className="soft">
-                {clientSites.length} more live websites I built for businesses in the U.S. and the
-                Philippines. Each opens the live site.
+                {clientProjects.length} more live websites I built for businesses in the U.S. and the
+                Philippines, each with a case study.
               </p>
             </div>
             <ul className="client-grid">
-              {clientSites.map((c, i) => (
+              {clientProjects.map((c, i) => (
                 <li key={c.slug}>
-                  <a href={c.url} target="_blank" rel="noopener" className="client">
+                  <Link to={href({ name: 'work', slug: c.slug })} className="client">
                     <span className="shot">
-                      {c.image ? (
-                        <picture>
-                          <source srcSet={asset(c.image + '.webp')} type="image/webp" />
-                          <img
-                            src={asset(c.image + '.jpg')}
-                            alt={`${c.name} homepage`}
-                            width={1200}
-                            height={750}
-                            loading="lazy"
-                            decoding="async"
-                          />
-                        </picture>
-                      ) : (
-                        <span className="no-shot" aria-hidden="true">
-                          <b>{c.domain}</b>
-                        </span>
-                      )}
+                      <picture>
+                        <source srcSet={asset(c.image + '.webp')} type="image/webp" />
+                        <img
+                          src={asset(c.image + '.jpg')}
+                          alt={`${c.title} homepage`}
+                          width={1200}
+                          height={750}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </picture>
                     </span>
                     <span className="meta">
                       <span className="mono lime">{String(projects.length + i + 1).padStart(2, '0')}</span>
-                      <b>{c.name}</b>
-                      <span className="soft">{c.industry}</span>
+                      <b>{c.title}</b>
+                      <span className="soft">{c.category}</span>
                       <span className="mono soft">
-                        {c.place}
-                        {c.platform.length > 0 && ` · ${c.platform.join(', ')}`}
+                        {c.place} · {c.stack.slice(0, 2).join(', ')}
                       </span>
-                      <span className="mono dom">{c.domain} ↗</span>
+                      <span className="mono dom">Case study →</span>
                     </span>
-                  </a>
+                  </Link>
                 </li>
               ))}
             </ul>

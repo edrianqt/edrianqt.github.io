@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { projectBySlug, projects, type Project } from '../data/projects';
+import { allProjects as projects, projectBySlug, type Project } from '../data/projects';
 import { BackToWork, Link, asset, href } from '../lib/router';
 
 function Sec({ n, title, children }: { n: string; title: string; children: ReactNode }) {

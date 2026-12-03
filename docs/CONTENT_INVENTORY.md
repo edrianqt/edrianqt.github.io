@@ -74,6 +74,17 @@ Descriptions come from each site's own title and meta description. Platform is l
 
 Edrian's specific role on each (solo build, team, agency) is not yet recorded; the site says "I built".
 
+### How the client case studies were reconstructed (3 Dec 2026)
+
+Edrian did not remember the details of these builds, so each case study was rebuilt from evidence on the live site:
+
+1. Crawled the homepage and up to nine main pages per site with a real browser (`crawl.json`): titles, headings, navigation, forms and their fields, iframes, and every loaded script and stylesheet.
+2. Read the platform from the page source: WordPress themes and plugins (`wp-content/themes|plugins/<name>`), third-party hosts (chat, analytics, consent, spam protection, careers portals).
+3. Wrote features only from what was observed; wrote "problem" and "objectives" from the site's own calls to action; wrote challenges only where a specific mechanism on the site answers them (for example, JetEngine branch records → per-branch phone numbers).
+4. Christensen Law and BHHS block automated browsers; their pages were read through a separate fetcher and the BHHS screenshot was supplied by Edrian.
+
+Observation: Bank Forward, Avalon, Vanna Vans and Northern Plains Track share one toolkit (Astra, Elementor Pro, JetEngine, CleanTalk), and Bank Forward loads a Growmodo plugin, which suggests these were built through one agency. "My responsibilities" lists what the site contains; Edrian should trim anything he did not personally build.
+
 ## Code archive (public repositories, read directly)
 
 | Repo | What it is | Stack |

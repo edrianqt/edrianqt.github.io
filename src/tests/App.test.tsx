@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { renderToString } from 'react-dom/server';
 import { App } from '../app/App';
-import { projects } from '../data/projects';
+import { allProjects, projects } from '../data/projects';
 
 describe('prerendered markup', () => {
   it('renders the home page with all chapters, the project list and contact details without WebGL', () => {
@@ -14,7 +14,7 @@ describe('prerendered markup', () => {
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
   it('renders a full case study for every project', () => {
-    for (const p of projects) {
+    for (const p of allProjects) {
       const html = renderToString(<App path={`/v3/work/${p.slug}/`} />);
       expect(html).toContain('The problem');
       expect(html).toContain('Next project');

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { clientSites, projects, projectBySlug, repos } from '../data/projects';
+import { allProjects, clientProjects, projects, projectBySlug, repos } from '../data/projects';
 import { techs } from '../data/skills';
 import { layers } from '../data/layers';
 import { segment } from '../three/cameras/CameraRig';
@@ -23,7 +23,7 @@ describe('content integrity', () => {
     }
   });
   it('links every technology only to known projects or repositories', () => {
-    const known = new Set([...projects.map((p) => p.slug), ...repos.map((r) => r.name)]);
+    const known = new Set([...allProjects.map((p) => p.slug), ...repos.map((r) => r.name)]);
     for (const t of techs) for (const u of t.used) expect(known.has(u), `${t.name} -> ${u}`).toBe(true);
   });
   it('uses https for every external link', () => {
@@ -32,14 +32,14 @@ describe('content integrity', () => {
       if (p.repo) expect(p.repo.href.startsWith('https://github.com/edrianqt/')).toBe(true);
     }
   });
-  it('ships a screenshot for every client site that has one, and uses https links', () => {
-    expect(clientSites).toHaveLength(10);
-    for (const c of clientSites) {
-      expect(c.url.startsWith('https://')).toBe(true);
-      if (c.image) {
-        expect(existsSync(join(pub, c.image + '.webp')), c.image).toBe(true);
-        expect(existsSync(join(pub, c.image + '.jpg')), c.image).toBe(true);
-      }
+  it('has ten client case studies with screenshots and https links', () => {
+    expect(clientProjects).toHaveLength(10);
+    expect(new Set(allProjects.map((p) => p.slug)).size).toBe(allProjects.length);
+    for (const c of clientProjects) {
+      expect(c.live?.href.startsWith('https://')).toBe(true);
+      expect(existsSync(join(pub, c.image + '.webp')), c.image).toBe(true);
+      expect(existsSync(join(pub, c.image + '.jpg')), c.image).toBe(true);
+      for (const r of c.related) expect(projectBySlug(r), `${c.slug} -> ${r}`).toBeDefined();
     }
   });
   it('describes eight architecture layers', () => {

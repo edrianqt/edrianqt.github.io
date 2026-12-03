@@ -7,6 +7,16 @@ const slugs = [
   'post-meridiem-spirits',
   'siargaohotels',
   'alagamind',
+  'bhhs',
+  'northern-plains-track',
+  'bank-forward',
+  'stylesafe',
+  'eyes-on-45th',
+  'avalon-events-center',
+  'vanna-vans',
+  'christensen-law',
+  'renue-health',
+  'luna-xpress',
 ];
 const widths = [360, 390, 430, 768, 1024, 1366, 1440, 1920, 2560];
 

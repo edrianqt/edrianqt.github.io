@@ -12,11 +12,11 @@ function place(): { stars: Placed[]; centres: Record<Category, { x: number; y: n
   const slots = [
     [-0.36, -0.2],
     [-0.12, -0.25],
-    [0.12, -0.2],
+    [0.12, -0.17],
     [0.36, -0.25],
-    [-0.24, 0.24],
-    [0, 0.2],
-    [0.24, 0.24],
+    [-0.24, 0.27],
+    [0, 0.25],
+    [0.24, 0.27],
   ] as const;
   const centres = {} as Record<Category, { x: number; y: number; z: number }>;
   const size = (c: Category) => techs.filter((t) => t.category === c).length;

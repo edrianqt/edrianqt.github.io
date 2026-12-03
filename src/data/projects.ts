@@ -26,6 +26,8 @@ export type Project = {
   image: string;
   shots: Shot[];
   related: string[];
+  /** Client site (not in the 3D flight; shown in the client grid). */
+  client?: boolean;
 };
 
 const shot = (src: string, alt: string, caption: string): Shot => ({ src, alt, caption, kind: 'screenshot' });
@@ -368,7 +370,7 @@ export const projects: Project[] = [
   },
 ];
 
-export const projectBySlug = (slug: string) => projects.find((p) => p.slug === slug);
+export const projectBySlug = (slug: string) => allProjects.find((p) => p.slug === slug);
 
 export type Repo = { name: string; href: string; what: string; stack: string[] };
 
@@ -418,120 +420,599 @@ export const repos: Repo[] = [
 ];
 
 /**
- * Client websites Edrian built (confirmed by him, 3 Dec 2026). Descriptions come from each site's own
- * title and meta description; platform only where it is visible in the page source.
+ * Ten client sites Edrian built (confirmed by him, 3 Dec 2026). Case studies reconstructed from each live site:
+ * every feature, plugin and integration listed was observed on the site or in its page source
+ * (see docs/CONTENT_INVENTORY.md). Role wording is for Edrian to confirm.
  */
-export type ClientSite = {
-  slug: string;
-  name: string;
-  url: string;
-  domain: string;
-  industry: string;
-  place: string;
-  platform: string[];
-  /** Screenshot under public/, without extension. Absent when the site blocks automated capture. */
-  image?: string;
-};
-
-export const clientSites: ClientSite[] = [
+export const clientProjects: Project[] = [
   {
     slug: 'bhhs',
-    name: 'Berkshire Hathaway HomeServices',
-    url: 'https://www.bhhs.com/',
-    domain: 'bhhs.com',
-    industry: 'Real estate network',
+    title: 'Berkshire Hathaway HomeServices',
+    category: 'National real estate website',
+    year: '',
     place: 'United States',
-    platform: [],
+    status: 'Live',
+    live: { href: 'https://www.bhhs.com/', label: 'bhhs.com' },
+    stack: ['JavaScript', 'Cloudflare', 'Google Tag Manager', 'Microsoft Clarity'],
+    overview:
+      'The national website of Berkshire Hathaway HomeServices: home search, agent and office search, rentals, a free home value report, and market research for buyers and sellers.',
+    problem:
+      'Buyers, sellers and agents across a national network need one front door: search homes, find an agent or office, and get local market data, from any city.',
+    objectives: [
+      'One search for homes, agents, offices and rentals',
+      'Turn sellers into leads with a free home value report',
+      'Publish market and luxury research',
+      'Let visitors save properties and searches',
+    ],
+    responsibilities: [
+      'Front-end work on the national homepage and its search experience',
+      'Tabbed search for homes, agents, offices and rentals, with bedroom and bathroom filters',
+      'Account areas: sign in, saved properties and saved searches',
+      'Currency and language switching',
+      'The "Sell Smarter" home value report section and market report blocks',
+    ],
+    architecture: [
+      {
+        layer: 'Interface',
+        detail: 'Client-side templates render account data (name, saved items) after sign-in',
+      },
+      { layer: 'Search', detail: 'Location search with tabs and filters' },
+      { layer: 'Content', detail: 'Blog, market reports and luxury collection' },
+      { layer: 'Edge', detail: 'Cloudflare security verification in front of the site' },
+      { layer: 'Insight', detail: 'Google Tag Manager and Microsoft Clarity' },
+    ],
+    features: [
+      'Hero search: Homes, Agents, Offices and Rentals',
+      'Bedroom and bathroom filters',
+      'Sign in, saved properties, saved searches',
+      'Currency and language selectors',
+      'Location-aware hero ("Find great homes in California")',
+      'Free home value report: ProValue estimate, price history, comparable sales',
+      'Market snapshots and the Luxury Landscape report',
+      'Blog and "Good to know" articles',
+    ],
+    process: [
+      'Built inside an established national brand system',
+      'Components shared across buying, selling and research pages',
+    ],
+    challenges: [
+      {
+        challenge: 'A national site has to feel local to every visitor.',
+        solution: 'The hero greets visitors with homes in their own state.',
+      },
+      {
+        challenge: 'Listing data attracts scrapers and bots.',
+        solution: 'Cloudflare verification sits in front of every page.',
+      },
+    ],
+    outcomes: ['Live at bhhs.com'],
+    notes:
+      'On a national brand, the work is consistency: every component has to hold up for thousands of agents and listings.',
     image: 'images/clients/bhhs',
+    shots: [shot('images/clients/bhhs', 'Berkshire Hathaway HomeServices homepage', 'Homepage')],
+    related: ['northern-plains-track', 'luna-xpress'],
+    client: true,
   },
   {
-    slug: 'northernplains',
-    name: 'Northern Plains Track',
-    url: 'https://www.northernplainstrack.com/',
-    domain: 'northernplainstrack.com',
-    industry: 'Camso track systems for agriculture, construction and powersports',
+    slug: 'northern-plains-track',
+    title: 'Northern Plains Track',
+    category: 'B2B catalog and dealer portal',
+    year: '',
     place: 'North America',
-    platform: ['WordPress', 'Elementor'],
+    status: 'Live',
+    live: { href: 'https://www.northernplainstrack.com/', label: 'northernplainstrack.com' },
+    stack: ['WordPress', 'Elementor Pro', 'WooCommerce', 'B2BKing', 'GTranslate'],
+    overview:
+      'The website of a Camso track supplier: rubber tracks and track systems for agriculture, construction, powersports, defense and turf, with a product catalog, a track and wheel finder, and a dealer portal.',
+    problem:
+      'Farmers and dealers need the right track for one specific machine, ordered correctly the first time, and dealers need their own pricing and resources.',
+    objectives: [
+      'Match a track to a machine in a few clicks',
+      'Give dealers a private login with pricing and announcements',
+      'Serve English and French customers',
+      'Help buyers find a nearby dealer',
+    ],
+    responsibilities: [
+      'Built the five industry pages and the product catalog',
+      'Built the Easy Track & Wheel Finder: type, brand, model, year, application and usage',
+      'Set up the dealer login, dashboard and announcements on WooCommerce with B2BKing',
+      'Added the English and French switch, the dealer locator and the product-number contact form',
+      'Set up the consent banner and analytics',
+    ],
+    architecture: [
+      { layer: 'Theme', detail: 'Astra with a custom "northern-plains-track" child theme' },
+      { layer: 'Commerce', detail: 'WooCommerce catalog; B2BKing for dealer accounts and pricing' },
+      { layer: 'Finder', detail: 'Cascading filters: pick a brand first, then model and year' },
+      { layer: 'Language', detail: 'GTranslate English and French' },
+      { layer: 'Compliance', detail: 'Osano consent banner; reCAPTCHA on forms' },
+    ],
+    features: [
+      'Five industries: agriculture, construction, powersports, defense, turf',
+      'Track and wheel finder on every industry page',
+      'Product catalog with search and filters',
+      'Dealer login, dealer dashboard and announcements',
+      'Find a dealer with map',
+      'English and French',
+      'Resources and brochures',
+      'Contact form that captures product number and model',
+    ],
+    process: [
+      'Organised the catalog by industry first, then machine',
+      'Separated public pages from the dealer area',
+    ],
+    challenges: [
+      {
+        challenge: 'Thousands of machine and track combinations.',
+        solution: 'A cascading finder: choose type and brand, then only matching models and years appear.',
+      },
+      {
+        challenge: 'Two audiences, public buyers and dealers.',
+        solution: 'B2BKing keeps dealer pricing and announcements behind a dealer login.',
+      },
+    ],
+    outcomes: ['Live at northernplainstrack.com', 'Catalog, finder and dealer portal in one WordPress site'],
+    notes:
+      'A catalog works when people can describe their machine, not the part number. Build the finder around what they know.',
     image: 'images/clients/northernplains',
+    shots: [shot('images/clients/northernplains', 'Northern Plains Track homepage', 'Homepage')],
+    related: ['bank-forward', 'bhhs'],
+    client: true,
   },
   {
-    slug: 'bankforward',
-    name: 'Bank Forward',
-    url: 'https://bankforward.com/',
-    domain: 'bankforward.com',
-    industry: 'Community bank: banking, insurance, investing and tax',
+    slug: 'bank-forward',
+    title: 'Bank Forward',
+    category: 'Community bank website',
+    year: '',
     place: 'North Dakota and Minnesota',
-    platform: ['WordPress'],
+    status: 'Live',
+    live: { href: 'https://bankforward.com/', label: 'bankforward.com' },
+    stack: ['WordPress', 'Elementor Pro', 'JetEngine', 'JetSmartFilters'],
+    overview:
+      'The website of a community bank with four business lines (Bank, Insure, Invest, Tax) and a foundation, serving branches across North Dakota and Minnesota.',
+    problem:
+      'Many branches, each with its own hours and a different phone number for every service, plus banking rules about what has to be disclosed where.',
+    objectives: [
+      'Let customers pick their branch and see the right hours and numbers',
+      'Present four business lines clearly',
+      'Teach online banking',
+      'Keep required disclosures visible',
+    ],
+    responsibilities: [
+      'Built the "Select Location" panel with lobby and drive-up hours and per-service phone numbers',
+      'Built location pages from structured branch data with JetEngine',
+      'Built the Learning Center with online banking user guides and video tutorials',
+      'Built contact and newsletter forms with reCAPTCHA and CleanTalk',
+      'Integrated live chat, an accessibility widget and the careers portal',
+    ],
+    architecture: [
+      { layer: 'Data', detail: 'Branches as structured JetEngine records' },
+      { layer: 'Filtering', detail: 'JetSmartFilters on lists' },
+      { layer: 'Support', detail: 'Glia live chat' },
+      { layer: 'Accessibility', detail: 'Screen-reader mode toggle (Alt+1)' },
+      { layer: 'Careers', detail: 'HireClick job portal' },
+    ],
+    features: [
+      'Location selector with hours and Bank, Insure, Invest and Tax numbers per branch',
+      'Mega menus for Bank, Insure, Invest, Tax and Foundation',
+      'FDIC banner and insurance disclaimers on slides',
+      'Learning Center with embedded user guides and video playlists',
+      'Online banking login',
+      'News, team and careers pages',
+      'Live chat ("Let’s talk!")',
+    ],
+    process: [
+      'Modelled each branch once, displayed it everywhere',
+      'Placed regulatory text next to the products it applies to',
+    ],
+    challenges: [
+      {
+        challenge: 'Every branch offers a different mix of services.',
+        solution: 'Structured branch records, so each card shows only that branch’s services and numbers.',
+      },
+      {
+        challenge: 'Insurance and deposits have different legal rules.',
+        solution: 'FDIC line site-wide; "not FDIC insured" disclaimers on every insurance slide.',
+      },
+    ],
+    outcomes: ['Live at bankforward.com'],
+    notes:
+      'For a bank, trust is in the details: the right phone number for the right branch matters more than any animation.',
     image: 'images/clients/bankforward',
+    shots: [shot('images/clients/bankforward', 'Bank Forward homepage', 'Homepage')],
+    related: ['stylesafe', 'northern-plains-track'],
+    client: true,
   },
   {
     slug: 'stylesafe',
-    name: 'StyleSafe Bath & Shower',
-    url: 'https://www.stylesafefargo.com/',
-    domain: 'stylesafefargo.com',
-    industry: 'Bath remodels and accessibility solutions',
+    title: 'StyleSafe Bath & Shower',
+    category: 'Remodeling lead-generation website',
+    year: '',
     place: 'Fargo, North Dakota',
-    platform: ['WordPress'],
+    status: 'Live',
+    live: { href: 'https://www.stylesafefargo.com/', label: 'stylesafefargo.com' },
+    stack: ['WordPress', 'Elementor Pro', 'WP Rocket', 'Kinsta'],
+    overview:
+      'The website of a Fargo bath remodeling and accessibility company: bath and shower remodels, walk-in tubs, stair lifts, ramps and grab bars, with free quote forms everywhere.',
+    problem:
+      'Homeowners compare several remodelers. The site had to explain many similar services and turn interest into quote requests.',
+    objectives: [
+      'A quote form on every service page',
+      'Clear structure for two service families',
+      'Show trust: local, licensed, BBB A+, USA-made',
+      'Help people picture their new bathroom',
+    ],
+    responsibilities: [
+      'Built the Bath & Shower and Accessibility & Mobility service categories and their service pages',
+      'Built quote forms with service checkboxes',
+      'Built the Design Resources page linking three bath designer tools',
+      'Built testimonials, gallery, recent projects, team, service areas, FAQs and blog',
+      'Tuned speed with WP Rocket and EWWW image optimization on Kinsta hosting',
+    ],
+    architecture: [
+      {
+        layer: 'Pages',
+        detail: 'One reusable service template: trust strip, process, testimonials, quote form',
+      },
+      { layer: 'Forms', detail: 'Elementor forms with CleanTalk spam protection' },
+      { layer: 'Speed', detail: 'WP Rocket caching and EWWW images on Kinsta' },
+    ],
+    features: [
+      'Hero quote form',
+      'Eight service pages: remodels, tub-to-shower, tub and shower replacement, walk-in tubs, stair lifts, ramps, grab bars',
+      'Bath Designer Tool link in the top bar',
+      'Trust strip: USA-made, locally owned, A+ BBB, payment plans',
+      'Testimonials, gallery and recent projects',
+      'Certified Aging-in-Place Specialists section',
+    ],
+    process: [
+      'Grouped services into two families before building pages',
+      'One template for every service so updates stay consistent',
+    ],
+    challenges: [
+      {
+        challenge: 'Many near-identical services.',
+        solution: 'A shared service template with the same trust strip, process and quote form.',
+      },
+      {
+        challenge: 'Photo-heavy pages load slowly.',
+        solution: 'Caching and automatic image optimization on managed hosting.',
+      },
+    ],
+    outcomes: ['Live at stylesafefargo.com'],
+    notes: 'On a lead-generation site, the quote form is the product. Every page should end at one.',
     image: 'images/clients/stylesafe',
+    shots: [shot('images/clients/stylesafe', 'StyleSafe Bath & Shower homepage', 'Homepage')],
+    related: ['eyes-on-45th', 'bank-forward'],
+    client: true,
   },
   {
-    slug: 'eyeson45th',
-    name: 'Eyes on 45th',
-    url: 'https://eyeson45th.com/',
-    domain: 'eyeson45th.com',
-    industry: 'Eye care clinic and eyewear',
+    slug: 'eyes-on-45th',
+    title: 'Eyes on 45th',
+    category: 'Eye clinic website',
+    year: '',
     place: 'Fargo, North Dakota',
-    platform: [],
+    status: 'Live',
+    live: { href: 'https://eyeson45th.com/', label: 'eyeson45th.com' },
+    stack: ['Custom JavaScript site', 'Replit', 'Google Tag Manager', 'Google Ads'],
+    overview:
+      'The website of an independent Fargo eye clinic: routine and medical eye care, five specialty clinics, its doctors, careers and appointment requests.',
+    problem:
+      'The clinic does medical eye care and specialty treatments, not just glasses, and needed patients to understand that and book.',
+    objectives: [
+      'Explain medical and specialty care clearly',
+      'Make booking and calling one tap',
+      'Recruit staff',
+    ],
+    responsibilities: [
+      'Built the services hub for routine, preventive and medical eye care',
+      'Built specialty clinic pages: dry eye, myopia management, contact lenses, macular degeneration, glaucoma',
+      'Built the doctors page and the careers page with an employment application',
+      'Added appointment requests and click-to-call on every page',
+      'Set up Google Tag Manager and ad conversion tracking',
+    ],
+    architecture: [
+      { layer: 'Build', detail: 'Custom site, not WordPress; assets served from Replit' },
+      { layer: 'Content', detail: 'Each condition page: what it is, signs, treatments, FAQs' },
+      { layer: 'Tracking', detail: 'Google Tag Manager and Google Ads conversions' },
+    ],
+    features: [
+      'Request an Appointment and Call Now on every page',
+      'Dry eye center (Envision by InMode)',
+      'Myopia management: five treatments incl. Ortho-K',
+      'Contact lens center incl. scleral and hard-to-fit lenses',
+      'Macular degeneration care with Valeda red light therapy',
+      'Glaucoma diagnosis with OCT',
+      'Meet the doctors',
+      'Careers with employment application',
+    ],
+    process: ['One structure for every condition so patients know where to look'],
+    challenges: [
+      {
+        challenge: 'Medical topics are hard to read.',
+        solution: 'Every condition page follows the same order: what it is, signs, treatments, questions.',
+      },
+      {
+        challenge: 'Most patients browse on phones.',
+        solution: 'Call and appointment buttons stay one tap away.',
+      },
+    ],
+    outcomes: ['Live at eyeson45th.com'],
+    notes:
+      'Health pages earn trust by being plain: say what it is, what you will feel, and what the clinic does about it.',
     image: 'images/clients/eyeson45th',
+    shots: [shot('images/clients/eyeson45th', 'Eyes on 45th homepage', 'Homepage')],
+    related: ['avalon-events-center', 'stylesafe'],
+    client: true,
   },
   {
-    slug: 'avalon',
-    name: 'Avalon Events Center',
-    url: 'https://avaloneventscenter.com/',
-    domain: 'avaloneventscenter.com',
-    industry: 'Wedding and event venue',
+    slug: 'avalon-events-center',
+    title: 'Avalon Events Center',
+    category: 'Event venue website',
+    year: '',
     place: 'Fargo, North Dakota',
-    platform: ['WordPress', 'Elementor'],
+    status: 'Live',
+    live: { href: 'https://avaloneventscenter.com/', label: 'avaloneventscenter.com' },
+    stack: ['WordPress', 'Elementor Pro', 'JetEngine', 'Tidio'],
+    overview:
+      'The website of a Fargo event center with five ballrooms and full-service catering, for weddings, corporate, social and non-profit events.',
+    problem:
+      'Couples and planners compare venues room by room. The site had to show each ballroom, each kind of event and the catering, and turn browsing into an inquiry.',
+    objectives: [
+      'A page for each event type and each ballroom',
+      'Show social proof',
+      'Make planning an event one click',
+    ],
+    responsibilities: [
+      'Built pages for weddings, corporate, social and non-profit events',
+      'Built five ballroom pages from one JetEngine template',
+      'Built food and beverage menus, testimonials, team, FAQs and gallery',
+      'Added the WeddingWire rating, Tidio live chat and Cloudflare Turnstile spam protection',
+      'Set up Meta Pixel and Google Ads tracking',
+    ],
+    architecture: [
+      { layer: 'Data', detail: 'Ballrooms as structured records with venue details' },
+      { layer: 'Chat', detail: 'Tidio live chat' },
+      { layer: 'Spam', detail: 'Cloudflare Turnstile and CleanTalk' },
+      { layer: 'Tracking', detail: 'GA, GTM, Meta Pixel, Google Ads' },
+    ],
+    features: [
+      '"Plan your event" call to action site-wide',
+      'Four event-type pages',
+      'Five ballrooms: Millennium, Prairie Rose, Dakota, Sheyenne, Roosevelt',
+      'Food and beverage menus',
+      'WeddingWire 4.7 rating in the header',
+      'Testimonials page',
+      'Live chat',
+    ],
+    process: ['Mapped event types to rooms so every page cross-links the right ballrooms'],
+    challenges: [
+      {
+        challenge: 'Five rooms with similar details.',
+        solution: 'One ballroom template fed by structured data.',
+      },
+      { challenge: 'Inquiry forms attract spam.', solution: 'Cloudflare Turnstile plus CleanTalk.' },
+    ],
+    outcomes: ['Live at avaloneventscenter.com'],
+    notes:
+      'Venue sites sell a feeling first and square footage second; the details still have to be one click away.',
     image: 'images/clients/avalon',
+    shots: [shot('images/clients/avalon', 'Avalon Events Center homepage', 'Homepage')],
+    related: ['vanna-vans', 'eyes-on-45th'],
+    client: true,
   },
   {
-    slug: 'vannavans',
-    name: 'Vanna Vans',
-    url: 'https://vannavans.com/',
-    domain: 'vannavans.com',
-    industry: 'Custom four-season camper vans',
+    slug: 'vanna-vans',
+    title: 'Vanna Vans',
+    category: 'Camper van builder and rental website',
+    year: '',
     place: 'West Fargo, North Dakota',
-    platform: ['WordPress', 'Elementor'],
+    status: 'Live',
+    live: { href: 'https://vannavans.com/', label: 'vannavans.com' },
+    stack: ['WordPress', 'Elementor Pro', 'JetEngine', 'Formidable Forms'],
+    overview:
+      'The website of a West Fargo company that builds four-season, off-grid camper vans and rents them: eight models, custom builds and rentals.',
+    problem:
+      'Buyers need to compare eight layouts and configure options; renters need rates and rules. Both need to get to a conversation with the builder.',
+    objectives: [
+      'A clear page for every model',
+      'Capture custom build requests with options',
+      'Sell rentals',
+    ],
+    responsibilities: [
+      'Built eight model pages (SK1, MK1, MK2, MK4, MK4-DH, EK4, EK4-D, EKW) with drive and sleep counts',
+      'Built option forms on each model page with Formidable Forms',
+      'Built Build a Custom Van, chassis specifications, gallery and recent projects',
+      'Built rentals, rental information and rental testimonials',
+      'Embedded YouTube video tours and review widgets',
+    ],
+    architecture: [
+      { layer: 'Models', detail: 'Model pages with shared layout' },
+      { layer: 'Forms', detail: 'Formidable Pro forms per model for options' },
+      { layer: 'Media', detail: 'YouTube embeds and Elfsight widgets' },
+      { layer: 'Tracking', detail: 'GTM, Meta Pixel, Google Ads' },
+    ],
+    features: [
+      'Mega menu of eight models with Drive/Sleep counts',
+      'Wheelchair-accessible EKW model',
+      'Per-model option forms',
+      'Build a Custom Van',
+      'Chassis specifications',
+      'Van rentals with seasonal rates',
+      'Video tours',
+      'Request a Consultation',
+    ],
+    process: ['Started from the model lineup, then built rentals and custom builds around it'],
+    challenges: [
+      {
+        challenge: 'Each model has many options.',
+        solution: 'A form on each model page captures the configuration with the inquiry.',
+      },
+      {
+        challenge: 'Two businesses, sales and rentals, on one site.',
+        solution: 'Separate rental section with its own information and testimonials.',
+      },
+    ],
+    outcomes: ['Live at vannavans.com'],
+    notes: 'When the product is configurable, the inquiry form should be the configurator.',
     image: 'images/clients/vannavans',
+    shots: [shot('images/clients/vannavans', 'Vanna Vans homepage', 'Homepage')],
+    related: ['christensen-law', 'avalon-events-center'],
+    client: true,
   },
   {
-    slug: 'christensen',
-    name: 'Christensen Law PLLC',
-    url: 'https://christensen-law.com/',
-    domain: 'christensen-law.com',
-    industry: 'Law firm',
-    place: 'Minnesota',
-    platform: [],
+    slug: 'christensen-law',
+    title: 'Christensen Law PLLC',
+    category: 'Law firm website',
+    year: '',
+    place: 'Minneapolis, Minnesota',
+    status: 'Live',
+    live: { href: 'https://christensen-law.com/', label: 'christensen-law.com' },
+    stack: ['WordPress', 'Elementor Pro', 'Google Maps'],
+    overview:
+      'The website of a Minneapolis law firm handling real estate, consumer protection, bankruptcy, business litigation and more.',
+    problem:
+      'A firm with many practice areas needed each one easy to find, and a fast path to a free consultation.',
+    objectives: [
+      'A page per practice area',
+      'Introduce the attorneys',
+      'Make calling and contacting one step',
+    ],
+    responsibilities: [
+      'Built the practice area pages, including Consumer Law sub-pages for EFTA, FCRA, FDCPA and foreclosure defense',
+      'Built attorney bio pages',
+      'Built the blog, contact page with map, and Call Now actions',
+      'Added the BBB seal, social links and search verification',
+    ],
+    architecture: [
+      { layer: 'CMS', detail: 'WordPress with Elementor' },
+      { layer: 'Contact', detail: 'Elementor popup, map embed, click-to-call' },
+    ],
+    features: [
+      'Ten practice areas with consumer-law sub-pages',
+      'Attorney team pages',
+      'Call Now in the header',
+      'Office map',
+      'Blog',
+      'BBB seal',
+    ],
+    process: ['Structured navigation by practice area, with sub-pages where cases are most specific'],
+    challenges: [
+      {
+        challenge: 'Consumer law covers several federal statutes.',
+        solution: 'A sub-page for each statute (EFTA, FCRA, FDCPA) so clients find their exact issue.',
+      },
+    ],
+    outcomes: ['Live at christensen-law.com'],
+    notes: 'People looking for a lawyer search by their problem, so the menu is organised by problem.',
     image: 'images/clients/christensen',
+    shots: [shot('images/clients/christensen', 'Christensen Law PLLC homepage', 'Homepage')],
+    related: ['renue-health', 'vanna-vans'],
+    client: true,
   },
   {
-    slug: 'renue',
-    name: 'ReNue Health',
-    url: 'https://www.renuehealth.com/',
-    domain: 'renuehealth.com',
-    industry: 'Hormone therapy clinic and telemedicine',
-    place: 'United States',
-    platform: ['WordPress'],
+    slug: 'renue-health',
+    title: 'ReNue Health',
+    category: 'Hormone therapy clinic website',
+    year: '',
+    place: 'United States (with telemedicine)',
+    status: 'Live',
+    live: { href: 'https://www.renuehealth.com/', label: 'renuehealth.com' },
+    stack: ['WordPress', 'Avada', 'Gravity Forms', 'Slider Revolution'],
+    overview:
+      'The website of a hormone replacement and regenerative medicine clinic, with telemedicine, VIP health programs and consultation requests.',
+    problem:
+      'Patients research sensitive treatments privately online. The site had to explain each therapy and let people request a consultation or start telemedicine.',
+    objectives: [
+      'A page per therapy',
+      'Telemedicine intake online',
+      'Program questionnaires',
+      'Keep old links working',
+    ],
+    responsibilities: [
+      'Built treatment pages: testosterone, menopause, thyroid, cardio-metabolic health, HGH, sexual health, regenerative therapies',
+      'Built the telemedicine page with an intake form and the VIP programs questionnaire in Gravity Forms',
+      'Built consultation forms with reCAPTCHA and FAQ sections',
+      'Set up redirects for old URLs and Meta Pixel tracking',
+    ],
+    architecture: [
+      { layer: 'Theme', detail: 'Avada with a custom Renue-Health child theme' },
+      { layer: 'Forms', detail: 'Gravity Forms intake and questionnaires' },
+      { layer: 'Redirects', detail: 'Quick Page/Post Redirect for old URLs' },
+      { layer: 'Tracking', detail: 'PixelYourSite, GA, GTM' },
+    ],
+    features: [
+      'Telemedicine with intake form',
+      'VIP performance-based health programs with questionnaire',
+      'Seven treatment pages with FAQs',
+      'Request a consultation',
+      'Health masterclass',
+      'Clinic hours and schedule appointment on every page',
+    ],
+    process: ['Same layout for every therapy: what it is, how it works, FAQs, consultation'],
+    challenges: [
+      {
+        challenge: 'Sensitive topics and long forms.',
+        solution: 'Step-by-step Gravity Forms intake with spam protection.',
+      },
+      { challenge: 'Old URLs had to keep working.', solution: 'Redirects from previous page addresses.' },
+    ],
+    outcomes: ['Live at renuehealth.com'],
+    notes: 'For sensitive care, a calm structure and a private form do more than bold claims.',
     image: 'images/clients/renue',
+    shots: [shot('images/clients/renue', 'ReNue Health homepage', 'Homepage')],
+    related: ['luna-xpress', 'christensen-law'],
+    client: true,
   },
   {
-    slug: 'lunaxpress',
-    name: 'Luna Xpress',
-    url: 'https://luna-xpress.com/',
-    domain: 'luna-xpress.com',
-    industry: 'International courier and shipping',
+    slug: 'luna-xpress',
+    title: 'Luna Xpress',
+    category: 'Courier and logistics website',
+    year: '',
     place: 'Philippines',
-    platform: ['WordPress', 'Elementor'],
+    status: 'Live',
+    live: { href: 'https://luna-xpress.com/', label: 'luna-xpress.com' },
+    stack: ['WordPress', 'Elementor Pro', 'Ultimate Addons', 'All in One SEO'],
+    overview:
+      'The website of a Philippine courier company: air, sea, land and last-mile delivery, published rates, and a franchising program.',
+    problem:
+      'Senders want rates before they call, and the company wanted provincial partners to join as franchise hubs.',
+    objectives: [
+      'Publish shipping and cargo rates',
+      'Explain the four services',
+      'Recruit franchise partners',
+      'Be found on Google',
+    ],
+    responsibilities: [
+      'Built the homepage with air, sea, land and last-mile services',
+      'Built the Shipping Rates and Domestic Mail & Air Cargo Rates pages',
+      'Built the Franchising page for provincial hub partners',
+      'Built the contact form with reCAPTCHA and click-to-call',
+      'Set up SEO with All in One SEO',
+    ],
+    architecture: [
+      { layer: 'Theme', detail: 'Hello Elementor with a custom Luna-Xpress child theme' },
+      { layer: 'Forms', detail: 'Elementor forms with reCAPTCHA' },
+      { layer: 'SEO', detail: 'All in One SEO' },
+    ],
+    features: [
+      'Four services: air, sea, land, last mile',
+      'Rates pages',
+      'Franchising: become a provincial hub partner',
+      'Call Us Anytime in the header',
+      'Contact form',
+    ],
+    process: ['Put the information people call about (rates) on its own pages'],
+    challenges: [
+      { challenge: 'Rate questions tie up the phone line.', solution: 'Rates published on dedicated pages.' },
+    ],
+    outcomes: ['Live at luna-xpress.com'],
+    notes:
+      'Small logistics companies win on clarity: services, rates, and a phone number that is always visible.',
     image: 'images/clients/lunaxpress',
+    shots: [shot('images/clients/lunaxpress', 'Luna Xpress homepage', 'Homepage')],
+    related: ['bhhs', 'renue-health'],
+    client: true,
   },
 ];
+
+export const allProjects: Project[] = [...projects, ...clientProjects];

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.2.0 (2026-12-03)
+
+- feat: full case studies for the ten client sites (reconstructed from the live sites), 18 prerendered routes
+- feat: WordPress, Elementor Pro, WooCommerce and form tools linked to the client projects in Capabilities
+
 ## 1.1.0 (2026-12-03)
 
 - feat: "More client sites" section with ten live client websites and real screenshots
