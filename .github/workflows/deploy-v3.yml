@@ -1,0 +1,40 @@
+name: Build and deploy v3
+
+on:
+  push:
+    branches: [v3-source]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: deploy-v3
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Publish dist/ to main:/v3
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main --depth=1
+          git worktree add ../site origin/main
+          rm -rf ../site/v3 && cp -r dist ../site/v3
+          cd ../site
+          git add v3
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "deploy: v3 from ${GITHUB_SHA::7}"
+          git push origin HEAD:main

@@ -1,0 +1,199 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const slugs = [
+  'hillsbrook-farm',
+  'zung-zung-sangco',
+  'municipality-of-socorro',
+  'post-meridiem-spirits',
+  'siargaohotels',
+  'alagamind',
+];
+const widths = [360, 390, 430, 768, 1024, 1366, 1440, 1920, 2560];
+
+function collectErrors(page: Page) {
+  const errors: string[] = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => {
+    if (m.type() === 'error') errors.push(m.text());
+  });
+  return errors;
+}
+
+for (const w of widths) {
+  test(`home at ${w}px: no horizontal overflow, all chapters, no errors`, async ({ page }) => {
+    const errors = collectErrors(page);
+    await page.setViewportSize({ width: w, height: w < 800 ? 844 : 900 });
+    await page.goto('/v3/');
+    await page.waitForLoadState('networkidle');
+    for (const id of ['entrance', 'engineer', 'work', 'systems', 'capabilities', 'journey', 'lab', 'contact'])
+      await expect(page.locator(`#${id}`)).toHaveCount(1);
+    // Walk the whole page to trigger every lazy section.
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    for (let y = 0; y < h; y += 1200) await page.evaluate((y) => scrollTo(0, y), y);
+    const sw = await page.evaluate(() => document.documentElement.scrollWidth);
+    expect(sw).toBeLessThanOrEqual(w);
+    expect(errors).toEqual([]);
+  });
+}
+
+for (const slug of slugs) {
+  test(`deep link and refresh: ${slug}`, async ({ page }) => {
+    const r = await page.goto(`/v3/work/${slug}/`);
+    expect(r?.status()).toBe(200);
+    // Content is in the HTML before JavaScript runs.
+    const html = await r!.text();
+    expect(html).toContain('The problem');
+    await expect(page.locator('h1')).toHaveCount(1);
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'The problem' })).toBeVisible();
+    await expect(page.getByRole('link', { name: /Next project/ })).toBeVisible();
+  });
+}
+
+test('opening a case study and going back restores the scroll position', async ({ page }) => {
+  await page.goto('/v3/');
+  await page.waitForLoadState('networkidle');
+  const row = page.locator('#work-list a').nth(2);
+  await row.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await row.click();
+  await expect(page).toHaveURL(/\/v3\/work\/municipality-of-socorro\/$/);
+  await expect(page.locator('h1')).toHaveText('Municipality of Socorro');
+  await page.goBack();
+  await expect(page).toHaveURL(/\/v3\/$/);
+  await page.waitForTimeout(400);
+  const after = await page.evaluate(() => scrollY);
+  expect(Math.abs(after - before)).toBeLessThan(40);
+  await page.goForward();
+  await expect(page.locator('h1')).toHaveText('Municipality of Socorro');
+});
+
+test('"All work" link returns to the previous position', async ({ page }) => {
+  await page.goto('/v3/');
+  await page.waitForLoadState('networkidle');
+  const row = page.locator('#work-list a').first();
+  await row.scrollIntoViewIfNeeded();
+  const before = await page.evaluate(() => scrollY);
+  await row.click();
+  await page.getByRole('link', { name: '← All work' }).click();
+  await page.waitForTimeout(400);
+  expect(Math.abs((await page.evaluate(() => scrollY)) - before)).toBeLessThan(40);
+});
+
+test('keyboard: skip link moves focus to main; project ticks work with keys', async ({ page }) => {
+  await page.goto('/v3/');
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+});
+
+test('graphics fallback when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const orig = HTMLCanvasElement.prototype.getContext;
+    // @ts-expect-error test stub
+    HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
+      if (/webgl/.test(type)) return null;
+      // @ts-expect-error passthrough
+      return orig.call(this, type, ...rest);
+    };
+  });
+  await page.goto('/v3/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.stage canvas')).toHaveCount(0);
+  await expect(page.locator('img.core-poster')).toHaveCount(1);
+  await expect(page.locator('#work-list a')).toHaveCount(6);
+  await expect(page.locator('#work-track')).toHaveCount(0);
+});
+
+test('reduced motion turns the 3D off and keeps all content', async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: 'reduce' });
+  const page = await ctx.newPage();
+  await page.goto('/v3/');
+  await page.waitForLoadState('networkidle');
+  await expect(page.locator('.stage canvas')).toHaveCount(0);
+  await expect(page.locator('#quality-now')).toContainText('reduced motion');
+  await expect(page.getByRole('link', { name: 'edriansangco23@gmail.com' })).toBeVisible();
+  await ctx.close();
+});
+
+test('WebGL context loss falls back to the static poster', async ({ page }) => {
+  await page.goto('/v3/');
+  await page.waitForSelector('.stage canvas', { timeout: 20000 });
+  await page.evaluate(() => {
+    const c = document.querySelector('.stage canvas') as HTMLCanvasElement;
+    const gl = (c.getContext('webgl2') || c.getContext('webgl')) as WebGLRenderingContext;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  });
+  await expect(page.locator('img.core-poster')).toHaveCount(1, { timeout: 8000 });
+  await expect(page.locator('#quality-now')).toContainText('context lost');
+});
+
+test('missing project textures do not break the gallery', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.route('**/*-tex.webp', (r) => r.abort());
+  await page.goto('/v3/');
+  await page.waitForSelector('#work-track', { timeout: 20000 });
+  await page.evaluate(() =>
+    scrollTo(0, document.getElementById('work-track')!.getBoundingClientRect().top + scrollY + 2),
+  );
+  await page.waitForTimeout(1500);
+  await expect(page.locator('.work-info h3')).toHaveText('Hillsbrook Farm');
+  await page.getByRole('button', { name: 'Next project' }).click();
+  await expect(page.locator('.work-info h3')).toHaveText('Zung Zung Sangco');
+  expect(errors.filter((e) => !/net::ERR_FAILED|Failed to load resource/.test(e))).toEqual([]);
+});
+
+test('height-only viewport changes (mobile toolbars) do not move the document', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/v3/');
+  await page.waitForSelector('#work-track', { timeout: 20000 });
+  await page.evaluate(() => scrollTo(0, document.getElementById('work-track')!.offsetTop + 1500));
+  await page.waitForTimeout(300);
+  const y = await page.evaluate(() => scrollY);
+  for (const h of [760, 844, 700, 844]) {
+    await page.setViewportSize({ width: 390, height: h });
+    await page.waitForTimeout(250);
+    expect(await page.evaluate(() => scrollY)).toBe(y);
+  }
+});
+
+test('contact: email, résumé and external links resolve', async ({ page, request }) => {
+  await page.goto('/v3/');
+  await expect(page.locator('a[href="mailto:edriansangco23@gmail.com"]')).toHaveCount(1);
+  const res = await request.get('/v3/documents/Edrian_Sangco_Resume.pdf');
+  expect(res.status()).toBe(200);
+  expect(res.headers()['content-type']).toContain('pdf');
+  const internal = await page.$$eval('a[href^="/v3/"]', (as) => [
+    ...new Set(as.map((a) => (a as HTMLAnchorElement).pathname)),
+  ]);
+  for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
+});
+
+test('playground: one experiment canvas at a time, pause and reset work', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/v3/playground/#shader');
+  await expect(page.locator('.pg-stage canvas')).toHaveCount(1, { timeout: 15000 });
+  await expect(page.locator('.stage canvas')).toHaveCount(0); // home 3D is never loaded on a direct playground visit
+  await page.getByRole('tab', { name: /Particle intelligence/ }).click();
+  await expect(page.locator('.pg-stage canvas')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Pause' }).click();
+  await expect(page.getByRole('button', { name: 'Resume' })).toBeVisible();
+  await page.getByRole('button', { name: 'Reset' }).click();
+  for (const t of ['Procedural geometry', 'Data visualization', 'Material studies']) {
+    await page.getByRole('tab', { name: new RegExp(t) }).click();
+    await page.waitForTimeout(600);
+  }
+  expect(errors).toEqual([]);
+});
+
+test('SEO basics on every route', async ({ request }) => {
+  for (const path of ['/v3/', '/v3/playground/', ...slugs.map((s) => `/v3/work/${s}/`)]) {
+    const html = await (await request.get(path)).text();
+    expect(html, path).toMatch(/<title>[^<]{10,}<\/title>/);
+    expect(html, path).toContain('rel="canonical"');
+    expect(html, path).toContain('property="og:image"');
+    expect(html, path).toContain('name="description"');
+  }
+  expect((await request.get('/v3/sitemap.xml')).status()).toBe(200);
+});

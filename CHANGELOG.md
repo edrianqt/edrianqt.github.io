@@ -1,0 +1,14 @@
+# Changelog
+
+## 1.0.0 (2026-12-03)
+
+- feat: Engineering Core hero (procedural plates, orbital rings, circuit network with data pulses, shader heart)
+- feat: scroll-driven spatial gallery of six verified projects with list view and code archive
+- feat: six prerendered case studies with deep links
+- feat: interactive architecture stack of the SiargaoHotels Python rebuild
+- feat: technology constellation linked to real projects and repositories
+- feat: journey timeline, contact form (FormSubmit) and résumé download
+- feat: Playground with five lazy, isolated WebGL experiments
+- perf: quality manager with measured adaptation, idle-time 3D start, font preloading, CLS 0
+- test: Vitest unit/integration and Playwright e2e across nine widths
+- docs: research, inventory, design, architecture, audits, deployment
