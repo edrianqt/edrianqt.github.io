@@ -24,3 +24,10 @@
   src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2')
     format('woff2-variations');
 }
+@font-face {
+  font-family: 'Big Shoulders';
+  src: url('../../node_modules/@fontsource-variable/big-shoulders/files/big-shoulders-latin-wght-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}

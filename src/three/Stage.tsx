@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { CameraRig } from './cameras/CameraRig';
+import { ParticlePortrait } from './core/ParticlePortrait';
 import { EngineeringCore } from './core/EngineeringCore';
 import { AdaptiveController, budgets, qualityStore, type Tier } from './performance/quality';
 import { SpatialGallery } from './scenes/SpatialGallery';
@@ -110,6 +111,7 @@ export default function Stage({ active, spatial }: { active: boolean; spatial: b
           <directionalLight position={[-6, -2, -4]} intensity={0.6} color="#FF5A36" />
           {tier !== 'low' && <Environment />}
           <EngineeringCore budget={budget} />
+          <ParticlePortrait budget={budget.plates * 58} />
           {spatial && <SpatialGallery />}
           <SystemStack />
           <Dust key={budget.dust} count={budget.dust} />

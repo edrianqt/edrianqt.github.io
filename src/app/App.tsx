@@ -9,7 +9,7 @@ import { CaseStudy } from '../pages/CaseStudy';
 import { Playground } from '../pages/Playground';
 import { Capabilities } from '../sections/Capabilities';
 import { Contact, Journey, Lab } from '../sections/Closing';
-import { Engineer, Hero } from '../sections/Intro';
+import { Engineer, Hero, Services, Skills } from '../sections/Intro';
 import { SelectedWork, type CarouselSelection, type GalleryView } from '../sections/SelectedWork';
 import { Systems } from '../sections/Systems';
 import { detectCapabilities, qualityStore } from '../three/performance/quality';
@@ -43,14 +43,41 @@ function Home({ view, setView, turn, setTurn }: CarouselSelection & { view: Gall
   useEffect(() => startScrollTracking(anchorIds), []);
   const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   useReveals(tier !== 'off');
+  useEffect(() => {
+    const media = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+    const buttons = document.querySelectorAll<HTMLElement>('.ctas .btn, .carousel-actions .btn, #contact .btn');
+    const move = (event: PointerEvent) => {
+      if (!media.matches || event.pointerType === 'touch') return;
+      const button = event.currentTarget as HTMLElement;
+      const rect = button.getBoundingClientRect();
+      button.style.setProperty('--magnet-x', ((event.clientX - rect.left - rect.width / 2) * .12) + 'px');
+      button.style.setProperty('--magnet-y', ((event.clientY - rect.top - rect.height / 2) * .24) + 'px');
+    };
+    const reset = (button: HTMLElement) => {
+      button.style.removeProperty('--magnet-x');
+      button.style.removeProperty('--magnet-y');
+    };
+    const controls = new AbortController();
+    const options = { passive: true, signal: controls.signal };
+    buttons.forEach((button) => {
+      button.addEventListener('pointermove', move, options);
+      button.addEventListener('pointerleave', () => reset(button), options);
+    });
+    return () => {
+      controls.abort();
+      buttons.forEach(reset);
+    };
+  }, [view]);
   return (
     <>
       <Hero />
-      <Engineer />
+      <Skills />
       <SelectedWork view={view} setView={setView} turn={turn} setTurn={setTurn} />
+      <Services />
+      <Engineer />
+      <Journey />
       <Systems />
       <Capabilities />
-      <Journey />
       <Lab />
       <Contact />
     </>
@@ -62,10 +89,10 @@ function NotFound() {
     <div className="wrap nf">
       <p className="mono lime">404</p>
       <h1>Nothing here.</h1>
-      <p className="soft">That page doesnâ€™t exist. The work does.</p>
+      <p className="soft">That page doesn’t exist. The work does.</p>
       <p>
         <Link className="btn primary" to={BASE}>
-          Back to the start â†’
+          Back to the start →
         </Link>
       </p>
     </div>
@@ -76,7 +103,7 @@ function Shell() {
   const { route, path } = useRouter();
   const { ready, tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   const home = route.name === 'home';
-  const [view, setView] = useState<GalleryView>('list');
+  const [view, setView] = useState<GalleryView>('carousel');
   const [turn, setTurn] = useState(0);
   const galleryView = view === 'spatial' && tier === 'off' ? 'list' : view;
   const graphicsRoute = home || route.name === 'playground';

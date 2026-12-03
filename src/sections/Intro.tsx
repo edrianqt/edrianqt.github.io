@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { clientProjects, projects, repos } from '../data/projects';
 import { person } from '../data/site';
 import { Clock } from '../components/Chrome';
@@ -41,7 +41,7 @@ export function Hero() {
 
         <img
           className="core-poster"
-          src={asset('images/core-poster.webp')}
+          src={asset('images/edrian.jpg')}
           alt=""
           width={1200}
           height={1200}
@@ -49,15 +49,15 @@ export function Hero() {
       <div className="wrap">
         <p className="hero-kicker mono">Creative frontend &amp; full-stack development</p>
         <h1 id="hero-h" aria-label={person.name}>
-          <span className="line">
-            <span>Edrian</span>
-          </span>
-          <span className="line">
-            <span>Nathaniel</span>
-          </span>
-          <span className="line">
-            <span>Sangco</span>
-          </span>
+          {['Edrian', 'Sangco'].map((word) => (
+            <span className="line" key={word} aria-hidden="true">
+              {Array.from(word.toUpperCase(), (letter, index) => (
+                <span key={index} className="hero-letter" style={{ '--letter': index } as React.CSSProperties}>
+                  <i>{letter}</i>
+                </span>
+              ))}
+            </span>
+          ))}
         </h1>
         <p className="statement">I build booking platforms, civic websites and interactive 3D experiences from Bucas Grande Island in the Philippines.</p>
         <div className="ctas">
@@ -88,20 +88,45 @@ const services = [
   ['Ongoing support', 'Content updates, inquiry handling, reporting and fixes after launch.'],
 ];
 
-function Services() {
-  const [paused, setPaused] = useState(false);
-  return <>
+export function Services() {
+  return (
     <section id="services" className="services wrap" aria-labelledby="services-h">
       <h2 id="services-h">What I build</h2>
       <dl>{services.map(([name, detail]) => <div key={name}><dt>{name}</dt><dd>{detail}</dd></div>)}</dl>
     </section>
-    <div className="skill-strip" aria-label="Technology skills">
-      <div className="skill-window"><div className={paused ? 'skill-track paused' : 'skill-track'}>
-        {[false, true].map(copy => <ul key={String(copy)} aria-hidden={copy || undefined}>{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>)}
-      </div></div>
-      <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play skills marquee' : 'Pause skills marquee'}>{paused ? 'Play' : 'Pause'}</button>
+  );
+}
+
+export function Skills() {
+  const [paused, setPaused] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const strip = ref.current;
+    if (!strip || typeof IntersectionObserver === 'undefined') return;
+    const observer = new IntersectionObserver(([entry]) => {
+      strip.dataset.inView = String(entry?.isIntersecting);
+    });
+    observer.observe(strip);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div className="skill-strip" ref={ref} aria-label="Technology skills" data-paused={paused}>
+      <div className="skill-window">
+        {[false, true].map(reverse => (
+          <div className="skill-track" key={String(reverse)} aria-hidden={reverse || undefined}>
+            {[false, true].map(copy => (
+              <ul key={String(copy)} aria-hidden={copy || undefined}>
+                {(reverse ? [...skills].reverse() : skills).map(skill => <li key={skill}>{skill}</li>)}
+              </ul>
+            ))}
+          </div>
+        ))}
+      </div>
+      <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? 'Play skills marquee' : 'Pause skills marquee'}>
+        {paused ? 'Play' : 'Pause'}
+      </button>
     </div>
-  </>;
+  );
 }
 
 export function Engineer() {
@@ -109,7 +134,7 @@ export function Engineer() {
     <>
     <section id="engineer" className="chapter engineer" aria-labelledby="engineer-h">
       <div className="wrap">
-        <ChapterHead n="02" id="engineer-h" title={<>The engineer</>} />
+        <ChapterHead n="03" id="engineer-h" title={<>The engineer</>} />
         <div className="grid">
           <div className="body" data-reveal>
             <p>
@@ -156,7 +181,6 @@ export function Engineer() {
         </div>
       </div>
     </section>
-    <Services />
     </>
   );
 }

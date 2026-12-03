@@ -292,3 +292,37 @@ test('touch swipe rotates the carousel and vertical swipe scrolls the page', asy
     await context.close();
   }
 });
+
+test('carousel is the default and visible cards select and open case studies', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/v4/#work');
+  await expect(page.getByRole('button', { name: 'carousel', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Select Zung Zung Sangco' }).click();
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+  await page.getByRole('button', { name: 'Open Zung Zung Sangco' }).click();
+  await expect(page).toHaveURL(/work\/zung-zung-sangco\/$/);
+  await page.goBack();
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+  await page.getByRole('button', { name: 'list', exact: true }).click();
+  await expect(page.locator('.carousel-viewport')).toHaveCount(0);
+  await expect(page.locator('#work-list a')).toHaveCount(6);
+});
+
+test('dual marquee pauses on request', async ({ page }) => {
+  await page.goto('/v4/');
+  const pause = page.getByRole('button', { name: 'Pause skills marquee' });
+  await pause.click();
+  await expect(page.locator('.skill-track')).toHaveCount(2);
+  for (const track of await page.locator('.skill-track').all()) await expect(track).toHaveCSS('animation-play-state', 'paused');
+  await expect(page.getByRole('button', { name: 'Play skills marquee' })).toBeVisible();
+});
+
+test('portrait sample failure retains the static photo', async ({ page }) => {
+  await page.route('**/images/edrian.webp', (route) => route.abort());
+  await page.goto('/v4/');
+  await expect(page.locator('.stage canvas')).toHaveCount(1);
+  const fallback = page.locator('img.core-poster');
+  await expect(fallback).toHaveJSProperty('complete', true);
+  await expect.poll(() => fallback.evaluate((photo: HTMLImageElement) => photo.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.locator('html')).not.toHaveAttribute('data-core-rendered', 'true');
+});
