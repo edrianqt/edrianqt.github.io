@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { projects, projectBySlug, repos } from '../data/projects';
+import { clientSites, projects, projectBySlug, repos } from '../data/projects';
 import { techs } from '../data/skills';
 import { layers } from '../data/layers';
 import { segment } from '../three/cameras/CameraRig';
@@ -30,6 +30,16 @@ describe('content integrity', () => {
     for (const p of projects) {
       if (p.live) expect(p.live.href.startsWith('https://')).toBe(true);
       if (p.repo) expect(p.repo.href.startsWith('https://github.com/edrianqt/')).toBe(true);
+    }
+  });
+  it('ships a screenshot for every client site that has one, and uses https links', () => {
+    expect(clientSites).toHaveLength(10);
+    for (const c of clientSites) {
+      expect(c.url.startsWith('https://')).toBe(true);
+      if (c.image) {
+        expect(existsSync(join(pub, c.image + '.webp')), c.image).toBe(true);
+        expect(existsSync(join(pub, c.image + '.jpg')), c.image).toBe(true);
+      }
     }
   });
   it('describes eight architecture layers', () => {

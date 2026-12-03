@@ -416,3 +416,121 @@ export const repos: Repo[] = [
     stack: ['Java'],
   },
 ];
+
+/**
+ * Client websites Edrian built (confirmed by him, 3 Dec 2026). Descriptions come from each site's own
+ * title and meta description; platform only where it is visible in the page source.
+ */
+export type ClientSite = {
+  slug: string;
+  name: string;
+  url: string;
+  domain: string;
+  industry: string;
+  place: string;
+  platform: string[];
+  /** Screenshot under public/, without extension. Absent when the site blocks automated capture. */
+  image?: string;
+};
+
+export const clientSites: ClientSite[] = [
+  {
+    slug: 'bhhs',
+    name: 'Berkshire Hathaway HomeServices',
+    url: 'https://www.bhhs.com/',
+    domain: 'bhhs.com',
+    industry: 'Real estate network',
+    place: 'United States',
+    platform: [],
+  },
+  {
+    slug: 'northernplains',
+    name: 'Northern Plains Track',
+    url: 'https://www.northernplainstrack.com/',
+    domain: 'northernplainstrack.com',
+    industry: 'Camso track systems for agriculture, construction and powersports',
+    place: 'North America',
+    platform: ['WordPress', 'Elementor'],
+    image: 'images/clients/northernplains',
+  },
+  {
+    slug: 'bankforward',
+    name: 'Bank Forward',
+    url: 'https://bankforward.com/',
+    domain: 'bankforward.com',
+    industry: 'Community bank: banking, insurance, investing and tax',
+    place: 'North Dakota and Minnesota',
+    platform: ['WordPress'],
+    image: 'images/clients/bankforward',
+  },
+  {
+    slug: 'stylesafe',
+    name: 'StyleSafe Bath & Shower',
+    url: 'https://www.stylesafefargo.com/',
+    domain: 'stylesafefargo.com',
+    industry: 'Bath remodels and accessibility solutions',
+    place: 'Fargo, North Dakota',
+    platform: ['WordPress'],
+    image: 'images/clients/stylesafe',
+  },
+  {
+    slug: 'eyeson45th',
+    name: 'Eyes on 45th',
+    url: 'https://eyeson45th.com/',
+    domain: 'eyeson45th.com',
+    industry: 'Eye care clinic and eyewear',
+    place: 'Fargo, North Dakota',
+    platform: [],
+    image: 'images/clients/eyeson45th',
+  },
+  {
+    slug: 'avalon',
+    name: 'Avalon Events Center',
+    url: 'https://avaloneventscenter.com/',
+    domain: 'avaloneventscenter.com',
+    industry: 'Wedding and event venue',
+    place: 'Fargo, North Dakota',
+    platform: ['WordPress', 'Elementor'],
+    image: 'images/clients/avalon',
+  },
+  {
+    slug: 'vannavans',
+    name: 'Vanna Vans',
+    url: 'https://vannavans.com/',
+    domain: 'vannavans.com',
+    industry: 'Custom four-season camper vans',
+    place: 'West Fargo, North Dakota',
+    platform: ['WordPress', 'Elementor'],
+    image: 'images/clients/vannavans',
+  },
+  {
+    slug: 'christensen',
+    name: 'Christensen Law PLLC',
+    url: 'https://christensen-law.com/',
+    domain: 'christensen-law.com',
+    industry: 'Law firm',
+    place: 'Minnesota',
+    platform: [],
+    image: 'images/clients/christensen',
+  },
+  {
+    slug: 'renue',
+    name: 'ReNue Health',
+    url: 'https://www.renuehealth.com/',
+    domain: 'renuehealth.com',
+    industry: 'Hormone therapy clinic and telemedicine',
+    place: 'United States',
+    platform: ['WordPress'],
+    image: 'images/clients/renue',
+  },
+  {
+    slug: 'lunaxpress',
+    name: 'Luna Xpress',
+    url: 'https://luna-xpress.com/',
+    domain: 'luna-xpress.com',
+    industry: 'International courier and shipping',
+    place: 'Philippines',
+    platform: ['WordPress', 'Elementor'],
+    image: 'images/clients/lunaxpress',
+  },
+];

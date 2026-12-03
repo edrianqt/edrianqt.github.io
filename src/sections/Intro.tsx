@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { projects, repos } from '../data/projects';
+import { clientSites, projects, repos } from '../data/projects';
 import { person } from '../data/site';
 import { Clock } from '../components/Chrome';
 import { BASE, asset } from '../lib/router';
@@ -107,10 +107,10 @@ export function Engineer() {
           </div>
           <dl className="facts" data-reveal>
             <div>
-              <dt className="sr-only">Featured live projects</dt>
+              <dt className="sr-only">Live sites built</dt>
               <dd style={{ margin: 0 }}>
-                <b>{projects.length}</b>
-                <span>live projects featured</span>
+                <b>{projects.length + clientSites.length}</b>
+                <span>live sites built</span>
               </dd>
             </div>
             <div>

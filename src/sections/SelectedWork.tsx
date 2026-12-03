@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { projects, repos } from '../data/projects';
+import { clientSites, projects, repos } from '../data/projects';
 import { Link, asset, href } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
 import { ChapterHead } from './Intro';
@@ -71,7 +71,7 @@ export function SelectedWork() {
           n="03"
           id="work-h"
           title="Selected work"
-          lede="Six live projects, each built for a real business, town or team. Keep scrolling to fly past them, or jump to the list."
+          lede={`Six case studies, each built for a real business, town or team, and ${clientSites.length} more client sites below. Keep scrolling to fly past the case studies, or jump to the list.`}
         />
       </div>
 
@@ -144,59 +144,111 @@ export function SelectedWork() {
         </div>
       )}
 
-      <div
-        className="wrap"
-        style={{ paddingTop: spatial ? 0 : 0, paddingBottom: 'clamp(96px, 14vw, 200px)' }}
-      >
-        <h3 className="sr-only" id="work-list-h">
-          All projects
-        </h3>
-        <ol
-          className="work-list"
-          id="work-list"
-          aria-labelledby="work-list-h"
-          style={{ listStyle: 'none', padding: 0, margin: 0 }}
+      <div className="work-after">
+        <div
+          className="wrap"
+          style={{
+            paddingTop: spatial ? 'clamp(48px, 6vw, 88px)' : 0,
+            paddingBottom: 'clamp(96px, 14vw, 200px)',
+          }}
         >
-          {projects.map((q, i) => (
-            <li key={q.slug}>
-              <Link className="work-row" to={href({ name: 'work', slug: q.slug })}>
-                <span className="mono soft">{String(i + 1).padStart(2, '0')}</span>
-                <b>{q.title}</b>
-                <span className="c3 soft">{q.category}</span>
-                <span className="c4 mono soft">{q.stack.slice(0, 3).join(' · ')}</span>
-                <picture>
-                  <source srcSet={asset(q.image + '.webp')} type="image/webp" />
-                  <img
-                    src={asset(q.image + '.jpg')}
-                    alt=""
-                    width={1200}
-                    height={750}
-                    loading="lazy"
-                    decoding="async"
-                  />
-                </picture>
-              </Link>
-            </li>
-          ))}
-        </ol>
-
-        <div className="archive">
-          <h3>Code archive</h3>
-          <p className="soft" style={{ maxWidth: '60ch', marginBottom: 20 }}>
-            Public repositories, linked to the source. Rebuilds and practice projects included, each labelled
-            as what it is.
-          </p>
-          <ul>
-            {repos.map((r) => (
-              <li key={r.name}>
-                <a href={r.href} target="_blank" rel="noopener">
-                  <span className="nm">{r.name} ↗</span>
-                  <span>{r.what}</span>
-                  <span className="mono soft">{r.stack.join(' · ')}</span>
-                </a>
+          <h3 className="sr-only" id="work-list-h">
+            All projects
+          </h3>
+          <ol
+            className="work-list"
+            id="work-list"
+            aria-labelledby="work-list-h"
+            style={{ listStyle: 'none', padding: 0, margin: 0 }}
+          >
+            {projects.map((q, i) => (
+              <li key={q.slug}>
+                <Link className="work-row" to={href({ name: 'work', slug: q.slug })}>
+                  <span className="mono soft">{String(i + 1).padStart(2, '0')}</span>
+                  <b>{q.title}</b>
+                  <span className="c3 soft">{q.category}</span>
+                  <span className="c4 mono soft">{q.stack.slice(0, 3).join(' · ')}</span>
+                  <picture>
+                    <source srcSet={asset(q.image + '.webp')} type="image/webp" />
+                    <img
+                      src={asset(q.image + '.jpg')}
+                      alt=""
+                      width={1200}
+                      height={750}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
+                </Link>
               </li>
             ))}
-          </ul>
+          </ol>
+
+          <div className="clients" id="clients">
+            <div className="clients-head">
+              <h3>More client sites</h3>
+              <p className="soft">
+                {clientSites.length} more live websites I built for businesses in the U.S. and the
+                Philippines. Each opens the live site.
+              </p>
+            </div>
+            <ul className="client-grid">
+              {clientSites.map((c, i) => (
+                <li key={c.slug}>
+                  <a href={c.url} target="_blank" rel="noopener" className="client">
+                    <span className="shot">
+                      {c.image ? (
+                        <picture>
+                          <source srcSet={asset(c.image + '.webp')} type="image/webp" />
+                          <img
+                            src={asset(c.image + '.jpg')}
+                            alt={`${c.name} homepage`}
+                            width={1200}
+                            height={750}
+                            loading="lazy"
+                            decoding="async"
+                          />
+                        </picture>
+                      ) : (
+                        <span className="no-shot" aria-hidden="true">
+                          <b>{c.domain}</b>
+                        </span>
+                      )}
+                    </span>
+                    <span className="meta">
+                      <span className="mono lime">{String(projects.length + i + 1).padStart(2, '0')}</span>
+                      <b>{c.name}</b>
+                      <span className="soft">{c.industry}</span>
+                      <span className="mono soft">
+                        {c.place}
+                        {c.platform.length > 0 && ` · ${c.platform.join(', ')}`}
+                      </span>
+                      <span className="mono dom">{c.domain} ↗</span>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="archive">
+            <h3>Code archive</h3>
+            <p className="soft" style={{ maxWidth: '60ch', marginBottom: 20 }}>
+              Public repositories, linked to the source. Rebuilds and practice projects included, each
+              labelled as what it is.
+            </p>
+            <ul>
+              {repos.map((r) => (
+                <li key={r.name}>
+                  <a href={r.href} target="_blank" rel="noopener">
+                    <span className="nm">{r.name} ↗</span>
+                    <span>{r.what}</span>
+                    <span className="mono soft">{r.stack.join(' · ')}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
     </section>

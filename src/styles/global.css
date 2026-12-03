@@ -719,6 +719,115 @@ main,
     display: none;
   }
 }
+/* Lists after the flight sit on solid ground so the last 3D frame never shows through. */
+.work-after {
+  position: relative;
+  background: var(--bg);
+}
+.clients {
+  margin-top: clamp(56px, 8vw, 110px);
+}
+.clients-head {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: end;
+  margin-bottom: 28px;
+}
+.clients-head h3 {
+  grid-column: 1 / span 6;
+  font-size: var(--step-3);
+}
+.clients-head p {
+  grid-column: 8 / span 5;
+}
+.client-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(28px, 3vw, 44px) var(--gutter);
+}
+.client {
+  display: grid;
+  gap: 14px;
+  text-decoration: none;
+}
+.client .shot {
+  display: block;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  position: relative;
+}
+.client img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  filter: grayscale(1) brightness(0.78);
+  transform: scale(1.001);
+  transition:
+    filter 0.5s var(--ease),
+    transform 0.8s var(--ease);
+}
+.client:hover img,
+.client:focus-visible img {
+  filter: none;
+  transform: scale(1.04);
+}
+.no-shot {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 39px, var(--line) 39px 40px),
+    repeating-linear-gradient(0deg, transparent 0 39px, var(--line) 39px 40px);
+}
+.no-shot b {
+  font: 600 var(--step-2) / 1 var(--display);
+  letter-spacing: -0.03em;
+  padding: 8px 14px;
+  background: var(--bg);
+}
+.client .meta {
+  display: grid;
+  gap: 4px;
+}
+.client .meta b {
+  font: 600 var(--step-1) / 1.15 var(--display);
+  letter-spacing: -0.02em;
+  transition: color 0.3s;
+}
+.client:hover .meta b {
+  color: var(--lime);
+}
+.client .dom {
+  margin-top: 6px;
+}
+@media (max-width: 1000px) {
+  .client-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 760px) {
+  .clients-head {
+    grid-template-columns: 1fr;
+    row-gap: 12px;
+  }
+  .clients-head h3,
+  .clients-head p {
+    grid-column: 1;
+  }
+}
+@media (max-width: 520px) {
+  .client-grid {
+    grid-template-columns: 1fr;
+  }
+}
 .archive {
   margin-top: clamp(56px, 8vw, 110px);
 }

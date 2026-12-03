@@ -55,6 +55,25 @@ Not listed in any source, so **excluded**: Next.js, Java frameworks, percentages
 | SiargaoHotels.ph | Live (WordPress); Python rebuild in public repo | WordPress / Flask, SQLite | P, R, G |
 | AlagaMind | Live, alagamind.app; university thesis, team build | React, TypeScript, Python | P, R |
 
+## Client sites (added 3 Dec 2026, confirmed by Edrian as his builds)
+
+Descriptions come from each site's own title and meta description. Platform is listed only where visible in the page source. Screenshots captured 3 Dec 2026.
+
+| Site | What it is | Platform seen |
+| --- | --- | --- |
+| bhhs.com | Berkshire Hathaway HomeServices, real estate network | not visible (site blocks automated browsers; no screenshot) |
+| northernplainstrack.com | Camso track systems dealer | WordPress, Elementor |
+| bankforward.com | Community bank, ND and MN | WordPress |
+| stylesafefargo.com | Bath remodels and accessibility, Fargo | WordPress |
+| eyeson45th.com | Eye care clinic, Fargo | not visible |
+| avaloneventscenter.com | Event venue, Fargo | WordPress, Elementor |
+| vannavans.com | Custom camper vans, West Fargo | WordPress, Elementor |
+| christensen-law.com | Law firm, Minnesota | not visible (captured via thum.io) |
+| renuehealth.com | Hormone therapy clinic, telemedicine | WordPress |
+| luna-xpress.com | International courier, Philippines | WordPress, Elementor |
+
+Edrian's specific role on each (solo build, team, agency) is not yet recorded; the site says "I built".
+
 ## Code archive (public repositories, read directly)
 
 | Repo | What it is | Stack |
@@ -80,4 +99,4 @@ Not listed in any source, so **excluded**: Next.js, Java frameworks, percentages
 
 ## Numbers used on the site
 
-Only countable, verified facts: 6 featured live sites, 7 public repositories, 3 languages, 2023–2026 freelance period. No visitor, revenue or client-satisfaction figures exist, so none are shown.
+Only countable, verified facts: 16 live sites (6 case studies + 10 client sites), 7 public repositories, 3 languages, 2023–2026 freelance period. No visitor, revenue or client-satisfaction figures exist, so none are shown.

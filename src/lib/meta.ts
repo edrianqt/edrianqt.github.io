@@ -1,4 +1,4 @@
-import { projectBySlug, projects } from '../data/projects';
+import { clientSites, projectBySlug, projects } from '../data/projects';
 import { person, siteUrl } from '../data/site';
 import { href, type Route } from './router';
 
@@ -72,7 +72,7 @@ export function headFor(route: Route): Head {
   }
   return {
     title: 'Edrian Nathaniel Sangco | Software Developer, Full-Stack and Creative Frontend',
-    description: `${person.statement} Selected work: ${projects.map((p) => p.title).join(', ')}.`,
+    description: `${person.statement} Selected work: ${projects.map((p) => p.title).join(', ')}, plus ${clientSites.length} client websites.`,
     canonical: siteUrl,
     image: ogImage,
     jsonld: { '@context': 'https://schema.org', ...personLd },

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0 (2026-12-03)
+
+- feat: "More client sites" section with ten live client websites and real screenshots
+- fix: solid background behind the lists after the 3D flight
+
 ## 1.0.0 (2026-12-03)
 
 - feat: Engineering Core hero (procedural plates, orbital rings, circuit network with data pulses, shader heart)
