@@ -152,61 +152,59 @@ export const projects: Project[] = [
     related: ['hillsbrook-farm', 'post-meridiem-spirits'],
   },
   {
-    slug: 'municipality-of-socorro',
-    title: 'Municipality of Socorro',
-    category: 'Official LGU website',
-    year: 'Web Hive PH, 2022–26',
-    place: 'Socorro, Surigao del Norte',
+    slug: 'avalon-events-center',
+    title: 'Avalon Events Center',
+    category: 'Event venue website',
+    year: '',
+    place: 'Fargo, North Dakota',
     status: 'Live',
-    live: { href: 'https://alamid.dict.gov.ph/~foukepyurler/', label: 'alamid.dict.gov.ph' },
-    repo: { href: 'https://github.com/edrianqt/LGU-Socorro-Web', label: 'LGU-Socorro-Web (Flask prototype)' },
-    stack: ['WordPress', 'PHP', 'HTML', 'CSS'],
+    live: { href: 'https://avaloneventscenter.com/', label: 'avaloneventscenter.com' },
+    stack: ['WordPress', 'Elementor Pro', 'JetEngine', 'Tidio'],
     overview:
-      'The official website of the Municipality of Socorro, on the Philippine Government Website Template, plus a separate Flask prototype exploring online service requests.',
+      'The website of a Fargo event center with five ballrooms and full-service catering, for weddings, corporate, social and non-profit events.',
     problem:
-      'Residents, including older people and people with poor eyesight, needed one place for departments, services, tourism, hotlines and transparency documents.',
+      'Couples and planners compare venues room by room. The site had to show each ballroom, each kind of event and the catering, and turn browsing into an inquiry.',
     objectives: [
-      'Follow the Government Website Template',
-      'Meet WCAG 2.0 accessibility features',
-      'Publish transparency documents',
-      'Put emergency hotlines one step away',
+      'A page for each event type and each ballroom',
+      'Show social proof',
+      'Make planning an event one click',
     ],
     responsibilities: [
-      'Developed the municipal site on the GWT',
-      'Built department, tourism, public service and transparency pages',
-      'Added high-contrast mode, text resizing and keyboard shortcuts',
-      'Built the Flask prototype: service requests, inquiry tracking and a staff dashboard',
+      'Built pages for weddings, corporate, social and non-profit events',
+      'Built five ballroom pages from one JetEngine template',
+      'Built food and beverage menus, testimonials, team, FAQs and gallery',
+      'Added the WeddingWire rating, Tidio live chat and Cloudflare Turnstile spam protection',
+      'Set up Meta Pixel and Google Ads tracking',
     ],
     architecture: [
-      { layer: 'Live site', detail: 'WordPress on the Government Website Template, hosted by DICT' },
-      { layer: 'Accessibility', detail: 'High contrast, text resizing, keyboard shortcuts' },
-      { layer: 'Prototype', detail: 'Flask + SQLite: requests, reference tracking, staff login, CSRF' },
+      { layer: 'Data', detail: 'Ballrooms as structured records with venue details' },
+      { layer: 'Chat', detail: 'Tidio live chat' },
+      { layer: 'Spam', detail: 'Cloudflare Turnstile and CleanTalk' },
+      { layer: 'Tracking', detail: 'GA, GTM, Meta Pixel, Google Ads' },
     ],
     features: [
-      'Accessibility tools for WCAG 2.0',
-      'Emergency hotline directory',
-      'Public services and transparency documents',
-      'Departments and tourism pages',
-      'Prototype: inquiry submission with reference tracking',
+      '"Plan your event" call to action site-wide',
+      'Four event-type pages',
+      'Five ballrooms: Millennium, Prairie Rose, Dakota, Sheyenne, Roosevelt',
+      'Food and beverage menus',
+      'WeddingWire 4.7 rating in the header',
+      'Testimonials page',
+      'Live chat',
     ],
-    process: [
-      'Built inside the national template so the site meets government requirements',
-      'Prototyped online requests separately in Flask, with tests, before proposing them',
-    ],
+    process: ['Mapped event types to rooms so every page cross-links the right ballrooms'],
     challenges: [
       {
-        challenge: 'A government template limits layout freedom.',
-        solution:
-          'Kept to the template and put the effort into accessibility features and content structure.',
+        challenge: 'Five rooms with similar details.',
+        solution: 'One ballroom template fed by structured data.',
       },
+      { challenge: 'Inquiry forms attract spam.', solution: 'Cloudflare Turnstile plus CleanTalk.' },
     ],
-    outcomes: ['Live on the DICT government hosting', 'Public Flask prototype with tests on GitHub'],
-    notes: 'For a town site, the most important feature is that a grandparent can read it.',
-    image: 'images/socorro',
-    shots: [
-      shot('images/socorro', 'Municipality of Socorro official website homepage', 'Homepage on the GWT'),
-    ],
-    related: ['siargaohotels', 'alagamind'],
+    outcomes: ['Live at avaloneventscenter.com'],
+    notes:
+      'Venue sites sell a feeling first and square footage second; the details still have to be one click away.',
+    image: 'images/clients/avalon',
+    shots: [shot('images/clients/avalon', 'Avalon Events Center homepage', 'Homepage')],
+    related: ['vanna-vans', 'eyes-on-45th'],
   },
   {
     slug: 'post-meridiem-spirits',
@@ -311,7 +309,7 @@ export const projects: Project[] = [
     notes: 'Migrations are mostly about the things that must not change: URLs, content and photos.',
     image: 'images/siargao',
     shots: [shot('images/siargao', 'SiargaoHotels.ph homepage with hotel search', 'Homepage, search')],
-    related: ['municipality-of-socorro', 'hillsbrook-farm'],
+    related: ['avalon-events-center', 'hillsbrook-farm'],
   },
   {
     slug: 'alagamind',
@@ -366,7 +364,7 @@ export const projects: Project[] = [
       shot('images/alaga-insights', 'AlagaMind insights charts', 'Insights'),
       shot('images/alaga-reframinglab', 'AlagaMind reframing lab', 'Reframing lab'),
     ],
-    related: ['municipality-of-socorro', 'hillsbrook-farm'],
+    related: ['avalon-events-center', 'hillsbrook-farm'],
   },
 ];
 
@@ -386,12 +384,6 @@ export const repos: Repo[] = [
     href: 'https://github.com/edrianqt/soemco-website',
     what: 'Django cooperative site: accounts, applications, staff dashboard',
     stack: ['Django', 'PostgreSQL', 'Docker', 'Caddy'],
-  },
-  {
-    name: 'LGU-Socorro-Web',
-    href: 'https://github.com/edrianqt/LGU-Socorro-Web',
-    what: 'Flask prototype for LGU service requests and inquiry tracking',
-    stack: ['Python', 'Flask', 'SQLite'],
   },
   {
     name: 'Merceditas-Store',
@@ -420,7 +412,7 @@ export const repos: Repo[] = [
 ];
 
 /**
- * Ten client sites Edrian built (confirmed by him, 3 Dec 2026). Case studies reconstructed from each live site:
+ * Additional client sites Edrian built (confirmed by him, 3 Dec 2026). Case studies reconstructed from each live site:
  * every feature, plugin and integration listed was observed on the site or in its page source
  * (see docs/CONTENT_INVENTORY.md). Role wording is for Edrian to confirm.
  */
@@ -742,62 +734,6 @@ export const clientProjects: Project[] = [
     image: 'images/clients/eyeson45th',
     shots: [shot('images/clients/eyeson45th', 'Eyes on 45th homepage', 'Homepage')],
     related: ['avalon-events-center', 'stylesafe'],
-    client: true,
-  },
-  {
-    slug: 'avalon-events-center',
-    title: 'Avalon Events Center',
-    category: 'Event venue website',
-    year: '',
-    place: 'Fargo, North Dakota',
-    status: 'Live',
-    live: { href: 'https://avaloneventscenter.com/', label: 'avaloneventscenter.com' },
-    stack: ['WordPress', 'Elementor Pro', 'JetEngine', 'Tidio'],
-    overview:
-      'The website of a Fargo event center with five ballrooms and full-service catering, for weddings, corporate, social and non-profit events.',
-    problem:
-      'Couples and planners compare venues room by room. The site had to show each ballroom, each kind of event and the catering, and turn browsing into an inquiry.',
-    objectives: [
-      'A page for each event type and each ballroom',
-      'Show social proof',
-      'Make planning an event one click',
-    ],
-    responsibilities: [
-      'Built pages for weddings, corporate, social and non-profit events',
-      'Built five ballroom pages from one JetEngine template',
-      'Built food and beverage menus, testimonials, team, FAQs and gallery',
-      'Added the WeddingWire rating, Tidio live chat and Cloudflare Turnstile spam protection',
-      'Set up Meta Pixel and Google Ads tracking',
-    ],
-    architecture: [
-      { layer: 'Data', detail: 'Ballrooms as structured records with venue details' },
-      { layer: 'Chat', detail: 'Tidio live chat' },
-      { layer: 'Spam', detail: 'Cloudflare Turnstile and CleanTalk' },
-      { layer: 'Tracking', detail: 'GA, GTM, Meta Pixel, Google Ads' },
-    ],
-    features: [
-      '"Plan your event" call to action site-wide',
-      'Four event-type pages',
-      'Five ballrooms: Millennium, Prairie Rose, Dakota, Sheyenne, Roosevelt',
-      'Food and beverage menus',
-      'WeddingWire 4.7 rating in the header',
-      'Testimonials page',
-      'Live chat',
-    ],
-    process: ['Mapped event types to rooms so every page cross-links the right ballrooms'],
-    challenges: [
-      {
-        challenge: 'Five rooms with similar details.',
-        solution: 'One ballroom template fed by structured data.',
-      },
-      { challenge: 'Inquiry forms attract spam.', solution: 'Cloudflare Turnstile plus CleanTalk.' },
-    ],
-    outcomes: ['Live at avaloneventscenter.com'],
-    notes:
-      'Venue sites sell a feeling first and square footage second; the details still have to be one click away.',
-    image: 'images/clients/avalon',
-    shots: [shot('images/clients/avalon', 'Avalon Events Center homepage', 'Homepage')],
-    related: ['vanna-vans', 'eyes-on-45th'],
     client: true,
   },
   {

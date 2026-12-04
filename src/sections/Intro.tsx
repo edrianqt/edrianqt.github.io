@@ -149,7 +149,7 @@ export function Engineer() {
             <p>
               I started out fixing networks and computers around Socorro, on Bucas Grande Island. That is why
               my sites load on weak mobile data and can be run by real staff. Since then I’ve shipped an
-              official town website, booking platforms, two interactive 3D sites and a multilingual wellness
+              event venue website, booking platforms, two interactive 3D sites and a multilingual wellness
               app, and I interned as an SAP ABAP developer at Accenture.
             </p>
           </div>

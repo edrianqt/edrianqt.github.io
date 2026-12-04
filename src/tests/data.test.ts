@@ -32,8 +32,10 @@ describe('content integrity', () => {
       if (p.repo) expect(p.repo.href.startsWith('https://github.com/edrianqt/')).toBe(true);
     }
   });
-  it('has ten client case studies with screenshots and https links', () => {
-    expect(clientProjects).toHaveLength(10);
+  it('has nine additional client case studies with screenshots and https links', () => {
+    expect(projects[2]?.slug).toBe('avalon-events-center');
+    expect(projectBySlug('municipality-of-socorro')).toBeUndefined();
+    expect(clientProjects).toHaveLength(9);
     expect(new Set(allProjects.map((p) => p.slug)).size).toBe(allProjects.length);
     for (const c of clientProjects) {
       expect(c.live?.href.startsWith('https://')).toBe(true);

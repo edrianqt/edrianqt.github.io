@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 const slugs = [
   'hillsbrook-farm',
   'zung-zung-sangco',
-  'municipality-of-socorro',
+  'avalon-events-center',
   'post-meridiem-spirits',
   'siargaohotels',
   'alagamind',
@@ -12,7 +12,6 @@ const slugs = [
   'bank-forward',
   'stylesafe',
   'eyes-on-45th',
-  'avalon-events-center',
   'vanna-vans',
   'christensen-law',
   'renue-health',
@@ -67,15 +66,15 @@ test('opening a case study and going back restores the scroll position', async (
   await row.scrollIntoViewIfNeeded();
   const before = await page.evaluate(() => scrollY);
   await row.click();
-  await expect(page).toHaveURL(/\/work\/municipality-of-socorro\/$/);
-  await expect(page.locator('h1')).toHaveText('Municipality of Socorro');
+  await expect(page).toHaveURL(/\/work\/avalon-events-center\/$/);
+  await expect(page.locator('h1')).toHaveText('Avalon Events Center');
   await page.goBack();
   await expect(page).toHaveURL(/edrian\.dev\/$|:\d+\/$/);
   await page.waitForTimeout(400);
   const after = await page.evaluate(() => scrollY);
   expect(Math.abs(after - before)).toBeLessThan(40);
   await page.goForward();
-  await expect(page.locator('h1')).toHaveText('Municipality of Socorro');
+  await expect(page.locator('h1')).toHaveText('Avalon Events Center');
 });
 
 test('"All work" link returns to the previous position', async ({ page }) => {
@@ -231,13 +230,13 @@ test('desktop project index previews the hovered row and keeps its link clickabl
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#work-list');
-  const project = page.locator('#work-list a').filter({ hasText: 'Municipality of Socorro' });
+  const project = page.locator('#work-list a').filter({ hasText: 'Avalon Events Center' });
   await project.hover();
   const preview = page.locator('.work-preview');
   await expect(preview).toBeVisible();
   await expect(preview.locator('img')).toHaveAttribute('src', await project.locator('source').getAttribute('srcset') ?? '');
   await project.click();
-  await expect(page).toHaveURL(/work\/municipality-of-socorro\/$/);
+  await expect(page).toHaveURL(/work\/avalon-events-center\/$/);
 });
 
 test('carousel follows a mouse drag and snaps to the selected case study', async ({ page }) => {

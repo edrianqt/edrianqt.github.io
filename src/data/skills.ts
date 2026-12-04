@@ -37,8 +37,8 @@ export const techs: Tech[] = [
   {
     name: 'HTML & CSS',
     category: 'Frontend',
-    used: ['municipality-of-socorro', 'siargaohotels'],
-    practice: 'Hand-written templates and styles for the LGU site and the Flask rebuilds.',
+    used: ['siargaohotels'],
+    practice: 'Hand-written templates and styles for the SiargaoHotels rebuild.',
   },
   {
     name: 'Tailwind CSS',
@@ -73,13 +73,13 @@ export const techs: Tech[] = [
   {
     name: 'Python',
     category: 'Languages',
-    used: ['siargaohotels', 'LGU-Socorro-Web', 'soemco-website', 'alagamind'],
+    used: ['siargaohotels', 'soemco-website', 'alagamind'],
     practice: 'Flask and Django rebuilds, and AlagaMind’s services.',
   },
   {
     name: 'Flask',
     category: 'Backend',
-    used: ['siargaohotels', 'LGU-Socorro-Web'],
+    used: ['siargaohotels'],
     practice: 'Blueprints, CLI commands, CSRF and an admin for the SiargaoHotels rebuild.',
   },
   {
@@ -103,8 +103,8 @@ export const techs: Tech[] = [
   {
     name: 'PHP',
     category: 'Backend',
-    used: ['municipality-of-socorro', 'post-meridiem-spirits', 'siargaohotels'],
-    practice: 'WordPress builds for the LGU, Post Meridiem and SiargaoHotels.',
+    used: ['post-meridiem-spirits', 'siargaohotels'],
+    practice: 'WordPress builds for Post Meridiem and SiargaoHotels.',
   },
   {
     name: 'REST APIs',
@@ -145,13 +145,13 @@ export const techs: Tech[] = [
   {
     name: 'SQLite',
     category: 'Data',
-    used: ['siargaohotels', 'LGU-Socorro-Web'],
-    practice: 'The data layer of both Flask apps.',
+    used: ['siargaohotels'],
+    practice: 'The data layer of the SiargaoHotels rebuild.',
   },
   {
     name: 'MySQL',
     category: 'Data',
-    used: ['post-meridiem-spirits', 'municipality-of-socorro'],
+    used: ['post-meridiem-spirits'],
     practice: 'Behind the WordPress sites.',
   },
   {
@@ -188,7 +188,6 @@ export const techs: Tech[] = [
     name: 'WordPress',
     category: 'Shipping',
     used: [
-      'municipality-of-socorro',
       'post-meridiem-spirits',
       'siargaohotels',
       'bank-forward',
@@ -234,20 +233,14 @@ export const techs: Tech[] = [
   {
     name: 'Git & GitHub',
     category: 'Quality',
-    used: ['siargaohotels', 'soemco-website', 'LGU-Socorro-Web'],
-    practice: 'Seven public repositories.',
+    used: ['siargaohotels', 'soemco-website'],
+    practice: 'Version control for portfolio projects.',
   },
   {
     name: 'Automated tests',
     category: 'Quality',
-    used: ['siargaohotels', 'soemco-website', 'LGU-Socorro-Web'],
+    used: ['siargaohotels', 'soemco-website'],
     practice: 'Smoke tests for every page in the SiargaoHotels rebuild; Django and Flask tests elsewhere.',
-  },
-  {
-    name: 'Accessibility (WCAG)',
-    category: 'Quality',
-    used: ['municipality-of-socorro'],
-    practice: 'High contrast, text resizing and keyboard shortcuts on the LGU site.',
   },
   {
     name: 'Postman & DevTools',
