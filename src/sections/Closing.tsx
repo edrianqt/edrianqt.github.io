@@ -118,13 +118,10 @@ type Status = { kind: '' | 'ok' | 'bad'; text: string };
 
 export function Contact() {
   const [status, setStatus] = useState<Status>({ kind: '', text: '' });
-  const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const [draft, setDraft] = useState({ name: '', email: '', topic: 'A full-time role', message: '' });
-  const [emailFallback, setEmailFallback] = useState(false);
   const body = [draft.message.trim(), draft.name.trim(), draft.email.trim()].filter(Boolean).join('\n\n');
-  const emailDraft = 'mailto:' + person.email + '?subject=' + encodeURIComponent(draft.topic) + '&body=' + encodeURIComponent(body);
   const smsDraft = person.phoneHref.replace('tel:', 'sms:') + (body ? '?body=' + encodeURIComponent(body) : '');
 
   const copyInquiry = async () => {
@@ -147,7 +144,7 @@ export function Contact() {
     }
   };
 
-  const submit = async (e: React.FormEvent<HTMLFormElement>) => {
+  const submit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = e.currentTarget;
     const data = new FormData(f);
@@ -158,35 +155,10 @@ export function Contact() {
     if (!email || !(f.elements.namedItem('email') as HTMLInputElement).checkValidity())
       return setStatus({ kind: 'bad', text: 'Add an email address I can reply to.' });
     if (!message) return setStatus({ kind: 'bad', text: 'Tell me a little about what you need.' });
-    setEmailFallback(false);
-    setSending(true);
-    setStatus({ kind: '', text: 'Sending…' });
-    try {
-      const r = await fetch(`https://formsubmit.co/ajax/${person.email}`, {
-        method: 'POST',
-        headers: { Accept: 'application/json' },
-        body: data,
-        signal: AbortSignal.timeout(15000),
-      });
-      const d = (await r.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
-      if (d.success !== true && d.success !== 'true' && /needs activation/i.test(d.message ?? '')) {
-        setEmailFallback(true);
-        setStatus({ kind: 'bad', text: 'Direct email delivery is awaiting activation. Your inquiry is ready to send from your email app.' });
-        return;
-      }
-      if (!r.ok || (d?.success !== true && d?.success !== 'true')) throw new Error('rejected');
-      setStatus({ kind: 'ok', text: `Sent. I’ll reply to ${email} within a day.` });
-      f.reset();
-      setDraft({ name: '', email: '', topic: 'A full-time role', message: '' });
-    } catch {
-      setEmailFallback(true);
-      setStatus({
-        kind: 'bad',
-        text: 'Email delivery was not confirmed. Open your email draft below or choose another contact option.',
-      });
-    } finally {
-      setSending(false);
-    }
+    const subject = encodeURIComponent(String(data.get('topic') ?? 'Portfolio inquiry'));
+    const content = encodeURIComponent([message, name, email].join('\n\n'));
+    window.location.href = 'mailto:' + person.email + '?subject=' + subject + '&body=' + content;
+    setStatus({ kind: '', text: 'Send your draft from your email app. You can also use Messenger or text below.' });
   };
 
   return (
@@ -270,23 +242,12 @@ export function Contact() {
               Message
               <textarea name="message" required />
             </label>
-            <input
-              className="hp"
-              type="text"
-              name="_honey"
-              tabIndex={-1}
-              autoComplete="off"
-              aria-hidden="true"
-            />
-            <input type="hidden" name="_subject" value={'Portfolio inquiry · ' + draft.topic} />
-            <input type="hidden" name="_template" value="table" />
-            <button className="btn primary" type="submit" disabled={sending} style={{ justifySelf: 'start' }}>
-              {sending ? 'Sending…' : 'Send by email'} <span className="arrow">→</span>
+            <button className="btn primary" type="submit" style={{ justifySelf: 'start' }}>
+              Open email draft <span className="arrow">→</span>
             </button>
             <p id="form-msg" className={'form-msg ' + status.kind} role="status">
               {status.text}
             </p>
-            {emailFallback && <a className="btn" href={emailDraft}>Open email draft</a>}
             <div className="inquiry-channels">
               <a className="btn" href="https://m.me/edrian.sangco23" target="_blank" rel="noopener" onClick={copyInquiry}>
                 {body ? 'Copy inquiry & open Messenger' : 'Open Messenger'}

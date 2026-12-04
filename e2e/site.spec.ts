@@ -181,7 +181,7 @@ test('contact: email, résumé and external links resolve', async ({ page, reque
   for (const href of internal) expect((await request.get(href)).status(), href).toBe(200);
 });
 
-test('inquiries retain the draft across channel changes and email failures', async ({ page }) => {
+test('inquiries keep the draft when opening an email app', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/#contact');
   const form = page.locator('.contact-form');
@@ -190,18 +190,9 @@ test('inquiries retain the draft across channel changes and email failures', asy
   await form.getByLabel('Message', { exact: true }).fill('A website for A & B');
   await expect(form.getByRole('link', { name: /Messenger/ })).toHaveAttribute('href', 'https://m.me/edrian.sangco23');
   await expect(form.getByRole('link', { name: 'Send a text message' })).toHaveAttribute('href', /^sms:\+639639261461\?body=A%20website%20for%20A%20%26%20B/);
-  let accept = false;
-  await page.route('https://formsubmit.co/ajax/**', async route => {
-    expect(route.request().postData()).toContain('A website for A & B');
-    await route.fulfill({ status: accept ? 200 : 503, json: { success: accept } });
-  });
-  const send = form.getByRole('button', { name: /Send by email/ });
-  await send.click();
-  await expect(form.getByRole('link', { name: 'Open email draft' })).toHaveAttribute('href', /mailto:edriansangco23@gmail\.com\?.*body=A%20website/);
-  accept = true;
-  await send.click();
-  await expect(form.getByRole('status')).toContainText('Sent.');
-  await expect(form.getByLabel('Message', { exact: true })).toHaveValue('');
+  await form.getByRole('button', { name: /Open email draft/ }).click();
+  await expect(form.getByRole('status')).toContainText('Send your draft from your email app');
+  await expect(form.getByLabel('Message', { exact: true })).toHaveValue('A website for A & B');
 });
 
 test('playground: one experiment canvas at a time, pause and reset work', async ({ page }) => {
