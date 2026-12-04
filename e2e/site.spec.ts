@@ -333,7 +333,7 @@ test('the original face stays visible while the jacket particles render', async 
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     const face = (image: HTMLImageElement) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(image, 0, 0);
+      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
       return ctx.getImageData(210, 190, 224, 250).data;
     };
     const before = face(original);

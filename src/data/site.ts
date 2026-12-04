@@ -14,7 +14,8 @@ export const person = {
   github: 'https://github.com/edrianqt',
   agency: 'https://webhiveph.com/our-work/',
   resume: 'documents/Edrian_Sangco_Resume.pdf',
-  portrait: 'images/edrian-field-jacket.webp',
+  portrait: 'images/edrian-jacket.webp',
+  portraitHd: 'images/edrian-jacket-hd.webp',
   languages: ['English', 'Tagalog', 'Cebuano'],
   tagline: 'Building systems. Engineering experiences.',
   statement:

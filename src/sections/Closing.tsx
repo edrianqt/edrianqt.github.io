@@ -36,6 +36,8 @@ export function Journey() {
           <figure className="portrait" data-reveal>
             <img
               src={asset(person.portrait)}
+              srcSet={`${asset(person.portrait)} 640w, ${asset(person.portraitHd)} 1120w`}
+              sizes="(max-width: 760px) min(91vw, 320px), 30vw"
               alt="Edrian Nathaniel Sangco in a graphite field jacket with copper seams"
               width={640}
               height={800}

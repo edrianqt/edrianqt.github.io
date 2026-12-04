@@ -43,6 +43,8 @@ export function Hero() {
         <img
           className="core-poster"
           src={asset(person.portrait)}
+          srcSet={`${asset(person.portrait)} 640w, ${asset(person.portraitHd)} 1120w`}
+          sizes="(max-width: 760px) min(76vw, 32svh, 320px), min(41vw, 56svh, 540px)"
           alt=""
           width={640}
           height={800}
