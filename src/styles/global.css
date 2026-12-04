@@ -461,21 +461,27 @@ main,
     top: 100%;
   }
 }
-.core-poster {
+.hero-portrait {
   position: absolute;
-  right: 0;
-  top: 0;
-  width: min(62vw, 900px);
-  z-index: -1;
-  opacity: 0.9;
+  right: 8%;
+  top: max(80px, 13svh);
+  width: min(41vw, 56svh, 540px);
   pointer-events: none;
 }
-@media (max-width: 760px) {
-  .core-poster {
-    width: 120vw;
-    right: -10vw;
-    top: 40px;
-  }
+.hero-portrait::before {
+  content: '';
+  position: absolute;
+  inset: -7% -15%;
+  background: radial-gradient(ellipse at 53% 54%, rgb(167 74 45 / 24%), transparent 64%);
+}
+.core-poster {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(to right, transparent, black 12%, black 88%, transparent),
+    linear-gradient(black 70%, rgb(0 0 0 / 85%) 81%, transparent 100%);
+  mask-composite: intersect;
 }
 
 /* ---------- 02 engineer ---------- */
@@ -1168,11 +1174,9 @@ main,
   width: 100%;
   aspect-ratio: 4 / 5;
   object-fit: cover;
-  filter: grayscale(1) contrast(1.05);
-  transition: filter 0.6s;
-}
-.portrait:hover img {
-  filter: none;
+  height: auto;
+  background: radial-gradient(ellipse at 52% 56%, #312420, transparent 68%);
+  mask-image: linear-gradient(black 86%, transparent);
 }
 .portrait figcaption {
   margin-top: 12px;
@@ -1798,8 +1802,6 @@ textarea {
 .hero-kicker { color: var(--lime); margin-bottom: 1.1rem; }
 .hero .statement { margin-top: 1.35rem; }
 .hero h1 .line:last-child { color: var(--lime); }
-.core-poster { z-index: 0; opacity: 0.76; transition: opacity 240ms ease; }
-[data-core-rendered="true"] .core-poster { opacity: 0; }
 .experience-switch.btn { min-height: 40px; padding: 0 10px; white-space: nowrap; }
 .services { padding-block: clamp(3rem, 8vw, 8rem); }
 .services h2 { font-size: var(--step-3); margin-bottom: 1.4rem; }
@@ -1832,14 +1834,20 @@ textarea {
 @media (max-width: 760px) {
   .site-header .bar { gap: 8px; }
   .brand { font-size: 0.875rem; }
-  .hero { padding-top: max(110px, 47svh); }
-  .core-poster { width: 100%; right: 0; top: 32px; }
+  .hero { padding-top: 76px; gap: 14px; }
+  .hero-portrait {
+    position: relative;
+    inset: auto;
+    width: min(76vw, 32svh, 320px);
+    margin-inline: auto;
+    flex-shrink: 0;
+  }
   .engineer { padding-top: clamp(56px, 13vw, 100px); }
   .services dl { grid-template-columns: 1fr; }
   .carousel-ring { width: 70cqw; --radius: 61cqw; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .carousel-ring, .core-poster { transition: none; }
+  .carousel-ring { transition: none; }
   .skill-track { animation: none; width: auto; }
   .skill-track ul { flex-wrap: wrap; gap: 0.6rem 0; }
   .skill-track [aria-hidden="true"], .skill-strip button { display: none; }
@@ -1905,16 +1913,8 @@ textarea {
 .hero h1 .line:nth-child(2) > .hero-letter { animation-delay: calc(85ms + var(--letter) * 39ms); }
 .hero-letter i { display: inline-block; font-style: normal; transition: transform .32s var(--ease), color .25s ease; }
 .hero .statement { color: var(--ink); }
-.core-poster {
-  right: 11%;
-  top: 13%;
-  width: min(42vw, 540px);
-  height: 76%;
-  object-fit: contain;
-  object-position: center;
-  opacity: .88;
-  filter: saturate(.83);
-  mask-image: radial-gradient(ellipse 56% 59%, #000 55%, transparent 100%);
+@media (min-width: 761px) {
+  .hero .statement { max-width: min(46ch, 46vw); }
 }
 .chapter-head h2, .services h2, .work-row b { font-family: var(--editorial); font-weight: 850; text-transform: uppercase; }
 .chapter-head .idx, .site-header .now { display: none; }
@@ -1970,7 +1970,6 @@ textarea {
 @media (max-width: 760px) {
   .hero h1 { font-size: clamp(4.6rem, 20vw, 9.2rem); }
   .hero .statement { font-size: var(--step-0); }
-  .core-poster { top: 70px; right: 5%; width: 90%; height: 49%; }
   .carousel-ring { width: 63cqw; --radius: 50cqw; }
 }
 @media (prefers-reduced-motion: reduce) {

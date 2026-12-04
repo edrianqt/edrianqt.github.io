@@ -39,13 +39,16 @@ export function Hero() {
   return (
     <section id="entrance" className="hero" aria-labelledby="hero-h">
 
+      <div className="hero-portrait" aria-hidden="true">
         <img
           className="core-poster"
-          src={asset('images/edrian.jpg')}
+          src={asset(person.portrait)}
           alt=""
-          width={1200}
-          height={1200}
+          width={640}
+          height={800}
+          fetchPriority="high"
         />
+      </div>
       <div className="wrap">
         <p className="hero-kicker mono">Creative frontend &amp; full-stack development</p>
         <h1 id="hero-h" aria-label={person.name}>

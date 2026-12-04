@@ -317,12 +317,27 @@ test('dual marquee pauses on request', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play skills marquee' })).toBeVisible();
 });
 
-test('portrait sample failure retains the static photo', async ({ page }) => {
-  await page.route('**/images/edrian.webp', (route) => route.abort());
+test('the original face stays visible while the jacket particles render', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.stage canvas')).toHaveCount(1);
-  const fallback = page.locator('img.core-poster');
-  await expect(fallback).toHaveJSProperty('complete', true);
-  await expect.poll(() => fallback.evaluate((photo: HTMLImageElement) => photo.naturalWidth)).toBeGreaterThan(0);
-  await expect(page.locator('html')).not.toHaveAttribute('data-core-rendered', 'true');
+  await expect(page.locator('html')).toHaveAttribute('data-core-rendered', 'true', { timeout: 20000 });
+  const poster = page.locator('img.core-poster');
+  await expect(poster).toHaveCSS('opacity', '1');
+  await expect(poster).toHaveCSS('filter', 'none');
+  const matches = await poster.evaluate(async (img: HTMLImageElement) => {
+    const original = new Image();
+    original.src = new URL('edrian.webp', img.currentSrc).href;
+    await Promise.all([img.decode(), original.decode()]);
+    const canvas = document.createElement('canvas');
+    canvas.width = original.naturalWidth;
+    canvas.height = original.naturalHeight;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+    const face = (image: HTMLImageElement) => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, 0, 0);
+      return ctx.getImageData(210, 190, 224, 250).data;
+    };
+    const before = face(original);
+    return face(img).every((channel, i) => channel === before[i]);
+  });
+  expect(matches).toBe(true);
 });

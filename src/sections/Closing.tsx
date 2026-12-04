@@ -34,17 +34,14 @@ export function Journey() {
         <ChapterHead n="04" id="journey-h" title="Experience and journey" />
         <div className="journey-grid">
           <figure className="portrait" data-reveal>
-            <picture>
-              <source srcSet={asset(person.portrait + '.webp')} type="image/webp" />
-              <img
-                src={asset(person.portrait + '.jpg')}
-                alt="Portrait of Edrian Nathaniel Sangco"
-                width={640}
-                height={800}
-                loading="lazy"
-                decoding="async"
-              />
-            </picture>
+            <img
+              src={asset(person.portrait)}
+              alt="Edrian Nathaniel Sangco in a graphite field jacket with copper seams"
+              width={640}
+              height={800}
+              loading="lazy"
+              decoding="async"
+            />
             <figcaption className="mono soft">
               Edrian Nathaniel Sangco · Socorro, Surigao del Norte
             </figcaption>
