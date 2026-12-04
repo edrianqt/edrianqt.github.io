@@ -247,8 +247,10 @@ test('desktop project index previews the hovered row and keeps its link clickabl
   const project = page.locator('#work-list a').filter({ hasText: 'Avalon Events Center' });
   await project.hover();
   const preview = page.locator('.work-preview');
-  await expect(preview).toBeVisible();
-  await expect(preview.locator('img')).toHaveAttribute('src', await project.locator('source').getAttribute('srcset') ?? '');
+  await expect(preview).toHaveAttribute('data-visible', 'true');
+  await expect(preview).toHaveCSS('width', '340px');
+  await expect(preview.locator('span')).toHaveCSS('width', '92px');
+  await expect(preview.locator('img')).toHaveAttribute('src', '/images/clients/avalon.webp');
   await project.click();
   await expect(page).toHaveURL(/work\/avalon-events-center\/$/);
 });
@@ -268,6 +270,7 @@ test('carousel follows a mouse drag and snaps to the selected case study', async
   await page.mouse.move(x - 130, y, { steps: 8 });
   await expect(ring).not.toHaveCSS('transform', 'none');
   await expect(viewport).toHaveAttribute('data-dragging', 'true');
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
   await page.mouse.up();
   await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
   await expect(viewport).toHaveAttribute('data-dragging', 'false');
@@ -319,6 +322,22 @@ test('carousel is the default and visible cards select and open case studies', a
   await page.getByRole('button', { name: 'list', exact: true }).click();
   await expect(page.locator('.carousel-viewport')).toHaveCount(0);
   await expect(page.locator('#work-list a')).toHaveCount(6);
+});
+
+test('carousel tilts under the pointer and supports keyboard navigation from the cards', async ({ page }) => {
+  await page.goto('/#work');
+  const viewport = page.getByRole('group', { name: 'Project cards' });
+  const tilt = viewport.locator('.carousel-ring');
+  await viewport.scrollIntoViewIfNeeded();
+  const initial = await tilt.evaluate((element) => getComputedStyle(element).transform);
+  await viewport.hover({ position: { x: 40, y: 40 } });
+  await expect.poll(() => tilt.evaluate((element) => getComputedStyle(element).transform)).not.toBe(initial);
+  await viewport.focus();
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Avalon Events Center');
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/work\/avalon-events-center\/$/);
 });
 
 test('dual marquee pauses on request', async ({ page }) => {
