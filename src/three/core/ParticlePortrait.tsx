@@ -18,7 +18,7 @@ const vertexShader = `
     float flight = fract(position.z + uClock * (.09 + .09 * position.x));
     float phase = position.y * 39.;
     // The starting line follows the jacket's piping, in fractions of the cutout's dimensions.
-    vec2 seam = vec2(side * (.24 + .23 * position.x), -.178 - .069 * position.x);
+    vec2 seam = vec2(side * (.17 + .22 * position.x), .135 - .07 * position.x);
     vec2 drift = vec2(side * (.08 + .23 * position.y), .15 + .34 * position.z) * flight;
     drift.y += sin(flight * 4. + phase) * flight * .06;
     vec2 p = uCenter + (seam + drift) * uScale;
@@ -67,7 +67,7 @@ export function ParticlePortrait({ budget }: { budget: number }) {
   }), []);
 
   useEffect(() => {
-    const portrait = document.querySelector('.hero-portrait');
+    const portrait = document.querySelector('.core-poster');
     const hero = document.getElementById('entrance');
     if (!portrait || !hero) return;
     const measure = () => {

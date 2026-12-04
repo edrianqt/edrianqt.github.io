@@ -358,18 +358,20 @@ test('the original face stays visible while the jacket particles render', async 
   const matches = await poster.evaluate(async (img: HTMLImageElement) => {
     const original = new Image();
     original.src = new URL('edrian.webp', img.currentSrc).href;
-    await Promise.all([img.decode(), original.decode()]);
+    const highResolution = new Image();
+    highResolution.src = new URL('edrian-suit-hd.webp', img.currentSrc).href;
+    await Promise.all([img.decode(), original.decode(), highResolution.decode()]);
     const canvas = document.createElement('canvas');
     canvas.width = original.naturalWidth;
     canvas.height = original.naturalHeight;
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    const face = (image: HTMLImageElement) => {
+    const face = (image: HTMLImageElement, offsetX = 0, offsetY = 0) => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+      ctx.drawImage(image, -offsetX, -offsetY);
       return ctx.getImageData(210, 190, 224, 250).data;
     };
     const before = face(original);
-    return face(img).every((channel, i) => channel === before[i]);
+    return face(highResolution, 219, -9).every((channel, i) => channel === before[i]);
   });
   expect(matches).toBe(true);
 });

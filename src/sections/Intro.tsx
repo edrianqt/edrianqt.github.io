@@ -43,11 +43,11 @@ export function Hero() {
         <img
           className="core-poster"
           src={asset(person.portrait)}
-          srcSet={`${asset(person.portrait)} 640w, ${asset(person.portraitHd)} 1120w`}
-          sizes="(max-width: 760px) min(76vw, 32svh, 320px), min(41vw, 56svh, 540px)"
+          srcSet={`${asset(person.portrait)} 720w, ${asset(person.portraitHd)} 1086w`}
+          sizes="(max-width: 760px) min(91vw, 45svh, 390px), min(53vw, 76svh, 730px)"
           alt=""
-          width={640}
-          height={800}
+          width={1086}
+          height={1448}
           fetchPriority="high"
         />
       </div>
