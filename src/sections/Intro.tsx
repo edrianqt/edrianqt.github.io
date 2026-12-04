@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { clientProjects, projects, repos } from '../data/projects';
+import { repos } from '../data/projects';
 import { person } from '../data/site';
 import { Clock } from '../components/Chrome';
 import { BASE, asset } from '../lib/router';
@@ -157,8 +157,8 @@ export function Engineer() {
             <div>
               <dt className="sr-only">Live sites built</dt>
               <dd style={{ margin: 0 }}>
-                <b>{projects.length + clientProjects.length}</b>
-                <span>live sites built</span>
+                <b>30+</b>
+                <span>sites built</span>
               </dd>
             </div>
             <div>

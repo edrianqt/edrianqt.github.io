@@ -121,6 +121,22 @@ export function Contact() {
   const [sending, setSending] = useState(false);
   const [copied, setCopied] = useState(false);
 
+  const [draft, setDraft] = useState({ name: '', email: '', topic: 'A full-time role', message: '' });
+  const [emailFallback, setEmailFallback] = useState(false);
+  const body = [draft.message.trim(), draft.name.trim(), draft.email.trim()].filter(Boolean).join('\n\n');
+  const emailDraft = 'mailto:' + person.email + '?subject=' + encodeURIComponent(draft.topic) + '&body=' + encodeURIComponent(body);
+  const smsDraft = person.phoneHref.replace('tel:', 'sms:') + (body ? '?body=' + encodeURIComponent(body) : '');
+
+  const copyInquiry = async () => {
+    if (!body) return;
+    try {
+      await navigator.clipboard.writeText(body);
+      setStatus({ kind: '', text: 'Inquiry copied. Paste it into your Messenger chat.' });
+    } catch {
+      setStatus({ kind: '', text: 'Copy your message from this form and paste it into Messenger.' });
+    }
+  };
+
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(person.email);
@@ -142,33 +158,35 @@ export function Contact() {
     if (!email || !(f.elements.namedItem('email') as HTMLInputElement).checkValidity())
       return setStatus({ kind: 'bad', text: 'Add an email address I can reply to.' });
     if (!message) return setStatus({ kind: 'bad', text: 'Tell me a little about what you need.' });
+    setEmailFallback(false);
     setSending(true);
     setStatus({ kind: '', text: 'Sending…' });
     try {
       const r = await fetch(`https://formsubmit.co/ajax/${person.email}`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({
-          name,
-          email,
-          topic: data.get('topic'),
-          message,
-          _subject: `Portfolio V4 message from ${name}`,
-          _template: 'table',
-          _honey: data.get('_honey'),
-        }),
+        headers: { Accept: 'application/json' },
+        body: data,
+        signal: AbortSignal.timeout(15000),
       });
-      const d = (await r.json().catch(() => ({}))) as { success?: string | boolean };
+      const d = (await r.json().catch(() => ({}))) as { success?: string | boolean; message?: string };
+      if (d.success !== true && d.success !== 'true' && /needs activation/i.test(d.message ?? '')) {
+        setEmailFallback(true);
+        setStatus({ kind: 'bad', text: 'Direct email delivery is awaiting activation. Your inquiry is ready to send from your email app.' });
+        return;
+      }
       if (!r.ok || (d?.success !== true && d?.success !== 'true')) throw new Error('rejected');
       setStatus({ kind: 'ok', text: `Sent. I’ll reply to ${email} within a day.` });
       f.reset();
+      setDraft({ name: '', email: '', topic: 'A full-time role', message: '' });
     } catch {
+      setEmailFallback(true);
       setStatus({
         kind: 'bad',
-        text: `It couldn’t be sent from here. Please email ${person.email} directly.`,
+        text: 'Email delivery was not confirmed. Open your email draft below or choose another contact option.',
       });
+    } finally {
+      setSending(false);
     }
-    setSending(false);
   };
 
   return (
@@ -224,7 +242,11 @@ export function Contact() {
               </li>
             </ul>
           </div>
-          <form className="contact-form" onSubmit={submit} noValidate aria-describedby="form-msg">
+          <form className="contact-form" onSubmit={submit} onChange={(event) => {
+            const data = new FormData(event.currentTarget);
+            setDraft({ name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''),
+              topic: String(data.get('topic') ?? ''), message: String(data.get('message') ?? '') });
+          }} noValidate aria-describedby="form-msg">
             <div className="two">
               <label>
                 Your name
@@ -256,12 +278,21 @@ export function Contact() {
               autoComplete="off"
               aria-hidden="true"
             />
+            <input type="hidden" name="_subject" value={'Portfolio inquiry · ' + draft.topic} />
+            <input type="hidden" name="_template" value="table" />
             <button className="btn primary" type="submit" disabled={sending} style={{ justifySelf: 'start' }}>
-              {sending ? 'Sending…' : 'Send message'} <span className="arrow">→</span>
+              {sending ? 'Sending…' : 'Send by email'} <span className="arrow">→</span>
             </button>
             <p id="form-msg" className={'form-msg ' + status.kind} role="status">
               {status.text}
             </p>
+            {emailFallback && <a className="btn" href={emailDraft}>Open email draft</a>}
+            <div className="inquiry-channels">
+              <a className="btn" href="https://m.me/edrian.sangco23" target="_blank" rel="noopener" onClick={copyInquiry}>
+                {body ? 'Copy inquiry & open Messenger' : 'Open Messenger'}
+              </a>
+              <a className="btn" href={smsDraft}>Send a text message</a>
+            </div>
           </form>
         </div>
       </div>

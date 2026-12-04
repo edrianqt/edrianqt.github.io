@@ -1382,6 +1382,7 @@ textarea {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
+.inquiry-channels { display: flex; flex-wrap: wrap; gap: 10px; }
 .form-msg {
   min-height: 1.5em;
   font-size: 15px;
