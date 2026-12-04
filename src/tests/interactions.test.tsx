@@ -1,30 +1,23 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { afterEach, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { afterEach, expect, it } from 'vitest';
 import { Contact } from '../sections/Closing';
 import { Playground } from '../pages/Playground';
 
-afterEach(() => {
-  cleanup();
-  vi.unstubAllGlobals();
-});
+afterEach(cleanup);
 
 it.each([
-  [200, '{}', false],
-  [200, '<html>OK</html>', false],
-  [200, '{"success":false}', false],
-  [503, '{"success":true}', false],
-  [200, '{"success":"true"}', true],
-  [200, '{"success":true}', true],
-] as const)('checks contact acknowledgement %i %s', async (code, body, confirmed) => {
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(body, { status: code })));
+  ['  ', 'qa@example.org', 'Regression check', 'Add your name'],
+  ['QA', 'invalid-email', 'Regression check', 'Add an email address'],
+  ['QA', 'qa@example.org', '  ', 'Tell me a little about what you need'],
+] as const)('validates the contact draft for %s / %s / %s', (name, email, body, feedback) => {
   render(<Contact />);
-  fireEvent.change(screen.getByLabelText('Your name'), { target: { value: 'QA' } });
-  fireEvent.change(screen.getByLabelText('Your email'), { target: { value: 'qa@example.org' } });
+  fireEvent.change(screen.getByLabelText('Your name'), { target: { value: name } });
+  fireEvent.change(screen.getByLabelText('Your email'), { target: { value: email } });
   const message = screen.getByLabelText('Message');
-  fireEvent.change(message, { target: { value: 'Regression check' } });
-  fireEvent.click(screen.getByRole('button', { name: /Send message/ }));
-  await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(confirmed ? /Sent\./ : /email .* directly/));
-  expect(message).toHaveValue(confirmed ? '' : 'Regression check');
+  fireEvent.change(message, { target: { value: body } });
+  fireEvent.click(screen.getByRole('button', { name: /Open email draft/ }));
+  expect(screen.getByRole('status')).toHaveTextContent(feedback);
+  expect(message).toHaveValue(body);
 });
 
 it('opens a linked lab and keeps selection and focus together while cycling with keys', () => {
