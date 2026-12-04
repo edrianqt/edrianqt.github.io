@@ -26,6 +26,7 @@ export const budgets: Record<Exclude<Tier, 'off'>, Budget> = {
 
 export type Capabilities = {
   webgl: boolean;
+  resizeObserver?: boolean;
   reducedMotion: boolean;
   coarsePointer: boolean;
   cores: number;
@@ -35,7 +36,7 @@ export type Capabilities = {
 
 /** Initial guess from capabilities. Pure, unit-tested. Never relies on screen width or user agent. */
 export function initialTier(c: Capabilities): Tier {
-  if (!c.webgl || c.reducedMotion) return 'off';
+  if (!c.webgl || c.resizeObserver === false || c.reducedMotion) return 'off';
   const r = (c.renderer ?? '').toLowerCase();
   const software = /swiftshader|llvmpipe|software|basic render/.test(r);
   if (software) return 'low';
@@ -121,16 +122,16 @@ export const qualityStore = {
       /* storage unavailable (private mode, in-app browsers) */
     }
     const detected = initialTier(c);
-    const reason = !c.webgl ? 'WebGL unavailable' : c.reducedMotion ? 'Reduced motion preferred' : 'Detected';
+    const reason = c.resizeObserver === false
+      ? 'ResizeObserver unavailable'
+      : !c.webgl ? 'WebGL unavailable' : c.reducedMotion ? 'Reduced motion preferred' : 'Detected';
     state = {
       ready: true,
       setting: saved,
       detected,
-      tier: saved === 'auto' ? detected : (saved as Tier),
+      tier: detected === 'off' || saved === 'auto' ? detected : saved,
       reason,
     };
-    // Reduced motion and missing WebGL always win over a saved setting.
-    if (!c.webgl || c.reducedMotion) state = { ...state, tier: 'off' };
     emit();
   },
   set(setting: Setting) {
@@ -177,6 +178,7 @@ export function detectCapabilities(): Capabilities {
   const nav = navigator as Navigator & { deviceMemory?: number };
   return {
     webgl,
+    resizeObserver: typeof ResizeObserver !== 'undefined',
     renderer,
     reducedMotion: matchMedia('(prefers-reduced-motion: reduce)').matches,
     coarsePointer: matchMedia('(pointer: coarse)').matches,

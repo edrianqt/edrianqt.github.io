@@ -75,10 +75,18 @@ export function ParticlePortrait({ budget }: { budget: number }) {
       bounds.current = { left, top: top + window.scrollY, width, height };
     };
     measure();
-    const observer = new ResizeObserver(measure);
-    observer.observe(portrait);
-    observer.observe(hero);
-    return () => observer.disconnect();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    observer?.observe(portrait);
+    observer?.observe(hero);
+    if (!observer) {
+      window.addEventListener('resize', measure);
+      portrait.addEventListener('load', measure);
+    }
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+      portrait.removeEventListener('load', measure);
+    };
   }, []);
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);

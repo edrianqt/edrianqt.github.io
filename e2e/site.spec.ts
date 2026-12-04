@@ -126,6 +126,46 @@ test('reduced motion turns the 3D off and keeps all content', async ({ browser }
   await ctx.close();
 });
 
+test('legacy browsers without observers keep the site and classic carousel usable', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'ResizeObserver', { value: undefined });
+    Object.defineProperty(window, 'IntersectionObserver', { value: undefined });
+    localStorage.setItem('ens-v4-quality', 'high');
+  });
+  await page.goto('/#work');
+  await expect(page.locator('#quality-now')).toContainText('resizeobserver unavailable');
+  await expect(page.locator('.stage canvas')).toHaveCount(0);
+  await expect(page.locator('#entrance h1')).toBeVisible();
+  await page.getByRole('button', { name: 'Next project', exact: true }).click();
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+  expect(errors).toEqual([]);
+});
+
+test('mobile hero and carousel retain their layout without modern CSS units', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.route('**/assets/*.css', async route => {
+    const response = await route.fetch();
+    const css = (await response.text()).replace(/(?:100svh|1cqw)/g, '1unsupportedunit');
+    await route.fulfill({ response, body: css });
+  });
+  await page.goto('/#work');
+  const dimensions = await page.evaluate(() => {
+    const portrait = document.querySelector('.hero-portrait')!.getBoundingClientRect();
+    const ring = document.querySelector('.carousel-ring')!;
+    return { portraitHeight: portrait.height, ringWidth: ring.getBoundingClientRect().width,
+      transform: getComputedStyle(ring).transform };
+  });
+  expect(dimensions.portraitHeight).toBeGreaterThan(250);
+  expect(dimensions.portraitHeight).toBeLessThan(400);
+  expect(dimensions.ringWidth).toBeGreaterThan(180);
+  expect(dimensions.ringWidth).toBeLessThan(310);
+  expect(dimensions.transform).not.toBe('none');
+  await page.getByRole('button', { name: 'Next project', exact: true }).click();
+  await expect(page.locator('.carousel-caption h3')).toHaveText('Zung Zung Sangco');
+});
+
 test('WebGL context loss falls back to the static poster', async ({ page }) => {
   await page.goto('/');
   await page.waitForSelector('.stage canvas', { timeout: 20000 });
@@ -171,7 +211,7 @@ test('height-only viewport changes (mobile toolbars) do not move the document', 
 
 test('contact: email, résumé and external links resolve', async ({ page, request }) => {
   await page.goto('/');
-  await expect(page.locator('a[href="mailto:edriansangco23@gmail.com"]')).toHaveCount(1);
+  await expect(page.locator('.contact-links a[href="mailto:edriansangco23@gmail.com"]')).toHaveCount(1);
   const res = await request.get('/documents/Edrian_Sangco_Resume.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
@@ -193,6 +233,42 @@ test('inquiries keep the draft when opening an email app', async ({ page }) => {
   await form.getByRole('button', { name: /Open email draft/ }).click();
   await expect(form.getByRole('status')).toContainText('Send your draft from your email app');
   await expect(form.getByLabel('Message', { exact: true })).toHaveValue('A website for A & B');
+});
+
+test('without JavaScript the contact box has direct links and no submit fields', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  try {
+    const page = await context.newPage();
+    await page.goto('/#contact');
+    const box = page.locator('.contact-form');
+    await expect(page.locator('form.contact-form')).toHaveCount(0);
+    await expect(box.locator('input, textarea, button')).toHaveCount(0);
+    await expect(box.getByRole('link', { name: 'Open email' })).toHaveAttribute('href', 'mailto:edriansangco23@gmail.com');
+    await expect(box.getByRole('link', { name: 'Open Messenger' })).toHaveAttribute('href', 'https://m.me/edrian.sangco23');
+    await expect(box.getByRole('link', { name: 'Send a text message' })).toHaveAttribute('href', 'sms:+639639261461');
+  } finally {
+    await context.close();
+  }
+});
+
+test('Apple mobile text uses the recipient-only link and copies the draft', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'userAgent', { value: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
+    Object.defineProperty(navigator, 'maxTouchPoints', { value: 5 });
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: async (text: string) => { document.documentElement.dataset.copied = text; } },
+    });
+    document.addEventListener('click', (event) => {
+      if ((event.target as Element).closest('a[href^="sms:"]')) event.preventDefault();
+    });
+  });
+  await page.goto('/#contact');
+  await page.locator('.contact-form').getByLabel('Message', { exact: true }).fill('Meet on Monday');
+  const textLink = page.getByRole('link', { name: 'Copy inquiry & open Messages' });
+  await expect(textLink).toHaveAttribute('href', 'sms:+639639261461');
+  await textLink.click();
+  await expect(page.locator('html')).toHaveAttribute('data-copied', 'Meet on Monday');
+  await expect(page.locator('#form-msg')).toContainText('Paste it into Messages');
 });
 
 test('playground: one experiment canvas at a time, pause and reset work', async ({ page }) => {

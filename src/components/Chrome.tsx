@@ -68,7 +68,7 @@ const navItems = [
 function useCurrentChapter(enabled: boolean) {
   const [current, setCurrent] = useState<string>('entrance');
   useEffect(() => {
-    if (!enabled) return;
+    if (!enabled || typeof IntersectionObserver === 'undefined') return;
     const io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setCurrent(e.target.id);

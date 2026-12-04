@@ -18,7 +18,6 @@ export const scrollState = {
 
 let lastWidth = -1;
 let lastDocHeight = -1;
-let ro: ResizeObserver | null = null;
 
 export function measureAnchors(ids: readonly string[]) {
   const anchors: Anchor[] = [];
@@ -34,6 +33,7 @@ export function measureAnchors(ids: readonly string[]) {
 }
 
 export function startScrollTracking(ids: readonly string[]) {
+  let tracking = true;
   const onScroll = () => {
     scrollState.y = scrollY;
   };
@@ -43,7 +43,7 @@ export function startScrollTracking(ids: readonly string[]) {
     if (w !== lastWidth || h !== lastDocHeight) {
       if (w !== lastWidth) {
         const probe = document.createElement('div');
-        probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:100svh';
+        probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;height:var(--svh, 100vh)';
         document.body.appendChild(probe);
         scrollState.vh = probe.offsetHeight || document.documentElement.clientHeight;
         probe.remove();
@@ -57,12 +57,18 @@ export function startScrollTracking(ids: readonly string[]) {
   check();
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', check);
-  ro = new ResizeObserver(check);
-  ro.observe(document.body);
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+  observer?.observe(document.body);
+  if (!observer) {
+    document.addEventListener('load', check, true);
+    void document.fonts?.ready.then(() => { if (tracking) check(); });
+  }
   return () => {
+    tracking = false;
     removeEventListener('scroll', onScroll);
     removeEventListener('resize', check);
-    ro?.disconnect();
+    observer?.disconnect();
+    document.removeEventListener('load', check, true);
     lastWidth = lastDocHeight = -1;
   };
 }

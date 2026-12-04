@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { experiments } from '../data/lab';
 import { journey, person } from '../data/site';
 import { BASE, Link, asset, href } from '../lib/router';
@@ -116,21 +116,33 @@ export function Lab() {
 
 type Status = { kind: '' | 'ok' | 'bad'; text: string };
 
+const messenger = 'https://m.me/edrian.sangco23';
+const smsRecipient = person.phoneHref.replace('tel:', 'sms:');
+const subscribeToContactPlatform = () => () => {};
+const staticContact = () => 'static' as const;
+function getContactPlatform() {
+  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
+    || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  return appleMobile ? 'apple-mobile' : 'standard';
+}
+
 export function Contact() {
+  const platform = useSyncExternalStore(subscribeToContactPlatform, getContactPlatform, staticContact);
   const [status, setStatus] = useState<Status>({ kind: '', text: '' });
   const [copied, setCopied] = useState(false);
 
   const [draft, setDraft] = useState({ name: '', email: '', topic: 'A full-time role', message: '' });
   const body = [draft.message.trim(), draft.name.trim(), draft.email.trim()].filter(Boolean).join('\n\n');
-  const smsDraft = person.phoneHref.replace('tel:', 'sms:') + (body ? '?body=' + encodeURIComponent(body) : '');
+  const appleMobile = platform === 'apple-mobile';
+  const smsDraft = smsRecipient + (body && !appleMobile ? '?body=' + encodeURIComponent(body) : '');
 
-  const copyInquiry = async () => {
+  const copyInquiry = async (destination: 'Messenger' | 'Messages') => {
     if (!body) return;
     try {
       await navigator.clipboard.writeText(body);
-      setStatus({ kind: '', text: 'Inquiry copied. Paste it into your Messenger chat.' });
+      setStatus({ kind: '', text: `Inquiry copied. Paste it into ${destination}.` });
     } catch {
-      setStatus({ kind: '', text: 'Copy your message from this form and paste it into Messenger.' });
+      setStatus({ kind: '', text: `Copy your message from this form and paste it into ${destination}.` });
     }
   };
 
@@ -214,7 +226,16 @@ export function Contact() {
               </li>
             </ul>
           </div>
-          <form className="contact-form" onSubmit={submit} onChange={(event) => {
+          {platform === 'static' ? (
+            <div className="contact-form">
+              <p>Send your inquiry by email, Messenger, or text.</p>
+              <div className="inquiry-channels">
+                <a className="btn primary" href={`mailto:${person.email}`}>Open email</a>
+                <a className="btn" href={messenger}>Open Messenger</a>
+                <a className="btn" href={smsRecipient}>Send a text message</a>
+              </div>
+            </div>
+          ) : <form className="contact-form" method="post" onSubmit={submit} onChange={(event) => {
             const data = new FormData(event.currentTarget);
             setDraft({ name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''),
               topic: String(data.get('topic') ?? ''), message: String(data.get('message') ?? '') });
@@ -249,12 +270,14 @@ export function Contact() {
               {status.text}
             </p>
             <div className="inquiry-channels">
-              <a className="btn" href="https://m.me/edrian.sangco23" target="_blank" rel="noopener" onClick={copyInquiry}>
+              <a className="btn" href={messenger} target="_blank" rel="noopener" onClick={() => void copyInquiry('Messenger')}>
                 {body ? 'Copy inquiry & open Messenger' : 'Open Messenger'}
               </a>
-              <a className="btn" href={smsDraft}>Send a text message</a>
+              <a className="btn" href={smsDraft} onClick={appleMobile ? () => void copyInquiry('Messages') : undefined}>
+                {appleMobile && body ? 'Copy inquiry & open Messages' : 'Send a text message'}
+              </a>
             </div>
-          </form>
+          </form>}
         </div>
       </div>
     </section>
