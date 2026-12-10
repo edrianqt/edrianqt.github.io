@@ -109,7 +109,7 @@ export default function Stage({ active, spatial }: { active: boolean; spatial: b
           <ambientLight intensity={0.25} />
           <directionalLight position={[5, 6, 8]} intensity={1.6} />
           <directionalLight position={[-6, -2, -4]} intensity={0.6} color="#FF5A36" />
-          {tier !== 'low' && <Environment />}
+          <Environment />
           <EngineeringCore budget={budget} />
           <ParticlePortrait budget={budget.plates * 4} />
           {spatial && <SpatialGallery />}

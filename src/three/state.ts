@@ -10,9 +10,9 @@ export const coreState = {
   /** 0 = rings on their own axes, 1 = rings aligned into one plane. */
   align: 0,
   /** 0..1 how close the camera is to the core (used to skip updates when far). */
-  presence: 1,
+  presence: 0,
   /** 0..1 how assembled the core is after the hero (plates fly in, particles converge). */
-  assemble: 1,
+  assemble: 0,
 };
 
 export const galleryState = {

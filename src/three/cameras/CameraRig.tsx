@@ -153,7 +153,13 @@ export function segment(keys: { y: number }[], y: number): [number, number, numb
 
 export function CameraRig() {
   const { camera, size } = useThree();
-  const state = useRef({ keys: [] as Key[], version: -1, aspect: 0, handoffEnd: Infinity });
+  const state = useRef({
+    keys: [] as Key[],
+    version: -1,
+    aspect: 0,
+    handoffEnd: Infinity,
+    handoffFade: false,
+  });
   const tmp = useMemo(
     () => ({
       pos: new THREE.Vector3(),
@@ -173,10 +179,15 @@ export function CameraRig() {
       s.version = scrollState.version;
       s.aspect = aspect;
       // The hero hand-off (portrait particles -> core) runs until the next section that owns the camera.
-      const tops = scrollState.anchors
-        .filter((x) => x.id === 'work-track' || x.id === 'engineer')
-        .map((x) => x.top);
-      s.handoffEnd = tops.length ? Math.min(...tops) : Infinity;
+      const track = scrollState.anchors.find((x) => x.id === 'work-track');
+      const eng = scrollState.anchors.find((x) => x.id === 'engineer');
+      // Spatial gallery: the core disassembles before the flight. Otherwise it holds until the keyframes take over.
+      s.handoffFade = !!track;
+      s.handoffEnd = track
+        ? track.top
+        : eng
+          ? Math.max(0, eng.top + eng.height / 2 - scrollState.vh / 2)
+          : Infinity;
     }
     if (s.keys.length === 0) return;
     const [ia, ib, t] = segment(s.keys, scrollState.y);
@@ -192,8 +203,8 @@ export function CameraRig() {
     const vh = Math.max(1, scrollState.vh);
     const y = scrollState.y;
     const S = THREE.MathUtils.smoothstep;
-    const handoff =
-      y < s.handoffEnd ? S(y, vh * 0.42, vh * 1.25) * (1 - S(y, s.handoffEnd - vh * 0.7, s.handoffEnd)) : 0;
+    const fade = s.handoffFade ? 1 - S(y, s.handoffEnd - vh * 0.7, s.handoffEnd) : 1;
+    const handoff = y < s.handoffEnd ? S(y, vh * 0.42, vh * 1.25) * fade : 0;
     coreState.presence = Math.max(keyed, handoff);
     coreState.assemble = Math.max(S(keyed, 0, 1), handoff);
     galleryState.f = L(a.f, b.f, t);

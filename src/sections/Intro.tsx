@@ -71,6 +71,7 @@ export function Hero() {
           width={1086}
           height={1448}
           fetchPriority="high"
+          decoding="sync"
         />
       </div>
       <div className="wrap">
