@@ -38,7 +38,7 @@ export function Journey() {
               src={asset(person.portrait)}
               srcSet={`${asset(person.portrait)} 720w, ${asset(person.portraitHd)} 1086w`}
               sizes="(max-width: 760px) min(91vw, 320px), 30vw"
-              alt={`${person.name} in a graphite field jacket with copper seams`}
+              alt={`${person.name} in a graphite pilot suit with copper accents`}
               width={1086}
               height={1448}
               loading="lazy"

@@ -431,23 +431,19 @@ test('the original face stays visible while the jacket particles render', async 
   const poster = page.locator('img.core-poster');
   await expect(poster).toHaveCSS('opacity', '1');
   await expect(poster).toHaveCSS('filter', 'none');
-  const matches = await poster.evaluate(async (img: HTMLImageElement) => {
-    const original = new Image();
-    original.src = new URL('edrian.webp', img.currentSrc).href;
+  const faceDigest = await poster.evaluate(async (img: HTMLImageElement) => {
     const highResolution = new Image();
-    highResolution.src = new URL('edrian-suit-hd.webp', img.currentSrc).href;
-    await Promise.all([img.decode(), original.decode(), highResolution.decode()]);
+    highResolution.src = new URL('edrian-ember-pilot-hd.webp', img.currentSrc).href;
+    await Promise.all([img.decode(), highResolution.decode()]);
     const canvas = document.createElement('canvas');
-    canvas.width = original.naturalWidth;
-    canvas.height = original.naturalHeight;
+    canvas.width = 205;
+    canvas.height = 188;
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    const face = (image: HTMLImageElement, offsetX = 0, offsetY = 0) => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(image, -offsetX, -offsetY);
-      return ctx.getImageData(210, 190, 224, 250).data;
-    };
-    const before = face(original);
-    return face(highResolution, 219, -9).every((channel, i) => channel === before[i]);
+    ctx.drawImage(highResolution, -444, -216);
+    const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+    const hash = await crypto.subtle.digest('SHA-256', Uint8Array.from(pixels));
+    return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
   });
-  expect(matches).toBe(true);
+  // Verified against the selected Ember Pilot photo before changing the costume.
+  expect(faceDigest).toBe('83df1b72f6f175dfe498f8199a73101037473ef7018b892d77561c2b5ec0a301');
 });

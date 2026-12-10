@@ -18,7 +18,7 @@ const vertexShader = `
     float flight = fract(position.z + uClock * (.09 + .09 * position.x));
     float phase = position.y * 39.;
     // The starting line follows the jacket's piping, in fractions of the cutout's dimensions.
-    vec2 seam = vec2(side * (.17 + .22 * position.x), .135 - .07 * position.x);
+    vec2 seam = vec2(side * (.15 + .24 * position.x), .125 - .115 * position.x);
     vec2 drift = vec2(side * (.08 + .23 * position.y), .15 + .34 * position.z) * flight;
     drift.y += sin(flight * 4. + phase) * flight * .06;
     vec2 p = uCenter + (seam + drift) * uScale;
