@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Engineer in Motion: immersive 3D portfolio of Edrian Nathaniel Sangco",
+  "description": "Engineer in Motion: immersive 3D portfolio of Edrian Nathaniel",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit -p . && vite build && vite build --ssr src/entry-server.tsx --outDir dist-ssr && node scripts/prerender.mjs",

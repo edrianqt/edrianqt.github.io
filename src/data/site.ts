@@ -1,8 +1,7 @@
 /** Verified identity and journey. Sources are listed in docs/CONTENT_INVENTORY.md. */
 
 export const person = {
-  name: 'Edrian Nathaniel Sangco',
-  shortName: 'Edrian Sangco',
+  name: 'Edrian Nathaniel',
   role: 'Software Developer',
   disciplines: ['Full-Stack Development', 'Creative Frontend Engineering'],
   location: 'Socorro, Surigao del Norte, Philippines',
@@ -13,7 +12,7 @@ export const person = {
   facebook: 'https://www.facebook.com/edrian.sangco23/',
   github: 'https://github.com/edrianqt',
   agency: 'https://webhiveph.com/our-work/',
-  resume: 'documents/Edrian_Sangco_Resume.pdf',
+  resume: 'documents/Edrian_Nathaniel_Resume.pdf',
   portrait: 'images/edrian-suit.webp',
   portraitHd: 'images/edrian-suit-hd.webp',
   languages: ['English', 'Tagalog', 'Cebuano'],

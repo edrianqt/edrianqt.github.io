@@ -5,7 +5,7 @@ import { href, type Route } from './router';
 export type Head = { title: string; description: string; canonical: string; image: string; jsonld: object };
 
 const origin = 'https://edrian.dev';
-const ogImage = siteUrl + 'images/og.png';
+const ogImage = siteUrl + 'images/portfolio-preview.png';
 
 const personLd = {
   '@type': 'Person',
@@ -30,7 +30,7 @@ export function headFor(route: Route): Head {
     const p = projectBySlug(route.slug);
     if (p) {
       return {
-        title: `${p.title}: ${p.category} | Edrian Sangco`,
+        title: `${p.title}: ${p.category} | ${person.name}`,
         description: `${p.overview} Case study by ${person.name}: ${p.stack.join(', ')}.`,
         canonical: origin + href(route),
         image: siteUrl + p.image + '.jpg',
@@ -49,9 +49,9 @@ export function headFor(route: Route): Head {
   }
   if (route.name === 'playground') {
     return {
-      title: 'Playground: real-time graphics experiments | Edrian Sangco',
+      title: `Playground: real-time graphics experiments | ${person.name}`,
       description:
-        'Five WebGL experiments by Edrian Nathaniel Sangco: GPU particles, procedural geometry, a shader lab, a data graph and material studies.',
+        `Five WebGL experiments by ${person.name}: GPU particles, procedural geometry, a shader lab, a data graph and material studies.`,
       canonical: origin + href(route),
       image: ogImage,
       jsonld: {
@@ -64,7 +64,7 @@ export function headFor(route: Route): Head {
   }
   if (route.name === 'notfound') {
     return {
-      title: 'Page not found | Edrian Sangco',
+      title: `Page not found | ${person.name}`,
       description: 'This page does not exist.',
       canonical: siteUrl,
       image: ogImage,
@@ -72,7 +72,7 @@ export function headFor(route: Route): Head {
     };
   }
   return {
-    title: 'Edrian Nathaniel Sangco | Software Developer, Full-Stack and Creative Frontend',
+    title: `${person.name} | Software Developer, Full-Stack and Creative Frontend`,
     description: `${person.statement} Selected work: ${projects.map((p) => p.title).join(', ')}, plus ${clientProjects.length} client websites.`,
     canonical: siteUrl,
     image: ogImage,
@@ -101,7 +101,7 @@ export function headHtml(h: Head) {
     `<meta name="description" content="${esc(h.description)}">`,
     `<link rel="canonical" href="${esc(h.canonical)}">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="Edrian Sangco">`,
+    `<meta property="og:site_name" content="${esc(person.name)}">`,
     `<meta property="og:title" content="${esc(h.title)}">`,
     `<meta property="og:description" content="${esc(h.description)}">`,
     `<meta property="og:url" content="${esc(h.canonical)}">`,

@@ -1919,6 +1919,7 @@ textarea {
   letter-spacing: -.032em;
 }
 .hero h1 .line { padding: .12em .04em .08em 0; overflow: clip; }
+.hero h1 .line:last-child { font-size: .74em; white-space: nowrap; }
 .hero h1 .line > .hero-letter {
   display: inline-block;
   animation-delay: calc(var(--letter) * 39ms);

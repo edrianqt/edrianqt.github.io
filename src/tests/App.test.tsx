@@ -10,7 +10,8 @@ describe('prerendered markup', () => {
       expect(html).toContain(`id="${id}"`);
     for (const p of projects) expect(html).toContain(p.title.replace(/&/g, '&amp;'));
     expect(html).toContain('edriansangco23@gmail.com');
-    expect(html).toContain('Edrian_Sangco_Resume.pdf');
+    expect(html).toContain('Edrian_Nathaniel_Resume.pdf');
+    expect(html).toContain('aria-label="Edrian Nathaniel"');
     expect(html.match(/<h1/g)).toHaveLength(1);
   });
   it('renders a full case study for every project', () => {

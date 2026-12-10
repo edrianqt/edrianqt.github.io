@@ -109,9 +109,9 @@ export function Header() {
   return (
     <header className="site-header">
       <div className="wrap bar">
-        <Link className="brand" to={BASE} aria-label="Edrian Sangco, home">
+        <Link className="brand" to={BASE} aria-label={`${person.name}, home`}>
           <Mark />
-          <span>Edrian Sangco</span>
+          <span>{person.name}</span>
         </Link>
         {home && chapter && (
           <p className="now mono" aria-hidden="true">

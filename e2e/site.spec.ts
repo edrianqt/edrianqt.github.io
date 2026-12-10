@@ -212,7 +212,7 @@ test('height-only viewport changes (mobile toolbars) do not move the document', 
 test('contact: email, résumé and external links resolve', async ({ page, request }) => {
   await page.goto('/');
   await expect(page.locator('.contact-links a[href="mailto:edriansangco23@gmail.com"]')).toHaveCount(1);
-  const res = await request.get('/documents/Edrian_Sangco_Resume.pdf');
+  const res = await request.get('/documents/Edrian_Nathaniel_Resume.pdf');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('pdf');
   const internal = await page.$$eval('a[href^="/"]', (as) => [

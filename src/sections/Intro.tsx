@@ -54,7 +54,7 @@ export function Hero() {
       <div className="wrap">
         <p className="hero-kicker mono">Creative frontend &amp; full-stack development</p>
         <h1 id="hero-h" aria-label={person.name}>
-          {['Edrian', 'Sangco'].map((word) => (
+          {person.name.split(' ').map((word) => (
             <span className="line" key={word} aria-hidden="true">
               {Array.from(word.toUpperCase(), (letter, index) => (
                 <span key={index} className="hero-letter" style={{ '--letter': index } as React.CSSProperties}>
