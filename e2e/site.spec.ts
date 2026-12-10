@@ -425,7 +425,7 @@ test('dual marquee pauses on request', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Play skills marquee' })).toBeVisible();
 });
 
-test('the original face stays visible while the jacket particles render', async ({ page }) => {
+test('the selected portrait stays visible while the jacket particles render', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-core-rendered', 'true', { timeout: 20000 });
   const poster = page.locator('img.core-poster');
@@ -433,7 +433,7 @@ test('the original face stays visible while the jacket particles render', async 
   await expect(poster).toHaveCSS('filter', 'none');
   const faceDigest = await poster.evaluate(async (img: HTMLImageElement) => {
     const highResolution = new Image();
-    highResolution.src = new URL('edrian-ember-pilot-hd.webp', img.currentSrc).href;
+    highResolution.src = new URL('edrian-charcoal-overshirt-hd.webp', img.currentSrc).href;
     await Promise.all([img.decode(), highResolution.decode()]);
     const canvas = document.createElement('canvas');
     canvas.width = 205;
@@ -444,6 +444,6 @@ test('the original face stays visible while the jacket particles render', async 
     const hash = await crypto.subtle.digest('SHA-256', Uint8Array.from(pixels));
     return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, '0')).join('');
   });
-  // Verified against the selected Ember Pilot photo before changing the costume.
-  expect(faceDigest).toBe('83df1b72f6f175dfe498f8199a73101037473ef7018b892d77561c2b5ec0a301');
+  // Hash the full-resolution portrait as decoded by the browser.
+  expect(faceDigest).toBe('351d95ad6fc99ee8fa862cf55c00235bf6f488eacacd4b921504be3926424c7b');
 });

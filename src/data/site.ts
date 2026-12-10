@@ -13,8 +13,8 @@ export const person = {
   github: 'https://github.com/edrianqt',
   agency: 'https://webhiveph.com/our-work/',
   resume: 'documents/Edrian_Nathaniel_Resume.pdf',
-  portrait: 'images/edrian-ember-pilot.webp',
-  portraitHd: 'images/edrian-ember-pilot-hd.webp',
+  portrait: 'images/edrian-charcoal-overshirt.webp',
+  portraitHd: 'images/edrian-charcoal-overshirt-hd.webp',
   languages: ['English', 'Tagalog', 'Cebuano'],
   tagline: 'Building systems. Engineering experiences.',
   statement:
