@@ -145,10 +145,13 @@ function Plates({ count }: { count: number }) {
       data.lift[i]! += (target - data.lift[i]!) * k;
       // Staggered opening: each plate starts at its own delay.
       const open = THREE.MathUtils.clamp((e * 1.5 - data.delay[i]! * 0.5) / 1, 0, 1);
-      const r = 1.18 + open * 0.95 + data.lift[i]!;
+      // Assembly: each plate flies in from outside on its own delay and grows into place.
+      const arrive = THREE.MathUtils.clamp(coreState.assemble * 1.6 - data.delay[i]! * 0.6, 0, 1);
+      const settle = arrive * arrive * (3 - 2 * arrive);
+      const r = 1.18 + open * 0.95 + data.lift[i]! + (1 - settle) * (2.6 + data.delay[i]! * 3.2);
       o.position.copy(n).multiplyScalar(r);
       o.lookAt(0, 0, 0);
-      const s = data.sizes[i]! * (1 - open * 0.25);
+      const s = data.sizes[i]! * (1 - open * 0.25) * Math.max(0.001, settle);
       o.scale.set(s, s, 1);
       o.updateMatrix();
       mesh.setMatrixAt(i, o.matrix);
@@ -226,6 +229,9 @@ function Rings({ extra }: { extra: boolean }) {
       q.spin.setFromAxisAngle(q.z, t * (0.12 + i * 0.05) * (i % 2 ? -1 : 1) * (1 - al * 0.7));
       q.a.multiply(q.spin);
       g.quaternion.slerp(q.a, damp(6, dt));
+      // Rings draw outward from the core as it assembles, outer rings last.
+      const grow = THREE.MathUtils.clamp(coreState.assemble * 1.5 - i * 0.15, 0, 1);
+      g.scale.setScalar(Math.max(0.001, grow * grow * (3 - 2 * grow)));
     });
   });
 
@@ -332,7 +338,7 @@ function Network({ count }: { count: number }) {
     const g = group.current;
     if (g) {
       g.rotation.y += dt * 0.035;
-      const sc = 1 + coreState.explode * 0.35;
+      const sc = (1 + coreState.explode * 0.35) * Math.max(0.001, coreState.assemble);
       g.scale.setScalar(THREE.MathUtils.lerp(g.scale.x, sc, damp(4, dt)));
     }
   });
@@ -354,6 +360,8 @@ export function EngineeringCore({ budget }: { budget: Budget }) {
     if (!g) return;
     g.visible = coreState.presence > 0.02;
     if (!g.visible) return;
+    const a = coreState.assemble;
+    g.scale.setScalar(0.25 + 0.75 * a * a * (3 - 2 * a));
     const t = s.clock.elapsedTime;
     // Ambient drift plus a lean toward the pointer.
     const k = damp(2.5, dt);

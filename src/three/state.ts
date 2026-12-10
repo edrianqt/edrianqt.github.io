@@ -11,6 +11,8 @@ export const coreState = {
   align: 0,
   /** 0..1 how close the camera is to the core (used to skip updates when far). */
   presence: 1,
+  /** 0..1 how assembled the core is after the hero (plates fly in, particles converge). */
+  assemble: 1,
 };
 
 export const galleryState = {

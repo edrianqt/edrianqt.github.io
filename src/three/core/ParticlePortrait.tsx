@@ -1,9 +1,9 @@
 import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
-import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector2 } from 'three';
+import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector2, Vector3 } from 'three';
 import { scrollState } from '../../lib/scroll';
 import { heroLag } from '../../lib/smoothScroll';
-import { damp, pointer } from '../state';
+import { coreState, damp, pointer } from '../state';
 
 const vertexShader = `
   uniform vec2 uPointer;
@@ -12,6 +12,9 @@ const vertexShader = `
   uniform vec2 uScale;
   uniform float uProgress;
   uniform float uClock;
+  uniform vec2 uCore;
+  uniform float uCoreRadius;
+  uniform float uAssemble;
   varying float vHeat;
   varying float vAlpha;
   void main() {
@@ -25,14 +28,20 @@ const vertexShader = `
     vec2 p = uCenter + (seam + drift) * uScale;
     float aspect = uViewport.x / uViewport.y;
     float angle = phase + 2.3 * uProgress + .12 * uClock;
-    vec2 orbit = vec2(cos(angle) / aspect, sin(angle)) * (.29 + .17 * position.x);
+    // Orbit around the hidden core, then spiral into it as the core assembles.
+    float ring = uCoreRadius * (1.15 + .7 * position.x);
+    vec2 orbit = uCore + vec2(cos(angle) / aspect, sin(angle)) * ring;
     p = mix(p, orbit, smoothstep(0., .86, uProgress));
+    float arrive = clamp(uAssemble * 1.55 - position.z * .55, 0., 1.);
+    float spin = angle + arrive * 2.6;
+    vec2 inner = uCore + vec2(cos(spin) / aspect, sin(spin)) * ring * (1. - arrive) * (1. - arrive);
+    p = mix(p, inner, smoothstep(0., 1., arrive));
     vec2 offset = (p - uPointer) * vec2(aspect, 1.);
     p += offset * vec2(1. / aspect, 1.) * exp(-20. * dot(offset, offset)) * .32;
     gl_Position = vec4(p, 0., 1.);
     gl_PointSize = clamp(uViewport.y / 500., 1.3, 2.5) * (.75 + position.y);
-    vHeat = position.x;
-    vAlpha = sin(3.14159 * flight) * (1. - smoothstep(.58, 1., uProgress));
+    vHeat = mix(position.x, 1., arrive);
+    vAlpha = mix(sin(3.14159 * flight), 1., smoothstep(.1, .6, arrive)) * (1. - smoothstep(.75, 1., arrive));
   }
 `;
 const fragmentShader = `
@@ -70,6 +79,9 @@ export function ParticlePortrait({ budget }: { budget: number }) {
           uScale: { value: new Vector2() },
           uProgress: { value: 0 },
           uClock: { value: 0 },
+          uCore: { value: new Vector2() },
+          uCoreRadius: { value: 0.3 },
+          uAssemble: { value: 0 },
         },
       }),
     [],
@@ -100,7 +112,8 @@ export function ParticlePortrait({ budget }: { budget: number }) {
   useEffect(() => () => geometry.dispose(), [geometry]);
   useEffect(() => () => material.dispose(), [material]);
 
-  useFrame(({ size, clock }, dt) => {
+  const probe = useMemo(() => ({ c: new Vector3(), e: new Vector3() }), []);
+  useFrame(({ size, clock, camera }, dt) => {
     const uniforms = material.uniforms;
     const { left, top, width, height } = bounds.current;
     uniforms.uCenter!.value.set(
@@ -110,6 +123,12 @@ export function ParticlePortrait({ budget }: { budget: number }) {
     uniforms.uScale!.value.set((2 * width) / size.width, (2 * height) / size.height);
     uniforms.uViewport!.value.set(size.width, size.height);
     uniforms.uClock!.value = clock.elapsedTime;
+    // Where the core sits on screen, and how big its ring reads, so the swarm lands on it.
+    probe.c.set(0, 0, 0).project(camera);
+    probe.e.set(2.2, 0, 0).applyQuaternion(camera.quaternion).project(camera);
+    uniforms.uCore!.value.set(probe.c.x, probe.c.y);
+    uniforms.uCoreRadius!.value = Math.min(0.9, Math.hypot(probe.e.x - probe.c.x, probe.e.y - probe.c.y));
+    uniforms.uAssemble!.value += (coreState.assemble - uniforms.uAssemble!.value) * damp(10, dt);
     const progress = Math.min(1, scrollState.y / Math.max(1, scrollState.vh * 0.92));
     uniforms.uProgress!.value += (progress - uniforms.uProgress!.value) * damp(8, dt);
     uniforms.uPointer!.value.set(pointer.active ? pointer.x : 4, pointer.active ? pointer.y : 4);
