@@ -147,7 +147,9 @@ export function Header() {
           <button className="menu-btn mono close" type="button" onClick={() => setOpen(false)} autoFocus>
             Close
           </button>
-          <Link to={to("services")} onClick={() => setOpen(false)}>Services</Link>
+          <Link to={to('services')} onClick={() => setOpen(false)}>
+            Services
+          </Link>
           {chapters.map((c) => (
             <Link key={c.id} to={to(c.id)} onClick={() => setOpen(false)}>
               <span>{c.n}</span>
@@ -170,9 +172,14 @@ function ExperienceSwitch() {
   const q = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   const classic = q.setting === 'off' || (q.ready && q.detected === 'off');
   return (
-    <button type="button" className="btn experience-switch" aria-label="Classic mode" aria-pressed={classic}
+    <button
+      type="button"
+      className="btn experience-switch"
+      aria-label="Classic mode"
+      aria-pressed={classic}
       disabled={q.ready && q.detected === 'off'}
-      onClick={() => qualityStore.set(classic ? 'auto' : 'off')}>
+      onClick={() => qualityStore.set(classic ? 'auto' : 'off')}
+    >
       {classic ? 'Classic' : 'Immersive'}
     </button>
   );

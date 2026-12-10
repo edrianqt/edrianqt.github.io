@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import { BufferAttribute, BufferGeometry, ShaderMaterial, Vector2 } from 'three';
 import { scrollState } from '../../lib/scroll';
+import { heroLag } from '../../lib/smoothScroll';
 import { damp, pointer } from '../state';
 
 const vertexShader = `
@@ -54,17 +55,25 @@ export function ParticlePortrait({ budget }: { budget: number }) {
     });
     return new BufferGeometry().setAttribute('position', new BufferAttribute(seeds, 3));
   }, [budget]);
-  const material = useMemo(() => new ShaderMaterial({
-    vertexShader, fragmentShader, transparent: true, depthWrite: false, depthTest: false,
-    uniforms: {
-      uPointer: { value: new Vector2(4, 4) },
-      uViewport: { value: new Vector2(1, 1) },
-      uCenter: { value: new Vector2() },
-      uScale: { value: new Vector2() },
-      uProgress: { value: 0 },
-      uClock: { value: 0 },
-    },
-  }), []);
+  const material = useMemo(
+    () =>
+      new ShaderMaterial({
+        vertexShader,
+        fragmentShader,
+        transparent: true,
+        depthWrite: false,
+        depthTest: false,
+        uniforms: {
+          uPointer: { value: new Vector2(4, 4) },
+          uViewport: { value: new Vector2(1, 1) },
+          uCenter: { value: new Vector2() },
+          uScale: { value: new Vector2() },
+          uProgress: { value: 0 },
+          uClock: { value: 0 },
+        },
+      }),
+    [],
+  );
 
   useEffect(() => {
     const portrait = document.querySelector('.core-poster');
@@ -94,18 +103,24 @@ export function ParticlePortrait({ budget }: { budget: number }) {
   useFrame(({ size, clock }, dt) => {
     const uniforms = material.uniforms;
     const { left, top, width, height } = bounds.current;
-    uniforms.uCenter!.value.set(2 * (left + width / 2) / size.width - 1,
-      1 - 2 * (top - scrollState.y + height / 2) / size.height);
-    uniforms.uScale!.value.set(2 * width / size.width, 2 * height / size.height);
+    uniforms.uCenter!.value.set(
+      (2 * (left + width / 2)) / size.width - 1,
+      1 - (2 * (top - scrollState.y + heroLag(scrollState.y, scrollState.vh) + height / 2)) / size.height,
+    );
+    uniforms.uScale!.value.set((2 * width) / size.width, (2 * height) / size.height);
     uniforms.uViewport!.value.set(size.width, size.height);
     uniforms.uClock!.value = clock.elapsedTime;
-    const progress = Math.min(1, scrollState.y / Math.max(1, scrollState.vh * .92));
+    const progress = Math.min(1, scrollState.y / Math.max(1, scrollState.vh * 0.92));
     uniforms.uProgress!.value += (progress - uniforms.uProgress!.value) * damp(8, dt);
     uniforms.uPointer!.value.set(pointer.active ? pointer.x : 4, pointer.active ? pointer.y : 4);
   });
 
   return (
-    <points geometry={geometry} material={material} frustumCulled={false} renderOrder={20}
+    <points
+      geometry={geometry}
+      material={material}
+      frustumCulled={false}
+      renderOrder={20}
       onAfterRender={(renderer) => {
         if (!renderer.getContext().isContextLost() && !document.documentElement.dataset.coreRendered) {
           document.documentElement.dataset.coreRendered = 'true';

@@ -61,7 +61,9 @@ export function startScrollTracking(ids: readonly string[]) {
   observer?.observe(document.body);
   if (!observer) {
     document.addEventListener('load', check, true);
-    void document.fonts?.ready.then(() => { if (tracking) check(); });
+    void document.fonts?.ready.then(() => {
+      if (tracking) check();
+    });
   }
   return () => {
     tracking = false;

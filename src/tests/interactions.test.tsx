@@ -24,13 +24,16 @@ it('opens a linked lab and keeps selection and focus together while cycling with
   location.hash = 'geometry';
   render(<Playground />);
   for (const [key, title] of [
-    ['ArrowRight', 'Shader laboratory'], ['End', 'Material studies'],
-    ['ArrowRight', 'Particle intelligence'], ['ArrowLeft', 'Material studies'], ['Home', 'Particle intelligence'],
+    ['ArrowRight', 'Shader laboratory'],
+    ['End', 'Material studies'],
+    ['ArrowRight', 'Particle intelligence'],
+    ['ArrowLeft', 'Material studies'],
+    ['Home', 'Particle intelligence'],
   ]) {
     fireEvent.keyDown(screen.getByRole('tab', { selected: true }), { key });
     const next = screen.getByRole('tab', { selected: true });
     expect(next).toHaveTextContent(title!);
     expect(next).toHaveFocus();
-    expect(screen.getAllByRole('tab').filter(tab => tab.tabIndex === 0)).toEqual([next]);
+    expect(screen.getAllByRole('tab').filter((tab) => tab.tabIndex === 0)).toEqual([next]);
   }
 });

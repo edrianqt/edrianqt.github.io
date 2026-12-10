@@ -122,9 +122,14 @@ export const qualityStore = {
       /* storage unavailable (private mode, in-app browsers) */
     }
     const detected = initialTier(c);
-    const reason = c.resizeObserver === false
-      ? 'ResizeObserver unavailable'
-      : !c.webgl ? 'WebGL unavailable' : c.reducedMotion ? 'Reduced motion preferred' : 'Detected';
+    const reason =
+      c.resizeObserver === false
+        ? 'ResizeObserver unavailable'
+        : !c.webgl
+          ? 'WebGL unavailable'
+          : c.reducedMotion
+            ? 'Reduced motion preferred'
+            : 'Detected';
     state = {
       ready: true,
       setting: saved,

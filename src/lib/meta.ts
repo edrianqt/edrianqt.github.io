@@ -50,8 +50,7 @@ export function headFor(route: Route): Head {
   if (route.name === 'playground') {
     return {
       title: `Playground: real-time graphics experiments | ${person.name}`,
-      description:
-        `Five WebGL experiments by ${person.name}: GPU particles, procedural geometry, a shader lab, a data graph and material studies.`,
+      description: `Five WebGL experiments by ${person.name}: GPU particles, procedural geometry, a shader lab, a data graph and material studies.`,
       canonical: origin + href(route),
       image: ogImage,
       jsonld: {

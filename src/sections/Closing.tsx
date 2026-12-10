@@ -44,9 +44,7 @@ export function Journey() {
               loading="lazy"
               decoding="async"
             />
-            <figcaption className="mono soft">
-              {person.name} · Socorro, Surigao del Norte
-            </figcaption>
+            <figcaption className="mono soft">{person.name} · Socorro, Surigao del Norte</figcaption>
           </figure>
           <div className="timeline" ref={list}>
             <span className="spine" aria-hidden="true">
@@ -121,8 +119,9 @@ const smsRecipient = person.phoneHref.replace('tel:', 'sms:');
 const subscribeToContactPlatform = () => () => {};
 const staticContact = () => 'static' as const;
 function getContactPlatform() {
-  const appleMobile = /iPhone|iPad|iPod/i.test(navigator.userAgent)
-    || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  const appleMobile =
+    /iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   return appleMobile ? 'apple-mobile' : 'standard';
 }
 
@@ -170,7 +169,10 @@ export function Contact() {
     const subject = encodeURIComponent(String(data.get('topic') ?? 'Portfolio inquiry'));
     const content = encodeURIComponent([message, name, email].join('\n\n'));
     window.location.href = 'mailto:' + person.email + '?subject=' + subject + '&body=' + content;
-    setStatus({ kind: '', text: 'Send your draft from your email app. You can also use Messenger or text below.' });
+    setStatus({
+      kind: '',
+      text: 'Send your draft from your email app. You can also use Messenger or text below.',
+    });
   };
 
   return (
@@ -230,54 +232,83 @@ export function Contact() {
             <div className="contact-form">
               <p>Send your inquiry by email, Messenger, or text.</p>
               <div className="inquiry-channels">
-                <a className="btn primary" href={`mailto:${person.email}`}>Open email</a>
-                <a className="btn" href={messenger}>Open Messenger</a>
-                <a className="btn" href={smsRecipient}>Send a text message</a>
+                <a className="btn primary" href={`mailto:${person.email}`}>
+                  Open email
+                </a>
+                <a className="btn" href={messenger}>
+                  Open Messenger
+                </a>
+                <a className="btn" href={smsRecipient}>
+                  Send a text message
+                </a>
               </div>
             </div>
-          ) : <form className="contact-form" method="post" onSubmit={submit} onChange={(event) => {
-            const data = new FormData(event.currentTarget);
-            setDraft({ name: String(data.get('name') ?? ''), email: String(data.get('email') ?? ''),
-              topic: String(data.get('topic') ?? ''), message: String(data.get('message') ?? '') });
-          }} noValidate aria-describedby="form-msg">
-            <div className="two">
+          ) : (
+            <form
+              className="contact-form"
+              method="post"
+              onSubmit={submit}
+              onChange={(event) => {
+                const data = new FormData(event.currentTarget);
+                setDraft({
+                  name: String(data.get('name') ?? ''),
+                  email: String(data.get('email') ?? ''),
+                  topic: String(data.get('topic') ?? ''),
+                  message: String(data.get('message') ?? ''),
+                });
+              }}
+              noValidate
+              aria-describedby="form-msg"
+            >
+              <div className="two">
+                <label>
+                  Your name
+                  <input name="name" autoComplete="name" required />
+                </label>
+                <label>
+                  Your email
+                  <input name="email" type="email" autoComplete="email" required />
+                </label>
+              </div>
               <label>
-                Your name
-                <input name="name" autoComplete="name" required />
+                About
+                <select name="topic" defaultValue="A full-time role">
+                  <option>A full-time role</option>
+                  <option>A website or web app</option>
+                  <option>An interactive 3D site</option>
+                  <option>Something else</option>
+                </select>
               </label>
               <label>
-                Your email
-                <input name="email" type="email" autoComplete="email" required />
+                Message
+                <textarea name="message" required />
               </label>
-            </div>
-            <label>
-              About
-              <select name="topic" defaultValue="A full-time role">
-                <option>A full-time role</option>
-                <option>A website or web app</option>
-                <option>An interactive 3D site</option>
-                <option>Something else</option>
-              </select>
-            </label>
-            <label>
-              Message
-              <textarea name="message" required />
-            </label>
-            <button className="btn primary" type="submit" style={{ justifySelf: 'start' }}>
-              Open email draft <span className="arrow">→</span>
-            </button>
-            <p id="form-msg" className={'form-msg ' + status.kind} role="status">
-              {status.text}
-            </p>
-            <div className="inquiry-channels">
-              <a className="btn" href={messenger} target="_blank" rel="noopener" onClick={() => void copyInquiry('Messenger')}>
-                {body ? 'Copy inquiry & open Messenger' : 'Open Messenger'}
-              </a>
-              <a className="btn" href={smsDraft} onClick={appleMobile ? () => void copyInquiry('Messages') : undefined}>
-                {appleMobile && body ? 'Copy inquiry & open Messages' : 'Send a text message'}
-              </a>
-            </div>
-          </form>}
+              <button className="btn primary" type="submit" style={{ justifySelf: 'start' }}>
+                Open email draft <span className="arrow">→</span>
+              </button>
+              <p id="form-msg" className={'form-msg ' + status.kind} role="status">
+                {status.text}
+              </p>
+              <div className="inquiry-channels">
+                <a
+                  className="btn"
+                  href={messenger}
+                  target="_blank"
+                  rel="noopener"
+                  onClick={() => void copyInquiry('Messenger')}
+                >
+                  {body ? 'Copy inquiry & open Messenger' : 'Open Messenger'}
+                </a>
+                <a
+                  className="btn"
+                  href={smsDraft}
+                  onClick={appleMobile ? () => void copyInquiry('Messages') : undefined}
+                >
+                  {appleMobile && body ? 'Copy inquiry & open Messages' : 'Send a text message'}
+                </a>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>

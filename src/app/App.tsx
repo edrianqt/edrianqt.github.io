@@ -5,6 +5,7 @@ import { chapters } from '../data/site';
 import { applyHead, headFor } from '../lib/meta';
 import { BASE, Link, RouterProvider, useRouter } from '../lib/router';
 import { startScrollTracking } from '../lib/scroll';
+import { startSmoothScroll } from '../lib/smoothScroll';
 import { CaseStudy } from '../pages/CaseStudy';
 import { Playground } from '../pages/Playground';
 import { Capabilities } from '../sections/Capabilities';
@@ -23,7 +24,12 @@ const anchorIds = [...chapters.map((c) => c.id), 'work-track'] as const;
 
 function useReveals(enabled: boolean) {
   useEffect(() => {
-    if (!enabled || typeof IntersectionObserver === 'undefined' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (
+      !enabled ||
+      typeof IntersectionObserver === 'undefined' ||
+      matchMedia('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
@@ -39,19 +45,29 @@ function useReveals(enabled: boolean) {
   }, [enabled]);
 }
 
-function Home({ view, setView, turn, setTurn }: CarouselSelection & { view: GalleryView; setView: (view: GalleryView) => void }) {
+function Home({
+  view,
+  setView,
+  turn,
+  setTurn,
+}: CarouselSelection & { view: GalleryView; setView: (view: GalleryView) => void }) {
   useEffect(() => startScrollTracking(anchorIds), []);
+  useEffect(() => startSmoothScroll(), []);
   const { tier } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   useReveals(tier !== 'off');
   useEffect(() => {
-    const media = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-    const buttons = document.querySelectorAll<HTMLElement>('.ctas .btn, .carousel-actions .btn, #contact .btn');
+    const media = matchMedia(
+      '(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)',
+    );
+    const buttons = document.querySelectorAll<HTMLElement>(
+      '.ctas .btn, .carousel-actions .btn, #contact .btn',
+    );
     const move = (event: PointerEvent) => {
       if (!media.matches || event.pointerType === 'touch') return;
       const button = event.currentTarget as HTMLElement;
       const rect = button.getBoundingClientRect();
-      button.style.setProperty('--magnet-x', ((event.clientX - rect.left - rect.width / 2) * .12) + 'px');
-      button.style.setProperty('--magnet-y', ((event.clientY - rect.top - rect.height / 2) * .24) + 'px');
+      button.style.setProperty('--magnet-x', (event.clientX - rect.left - rect.width / 2) * 0.12 + 'px');
+      button.style.setProperty('--magnet-y', (event.clientY - rect.top - rect.height / 2) * 0.24 + 'px');
     };
     const reset = (button: HTMLElement) => {
       button.style.removeProperty('--magnet-x');
