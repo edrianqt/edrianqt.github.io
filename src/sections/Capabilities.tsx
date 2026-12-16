@@ -177,7 +177,7 @@ export function Capabilities() {
             <p className="mono lime">{tech.category}</p>
             <h3>{tech.name}</h3>
             <p>{tech.practice}</p>
-            {tech.used.length > 0 ? (
+            {tech.used.length > 0 && (
               <ul aria-label={`Where ${tech.name} was used`}>
                 {tech.used.map((u) => {
                   const p = projectBySlug(u);
@@ -201,10 +201,6 @@ export function Capabilities() {
                   );
                 })}
               </ul>
-            ) : (
-              <p className="mono soft" style={{ fontSize: 13 }}>
-                From his résumé; no public project to link yet.
-              </p>
             )}
           </div>
 

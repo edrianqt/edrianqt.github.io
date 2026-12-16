@@ -44,13 +44,13 @@ export const techs: Tech[] = [
     name: 'Tailwind CSS',
     category: 'Frontend',
     used: [],
-    practice: 'Listed on his résumé for frontend styling.',
+    practice: 'Utility classes for responsive frontend styling.',
   },
   {
     name: 'Figma',
     category: 'Frontend',
     used: [],
-    practice: 'Design and layout before build, per his résumé.',
+    practice: 'Interface design and layout planning before development.',
   },
   {
     name: 'Three.js',
@@ -158,7 +158,7 @@ export const techs: Tech[] = [
     name: 'SQL Server',
     category: 'Data',
     used: [],
-    practice: 'Listed on his résumé alongside the .NET work.',
+    practice: 'Relational databases for .NET applications.',
   },
   {
     name: 'Docker',
@@ -246,6 +246,6 @@ export const techs: Tech[] = [
     name: 'Postman & DevTools',
     category: 'Quality',
     used: [],
-    practice: 'API and browser debugging, per his résumé.',
+    practice: 'API testing in Postman and browser debugging with DevTools.',
   },
 ];
