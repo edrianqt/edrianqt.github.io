@@ -25,6 +25,12 @@ export type Project = {
   notes: string;
   image: string;
   shots: Shot[];
+  engineeringSpotlight?: {
+    title: string;
+    reason: string;
+    paths: { title: string; detail: string }[];
+    shared: string;
+  };
   related: string[];
   /** Client site (not in the 3D flight; shown in the client grid). */
   client?: boolean;
@@ -93,6 +99,15 @@ export const projects: Project[] = [
     shots: [
       shot('images/hillsbrook', 'Hillsbrook Farm homepage with the 3D farm scene', 'Homepage, 3D farm hero'),
     ],
+    engineeringSpotlight: {
+      title: 'Two ways to explore the farm',
+      reason: 'Visitors on island mobile data still need the farm story and a clear way to order.',
+      paths: [
+        { title: 'Interactive 3D', detail: 'React Three Fiber makes the buildings and cows interactive. GSAP drives the five-step journey.' },
+        { title: 'Lightweight fallback', detail: 'The site presents the story with text and optimized AVIF and WebP images when 3D is unavailable.' },
+      ],
+      shared: 'Both paths offer the story in English, Bisaya and Filipino, with ordering through Messenger.',
+    },
     related: ['zung-zung-sangco', 'siargaohotels'],
   },
   {

@@ -8,6 +8,7 @@ import { coreState, damp, pointer } from '../state';
 const vertexShader = `
   uniform vec2 uPointer;
   uniform vec2 uViewport;
+  uniform float uPixelRatio;
   uniform vec2 uCenter;
   uniform vec2 uScale;
   uniform float uProgress;
@@ -23,7 +24,7 @@ const vertexShader = `
     float phase = position.y * 39.;
     // The starting line follows the jacket's piping, in fractions of the cutout's dimensions.
     vec2 seam = vec2(side * (.15 + .24 * position.x), .125 - .115 * position.x);
-    vec2 drift = vec2(side * (.08 + .23 * position.y), .15 + .34 * position.z) * flight;
+    vec2 drift = vec2(side * (.11 + .29 * position.y), .15 + .34 * position.z) * flight;
     drift.y += sin(flight * 4. + phase) * flight * .06;
     vec2 p = uCenter + (seam + drift) * uScale;
     float aspect = uViewport.x / uViewport.y;
@@ -39,7 +40,7 @@ const vertexShader = `
     vec2 offset = (p - uPointer) * vec2(aspect, 1.);
     p += offset * vec2(1. / aspect, 1.) * exp(-20. * dot(offset, offset)) * .32;
     gl_Position = vec4(p, 0., 1.);
-    gl_PointSize = clamp(uViewport.y / 500., 1.3, 2.5) * (.75 + position.y);
+    gl_PointSize = clamp(uViewport.y / 360., 2., 3.4) * (.8 + .6 * position.y) * uPixelRatio;
     vHeat = mix(position.x, 1., arrive);
     vAlpha = mix(sin(3.14159 * flight), 1., smoothstep(.1, .6, arrive)) * (1. - smoothstep(.75, 1., arrive));
   }
@@ -48,9 +49,9 @@ const fragmentShader = `
   varying float vHeat;
   varying float vAlpha;
   void main() {
-    float disc = 1. - smoothstep(.1, .5, length(gl_PointCoord - .5));
-    vec3 color = mix(vec3(.62, .20, .11), vec3(1., .67, .39), vHeat);
-    gl_FragColor = vec4(color, disc * vAlpha * .85);
+    float disc = 1. - smoothstep(.16, .5, length(gl_PointCoord - .5));
+    vec3 color = mix(vec3(.85, .30, .14), vec3(1., .78, .49), vHeat);
+    gl_FragColor = vec4(color, disc * vAlpha);
   }
 `;
 
@@ -75,6 +76,7 @@ export function ParticlePortrait({ budget }: { budget: number }) {
         uniforms: {
           uPointer: { value: new Vector2(4, 4) },
           uViewport: { value: new Vector2(1, 1) },
+          uPixelRatio: { value: 1 },
           uCenter: { value: new Vector2() },
           uScale: { value: new Vector2() },
           uProgress: { value: 0 },
@@ -113,7 +115,7 @@ export function ParticlePortrait({ budget }: { budget: number }) {
   useEffect(() => () => material.dispose(), [material]);
 
   const probe = useMemo(() => ({ c: new Vector3(), e: new Vector3() }), []);
-  useFrame(({ size, clock, camera }, dt) => {
+  useFrame(({ size, clock, camera, viewport }, dt) => {
     const uniforms = material.uniforms;
     const { left, top, width, height } = bounds.current;
     uniforms.uCenter!.value.set(
@@ -122,6 +124,7 @@ export function ParticlePortrait({ budget }: { budget: number }) {
     );
     uniforms.uScale!.value.set((2 * width) / size.width, (2 * height) / size.height);
     uniforms.uViewport!.value.set(size.width, size.height);
+    uniforms.uPixelRatio!.value = viewport.dpr;
     uniforms.uClock!.value = clock.elapsedTime;
     // Where the core sits on screen, and how big its ring reads, so the swarm lands on it.
     probe.c.set(0, 0, 0).project(camera);

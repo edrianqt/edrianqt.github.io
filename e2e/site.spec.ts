@@ -447,3 +447,66 @@ test('the selected portrait stays visible while the jacket particles render', as
   // Hash the full-resolution portrait as decoded by the browser.
   expect(faceDigest).toBe('351d95ad6fc99ee8fa862cf55c00235bf6f488eacacd4b921504be3926424c7b');
 });
+
+test('short viewports keep the hero actions and work gallery within reach', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const viewport of [{ width: 1265, height: 529 }, { width: 360, height: 640 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const hero = page.locator('#entrance');
+    await expect(hero.getByRole('link', { name: 'View work' })).toBeInViewport({ ratio: 1 });
+    await expect(hero.getByRole('link', { name: 'Download résumé (PDF)' })).toBeInViewport({ ratio: 1 });
+    await hero.getByRole('link', { name: 'View work' }).click();
+    await expect(page.getByRole('button', { name: 'carousel', exact: true })).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('.carousel-viewport')).toBeInViewport();
+    await page.getByRole('link', { name: 'Browse project index' }).click();
+    await expect(page.locator('#work-list a')).toHaveCount(6);
+  }
+});
+
+test('Hillsbrook explains both rendering paths before the full case study', async ({ page }) => {
+  await page.goto('/work/hillsbrook-farm/');
+  const decision = page.getByRole('region', { name: 'Two ways to explore the farm' });
+  await expect(decision.getByRole('heading', { name: 'Interactive 3D' })).toBeVisible();
+  await expect(decision.getByRole('heading', { name: 'Lightweight fallback' })).toBeVisible();
+  await expect(decision.getByText(/ordering through Messenger/)).toBeVisible();
+});
+
+test('ongoing projects are separate from Selected Work and link to their live sites', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#work');
+  await page.getByRole('link', { name: 'Ongoing projects', exact: true }).click();
+  await expect(page).toHaveURL(/#ongoing-projects$/);
+
+  const section = page.getByRole('region', { name: 'Ongoing projects' });
+  await expect(section.getByRole('link')).toHaveCount(3);
+  for (const [name, url] of [
+    ['AURA', 'https://aura.edrian.dev/'],
+    ['Discover Siargao', 'https://siargao.edrian.dev/'],
+    ['TERRA', 'https://terra.edrian.dev/'],
+  ]) {
+    const card = section.getByRole('link', { name: `${name} Visit live site` });
+    await expect(card).toHaveAttribute('href', url);
+    await card.scrollIntoViewIfNeeded();
+    await expect(card.locator('img')).toHaveJSProperty('naturalWidth', 640);
+    await expect(page.locator('#work').locator(`a[href="${url}"]`)).toHaveCount(0);
+  }
+  await expect(page.locator('#work-list a')).toHaveCount(6);
+});
+
+test('Lab previews link to the selected study and keep its note available without WebGL', async ({ page, context }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const shader = page.locator('#lab').getByRole('link', { name: /Shader laboratory/ });
+  await expect(shader.locator('img')).toBeVisible();
+  await shader.click();
+  await expect(page).toHaveURL(/playground\/#shader$/);
+  await expect(page.getByRole('tab', { name: /Shader laboratory/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('heading', { name: 'Build note' })).toBeVisible();
+  await expect(page.locator('.pg-poster')).toHaveJSProperty('naturalWidth', 480);
+  await expect(page.locator('.pg-stage canvas')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Copy link' }).click();
+  await expect(page.getByRole('status')).toHaveText('Experiment link copied.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/playground\/#shader$/);
+});

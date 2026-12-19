@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import { scrollState } from '../lib/scroll';
 import { clientProjects, projects, repos } from '../data/projects';
 import { Link, asset, href, useRouter } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
+import { galleryAccent } from '../data/gallery';
 import { ChapterHead } from './Intro';
 
 const N = projects.length;
@@ -231,38 +232,55 @@ export function SelectedWork({
     });
   };
 
-  const onKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      goTo(active + 1);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      goTo(active - 1);
-    }
+  const onKey = (event: React.KeyboardEvent<HTMLDivElement>, index: number) => {
+    const targets: Record<string, number> = {
+      ArrowRight: index + 1,
+      ArrowDown: index + 1,
+      ArrowLeft: index - 1,
+      ArrowUp: index - 1,
+      Home: 0,
+      End: N - 1,
+    };
+    const target = targets[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    const next = Math.max(0, Math.min(N - 1, target));
+    event.currentTarget.querySelectorAll('button')[next]?.focus({ preventScroll: true });
+    goTo(next);
   };
 
   return (
-    <section id="work" className="chapter" aria-labelledby="work-h" style={{ paddingBottom: 0 }}>
+    <section id="work" className="chapter selected-work" aria-labelledby="work-h">
       <div className="wrap">
         <ChapterHead
           n="02"
           id="work-h"
           title="Selected work"
-          lede={`Six case studies, each built for a real business, town or team, and ${clientProjects.length} more client sites below.`}
+          lede="Interactive websites, client builds, and applications."
         />
-        <div className="gallery-views" role="group" aria-label="Project view">
-          {views.map((value) => (
-            <button
-              key={value}
-              className="btn"
-              type="button"
-              aria-pressed={view === value}
-              disabled={value === 'spatial' && tier === 'off'}
-              onClick={() => setView(value)}
-            >
-              {value}
-            </button>
-          ))}
+        <div className="work-toolbar">
+          <div className="gallery-views" role="group" aria-label="Project view">
+            {views.map((value) => (
+              <button
+                key={value}
+                className="btn"
+                type="button"
+                aria-pressed={view === value}
+                disabled={value === 'spatial' && tier === 'off'}
+                onClick={() => setView(value)}
+              >
+                {value}
+              </button>
+            ))}
+          </div>
+          {view !== 'list' && (
+            <a className="work-index-link" href="#work-list">
+              Browse project index <span aria-hidden="true">↓</span>
+            </a>
+          )}
+          <a className="work-index-link" href="#ongoing-projects">
+            Ongoing projects <span aria-hidden="true">↓</span>
+          </a>
         </div>
       </div>
 
@@ -271,7 +289,7 @@ export function SelectedWork({
         <div id="work-track" className="work-track" ref={track} style={{ ['--n' as string]: N }}>
           <div className="work-sticky">
             <div className="wrap work-top">
-              <div className="work-info" key={p.slug}>
+              <div className="work-info" key={p.slug} style={{ '--project-accent': galleryAccent(p.slug) } as CSSProperties}>
                 <p className="count mono">
                   <span className="lime">{String(active + 1).padStart(2, '0')}</span>
                   <span className="soft">/ {String(N).padStart(2, '0')}</span>
@@ -282,7 +300,7 @@ export function SelectedWork({
                   <p className="stack mono soft">{p.stack.join(' · ')}</p>
                   <p className="status mono">{p.status}</p>
                   <div className="work-actions">
-                    <Link className="btn primary" to={href({ name: 'work', slug: p.slug })}>
+                    <Link className="btn primary" to={href({ name: 'work', slug: p.slug })} aria-label={`Open ${p.title} case study`}>
                       Open case study <span className="arrow">→</span>
                     </Link>
                     {p.live && (
@@ -295,20 +313,32 @@ export function SelectedWork({
               </div>
             </div>
             <div className="wrap work-bottom">
-              <div className="ticks" role="group" aria-label="Choose a project" onKeyDown={onKey}>
+              <div
+                className="ticks spatial-stations"
+                role="group"
+                aria-label="Choose a project"
+                onKeyDown={(event) => {
+                  const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
+                  const index = buttons.indexOf(event.target as HTMLButtonElement);
+                  if (index >= 0) onKey(event, index);
+                }}
+              >
                 {projects.map((q, i) => (
                   <button
                     key={q.slug}
                     type="button"
+                    aria-label={q.title}
                     aria-current={i === active ? 'true' : undefined}
+                    title={q.title}
+                    style={{ '--project-accent': galleryAccent(q.slug) } as CSSProperties}
                     onClick={() => goTo(i)}
                   >
-                    <span>{String(i + 1).padStart(2, '0')}</span>
-                    <span className="sr-only">{q.title}</span>
+                    <img src={asset(q.image + '-tex.webp')} alt="" width={320} height={200} loading="lazy" decoding="async" />
+                    <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                   </button>
                 ))}
               </div>
-              <div style={{ display: 'flex', gap: 8 }}>
+              <div className="work-step-controls">
                 <button
                   className="round"
                   type="button"
@@ -368,6 +398,17 @@ export function SelectedWork({
                   <b>{q.title}</b>
                   <span className="c3 soft">{q.category}</span>
                   <span className="c4 mono soft">{q.stack.slice(0, 3).join(' · ')}</span>
+                  <picture>
+                    <source srcSet={asset(q.image + '.webp')} type="image/webp" />
+                    <img
+                      src={asset(q.image + '.jpg')}
+                      alt=""
+                      width={1200}
+                      height={750}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </picture>
                   <span className="work-arrow" aria-hidden="true">
                     ↗
                   </span>

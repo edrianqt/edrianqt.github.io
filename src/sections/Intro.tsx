@@ -66,7 +66,7 @@ export function Hero() {
           className="core-poster"
           src={asset(person.portrait)}
           srcSet={`${asset(person.portrait)} 720w, ${asset(person.portraitHd)} 1086w`}
-          sizes="(max-width: 760px) min(91vw, 45svh, 390px), (max-width: 760px) min(91vw, 45vh, 390px), min(53vw, 76svh, 730px), min(53vw, 76vh, 730px)"
+          sizes="(max-width: 760px) and (max-height: 680px) min(91vw, 38svh, 390px), (max-width: 760px) and (max-height: 680px) min(91vw, 38vh, 390px), (max-width: 760px) min(91vw, 45svh, 390px), (max-width: 760px) min(91vw, 45vh, 390px), min(53vw, 76svh, 730px), min(53vw, 76vh, 730px)"
           alt=""
           width={1086}
           height={1448}
@@ -91,13 +91,10 @@ export function Hero() {
             </span>
           ))}
         </h1>
-        <p className="statement">
-          I build booking platforms, civic websites and interactive 3D experiences from Bucas Grande Island in
-          the Philippines.
-        </p>
+        <p className="statement">I build booking platforms, civic websites and interactive 3D experiences.</p>
         <div className="ctas">
           <a className="btn primary" href="#work">
-            Explore work <span className="arrow">→</span>
+            View work <span className="arrow" aria-hidden="true">→</span>
           </a>
           <a className="btn" href={BASE + person.resume} download>
             Download résumé (PDF)

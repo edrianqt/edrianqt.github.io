@@ -48,6 +48,7 @@ export function CaseStudy({ slug }: { slug: string }) {
   const prev = projects[(i - 1 + projects.length) % projects.length]!;
   const related = p.related.map(projectBySlug).filter(Boolean) as Project[];
   const [first, ...rest] = p.shots;
+  const spotlight = p.engineeringSpotlight;
 
   return (
     <article>
@@ -89,6 +90,22 @@ export function CaseStudy({ slug }: { slug: string }) {
             </a>
           )}
         </div>
+        {spotlight && (
+          <section className="cs-spotlight" aria-labelledby="cs-spotlight-h">
+            <p className="mono lime">Engineering decision</p>
+            <h2 id="cs-spotlight-h">{spotlight.title}</h2>
+            <p className="soft">{spotlight.reason}</p>
+            <div className="cs-spotlight-paths">
+              {spotlight.paths.map((path) => (
+                <div key={path.title}>
+                  <h3>{path.title}</h3>
+                  <p>{path.detail}</p>
+                </div>
+              ))}
+            </div>
+            <p className="cs-spotlight-shared">{spotlight.shared}</p>
+          </section>
+        )}
         {first && (
           <figure className="cs-shot">
             <Picture src={first.src} alt={first.alt} eager />

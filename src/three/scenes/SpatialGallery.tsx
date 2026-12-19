@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { projects } from '../../data/projects';
+import { galleryAccent } from '../../data/gallery';
 import { asset } from '../../lib/router';
 import { damp, galleryState } from '../state';
 import { FRAME_H, FRAME_W, framePositions, frameYaw } from './layout';
@@ -42,6 +43,7 @@ const fragment = /* glsl */ `
 
 function Frame({ index }: { index: number }) {
   const p = projects[index]!;
+  const accent = galleryAccent(p.slug);
   const mat = useMemo(
     () =>
       new THREE.ShaderMaterial({
@@ -52,10 +54,10 @@ function Frame({ index }: { index: number }) {
           uHas: { value: 0 },
           uActive: { value: 0 },
           uTime: { value: 0 },
-          uLime: { value: new THREE.Color('#FF5A36') },
+          uLime: { value: new THREE.Color(accent) },
         },
       }),
-    [],
+    [accent],
   );
   const geo = useMemo(() => new THREE.PlaneGeometry(FRAME_W, FRAME_H, 24, 1), []);
   const loaded = useRef<THREE.Texture | null>(null);
@@ -107,14 +109,14 @@ function Frame({ index }: { index: number }) {
         <meshBasicMaterial color="#101217" />
       </mesh>
       <mesh geometry={geo} material={mat} />
-      {/* lime index bar under the active frame */}
+      {/* The guide color follows the project's thumbnail and station. */}
       <mesh ref={marker} position={[-FRAME_W / 2 + 0.6, -FRAME_H / 2 - 0.16, 0]}>
         <planeGeometry args={[1.2, 0.025]} />
-        <meshBasicMaterial color="#FF5A36" />
+        <meshBasicMaterial color={accent} />
       </mesh>
       <lineSegments position={[0, 0, 0.002]}>
-        <edgesGeometry args={[new THREE.PlaneGeometry(FRAME_W, FRAME_H)]} />
-        <lineBasicMaterial color="#3a414c" />
+        <edgesGeometry args={[geo]} />
+        <lineBasicMaterial color={accent} transparent opacity={0.55} />
       </lineSegments>
     </group>
   );

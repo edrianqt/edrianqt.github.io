@@ -1,5 +1,6 @@
 import { Suspense, lazy, useEffect, useState, useSyncExternalStore } from 'react';
 import { experiments } from '../data/lab';
+import { asset, href } from '../lib/router';
 import { qualityStore } from '../three/performance/quality';
 
 const Experiment = lazy(() => import('../experiments/Experiment'));
@@ -10,6 +11,7 @@ export function Playground() {
   const [paused, setPaused] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [param, setParam] = useState(0.5);
+  const [copyStatus, setCopyStatus] = useState('');
   const { tier, ready } = useSyncExternalStore(qualityStore.subscribe, qualityStore.get, qualityStore.get);
   const x = experiments.find((e) => e.id === active)!;
 
@@ -17,7 +19,10 @@ export function Playground() {
     setMounted(true);
     const fromHash = () => {
       const id = location.hash.slice(1);
-      if (experiments.some((e) => e.id === id)) setActive(id);
+      setActive(experiments.find((e) => e.id === id)?.id ?? experiments[0]!.id);
+      setPaused(false);
+      setParam(0.5);
+      setCopyStatus('');
     };
     fromHash();
     addEventListener('hashchange', fromHash);
@@ -28,21 +33,25 @@ export function Playground() {
     setActive(id);
     setPaused(false);
     setParam(0.5);
+    setCopyStatus('');
     history.replaceState(history.state, '', '#' + id);
+  };
+  const permalink = href({ name: 'playground' }) + '#' + x.id;
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(new URL(permalink, location.origin).href);
+      setCopyStatus('Experiment link copied.');
+    } catch {
+      setCopyStatus('Open the experiment permalink to copy it from the address bar.');
+    }
   };
 
   const canRun = mounted && ready && tier !== 'off';
 
   return (
     <div className="wrap pg">
-      <p className="mono lime" style={{ marginBottom: 20 }}>
-        07 · Laboratory
-      </p>
       <h1>The Playground</h1>
-      <p className="pg-intro">
-        Portfolio experiments in real-time graphics, written for this site. They are studies, not client
-        projects. One runs at a time, in its own canvas, and only after you open this page.
-      </p>
+      <p className="pg-intro">Explore five real-time graphics studies. Each has a preview, controls, and a short build note.</p>
 
       <div className="pg-tabs" role="tablist" aria-label="Experiments">
         {experiments.map((e, index) => (
@@ -78,17 +87,16 @@ export function Playground() {
       </div>
 
       <div id="pg-panel" role="tabpanel" aria-labelledby={`tab-${active}`}>
-        <div className="pg-stage" role="img" aria-label={`Live experiment: ${x.title}. ${x.what}`}>
+        <div className="pg-stage" role="img" aria-label={`${x.title}. ${x.what}`}>
+          <img className="pg-poster" src={asset(`images/lab/${x.id}.webp`)} alt="" width={480} height={300} />
           {canRun ? (
             <Suspense fallback={<p className="pg-static mono">Loading experiment…</p>}>
-              <Experiment key={active + resetKey} id={active} paused={paused} param={param} />
+              <div className="pg-live">
+                <Experiment key={active + resetKey} id={active} paused={paused} param={param} />
+              </div>
             </Suspense>
           ) : (
-            <p className="pg-static mono">
-              {mounted
-                ? 'Graphics are off (reduced motion, no WebGL, or the setting in the footer). The description below explains the experiment.'
-                : 'Experiments load in the browser.'}
-            </p>
+            <p className="pg-static mono">Static preview{ready && tier === 'off' ? ' · Graphics are off' : ''}</p>
           )}
         </div>
         <div className="pg-controls">
@@ -133,9 +141,16 @@ export function Playground() {
           </h2>
           <div className="t">
             <p>{x.what}</p>
-            <p className="mono" style={{ marginTop: 12, fontSize: 13 }}>
-              {x.technique}
-            </p>
+            <p>{x.technique}</p>
+            <div className="pg-build-note">
+              <h3>Build note</h3>
+              <p>{x.buildNote}</p>
+            </div>
+            <div className="pg-share">
+              <a href={permalink} aria-label={`Permalink for ${x.title}`}>Experiment permalink</a>
+              <button className="btn" type="button" onClick={copyLink}>Copy link</button>
+              <p className="soft" role="status">{copyStatus}</p>
+            </div>
           </div>
         </div>
       </div>

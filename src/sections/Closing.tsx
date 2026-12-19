@@ -91,17 +91,17 @@ export function Lab() {
               Playground
             </>
           }
-          lede="Five portfolio experiments in real-time graphics. Not client work. Each one loads only when you open it, and runs alone, so it never slows this page."
+          lede="Five real-time graphics experiments, from GPU particles to material studies."
         />
         <ul className="lab-list">
           {experiments.map((x) => (
             <li key={x.id}>
               <Link to={href({ name: 'playground' }) + '#' + x.id}>
-                <span className="mono lime">{x.n}</span>
-                <b>{x.title}</b>
-                <span className="d soft">{x.what}</span>
-                <span className="ar mono" aria-hidden="true">
-                  Open →
+                <img src={asset(`images/lab/${x.id}.webp`)} alt="" width={480} height={300} loading="lazy" decoding="async" />
+                <span className="lab-card-body">
+                  <b>{x.title}</b>
+                  <span className="soft">{x.what}</span>
+                  <span className="ar mono" aria-hidden="true">Open experiment →</span>
                 </span>
               </Link>
             </li>

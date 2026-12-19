@@ -1,11 +1,11 @@
 /**
  * Eased scrolling for mouse wheels on desktop only. Touch devices, in-app browsers and
- * reduced-motion visitors keep fully native scrolling (see BROWSER_COMPATIBILITY.md).
+ * reduced-motion visitors and browsers without ResizeObserver keep native scrolling.
  * Lenis still moves the real document scroll position, so scrollState, ScrollTrigger and
  * IntersectionObservers keep reading window.scrollY as before.
  */
 export function startSmoothScroll(): () => void {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === 'undefined' || typeof ResizeObserver !== 'function') return () => {};
   const media = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   if (!media.matches) return () => {};
   let stopped = false;

@@ -11,6 +11,7 @@ import { Playground } from '../pages/Playground';
 import { Capabilities } from '../sections/Capabilities';
 import { Contact, Journey, Lab } from '../sections/Closing';
 import { Engineer, Hero, Services, Skills } from '../sections/Intro';
+import { OngoingProjects } from '../sections/OngoingProjects';
 import { SelectedWork, type CarouselSelection, type GalleryView } from '../sections/SelectedWork';
 import { Systems } from '../sections/Systems';
 import { detectCapabilities, qualityStore } from '../three/performance/quality';
@@ -89,6 +90,7 @@ function Home({
       <Hero />
       <Skills />
       <SelectedWork view={view} setView={setView} turn={turn} setTurn={setTurn} />
+      <OngoingProjects />
       <Services />
       <Engineer />
       <Journey />
