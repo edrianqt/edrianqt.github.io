@@ -1,0 +1,93 @@
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/manrope.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+2013-2014, U+2018-201D, U+2022, U+2026, U+2032, U+2212;
+}
+@font-face {
+  font-family: 'Manrope';
+  src: url('../fonts/manrope-peso.woff2') format('woff2');
+  font-weight: 400 700;
+  font-display: swap;
+  unicode-range: U+20B1;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader.woff2') format('woff2');
+  font-weight: 380 540;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Newsreader';
+  src: url('../fonts/newsreader-italic.woff2') format('woff2');
+  font-weight: 380 540;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* "Digital Architect": a night drafting room. Cobalt survives as the light source and the action colour.
+     Contrast for every text and control pair is listed in docs/v6/HANDOFF.md. */
+  color-scheme: dark;
+  --chalk: #07090e; /* page ground */
+  --chalk-deep: #0e121a; /* raised table */
+  --paper: #141a24; /* cards, frames, fields */
+  --ink: #eceff5;
+  --ink-2: #aeb6c3;
+  --ink-3: #8c96a6;
+  --cobalt: #8099ff; /* accent text, links, lines on dark */
+  --cobalt-deep: #a9b9ff; /* hover */
+  --cobalt-lit: #b4c3ff;
+  --fill: #3352f0; /* action fills */
+  --fill-deep: #2742d6;
+  --on-fill: #ffffff;
+  --peri: #1b2654; /* selected fill */
+  --alu: #2c3542;
+  --alu-soft: #1c232e;
+  --rule: #232b37; /* decorative divisions only */
+  --control: #737d8d; /* control borders */
+  --control-soft: #646e7e; /* resting card and tab borders */
+  --danger: #ff8a7a;
+  --grip-a: #6f8bff;
+  --grip-b: #3352f0;
+  --grip-c: #1e36b8;
+  /* Prints stay paper-light: they are the work, pinned to the drafting table. */
+  --print: #f2f3ee;
+  --print-ink: #18212a;
+  --print-peri: #e7ebff;
+  --print-alu: #dde1e7;
+  --print-chalk: #e6e7e0;
+
+  --sans: 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
+
+  --gutter: clamp(16px, 5vw, 96px);
+  --col-gap: clamp(12px, 1.6vw, 28px);
+  --max: 1680px;
+  --measure: 62ch;
+
+  --step--1: 0.875rem;
+  --step-0: clamp(1.0625rem, 0.99rem + 0.25vw, 1.1875rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --step-2: clamp(1.5rem, 1.25rem + 1vw, 2.1rem);
+  --step-3: clamp(2rem, 1.5rem + 2.2vw, 3.4rem);
+
+  --shadow-print: 0 1px 0 rgba(255, 255, 255, 0.04), 0 26px 50px -24px rgba(0, 0, 0, 0.85);
+  --radius: 4px;
+
+  --t-press: 80ms;
+  --t-release: 180ms;
+  --t-swap: 260ms;
+  --t-open: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --t-press: 0ms;
+    --t-release: 0ms;
+    --t-swap: 0ms;
+    --t-open: 0ms;
+  }
+}

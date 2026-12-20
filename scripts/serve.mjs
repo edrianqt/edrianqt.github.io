@@ -1,4 +1,6 @@
-// Minimal static server that mirrors GitHub Pages: dist/ is served at /, directories resolve to index.html.
+// Static preview that mirrors Cloudflare Pages closely enough for tests:
+// directories resolve to index.html, /path redirects to /path/ when that directory exists,
+// /v4/* redirects to /* (see public-v6/_redirects), and unknown paths get 404.html with status 404.
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
@@ -11,28 +13,38 @@ const types = {
   '.css': 'text/css',
   '.svg': 'image/svg+xml',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.jpg': 'image/jpeg',
   '.png': 'image/png',
   '.woff2': 'font/woff2',
   '.pdf': 'application/pdf',
   '.xml': 'application/xml',
   '.txt': 'text/plain',
+  '.json': 'application/json',
 };
 const port = Number(process.env.PORT || 4173);
 
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
-  if (!url.pathname.startsWith('/')) {
-    res.writeHead(url.pathname === '/v4' ? 301 : 404, { Location: '/' }).end('Not found');
+  if (url.pathname === '/v4' || url.pathname.startsWith('/v4/')) {
+    res.writeHead(301, { Location: url.pathname.replace(/^\/v4/, '') || '/' }).end();
     return;
   }
-  let file = normalize(join(dist, decodeURIComponent(url.pathname.slice(1))));
+  const file = normalize(join(dist, decodeURIComponent(url.pathname.slice(1))));
   if (!file.startsWith(dist)) return res.writeHead(403).end();
   try {
-    if ((await stat(file)).isDirectory()) file = join(file, 'index.html');
-    const body = await readFile(file);
-    res.writeHead(200, { 'Content-Type': types[extname(file)] || 'application/octet-stream' }).end(body);
+    let target = file;
+    if ((await stat(file)).isDirectory()) {
+      if (!url.pathname.endsWith('/')) {
+        res.writeHead(308, { Location: url.pathname + '/' + url.search }).end();
+        return;
+      }
+      target = join(file, 'index.html');
+    }
+    const body = await readFile(target);
+    res.writeHead(200, { 'Content-Type': types[extname(target)] || 'application/octet-stream' }).end(body);
   } catch {
-    res.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
+    const body = await readFile(join(dist, '404.html')).catch(() => 'Not found');
+    res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' }).end(body);
   }
 }).listen(port, () => console.log(`serving dist at http://localhost:${port}/`));

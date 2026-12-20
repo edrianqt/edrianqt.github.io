@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="shared.css"><style>
+h1{font-weight:640;font-size:clamp(52px,10.6vw,168px);letter-spacing:-.05em;line-height:.9;padding:2vh var(--g) 0;white-space:nowrap}
+.row{display:grid;grid-template-columns:repeat(12,1fr);gap:20px;padding:22px var(--g) 26px;align-items:end}
+.role{grid-column:1/7;font-size:clamp(18px,1.5vw,22px);font-weight:500;line-height:1.35}
+.cap{grid-column:7/11;font-size:19px;line-height:1.35}
+.go{grid-column:11/13;justify-self:end;color:var(--cobalt);font-weight:600}
+.ex{margin:0 var(--g);padding:16px 20px 20px}
+.top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.top h2{font-family:Newsreader;font-weight:460;font-size:26px}
+.top p{font-size:15px;color:var(--muted)}
+.frame{width:78%;margin-top:10px}
+@media (max-width:600px){h1{font-size:15.2vw;white-space:normal}.row{grid-template-columns:1fr}.role,.cap,.go{grid-column:auto}.ex{margin:0 12px;padding:12px}.frame{width:calc(100% - 16px)}.strip,.cols,.stay{grid-template-columns:1fr}.sum{border:0;padding:0}header nav{display:none}.top{display:block}.ui{padding:12px}}
+</style></head><body>
+<header><a class="mark" href="#"><svg width="22" height="22" viewBox="0 0 16 16"><path d="M3 1v14M3 1h10M3 8h7M3 15h10" stroke="#18212A" stroke-width="2" fill="none" stroke-linecap="square"/></svg>edrian.dev</a><nav style="display:flex;gap:24px"><a>Work</a><a>About</a><a>Lab</a><a>Contact</a></nav><a class="cv">Résumé</a></header>
+<h1>Edrian Nathaniel</h1>
+<div class="row"><p class="role">Full-stack developer specializing in frontend and UI/UX. I build booking tools, interactive websites and the systems behind them.</p><p class="cap it">Pull the blue grip. The booking keeps your three guests.</p><a class="go">All work →</a></div>
+<section class="ex bed"><div class="top"><h2>SiargaoHotels.ph</h2><p>What should stay visible when the screen gets smaller?</p></div>
+<div class="ruler"><span>Compact</span><span>Medium</span><span>Wide</span></div>
+<div class="frame"><div class="ui"><div class="strip"><div class="field"><b>Check-in</b>Mar 12, 2027</div><div class="field"><b>Nights</b>2</div><div class="field"><b>Guests</b>3</div><div class="btn">Update</div></div><div class="cols"><div class="stay"><div class="card">Lagoon Room<br>₱2,450 / night</div><div class="card sel">Garden Loft<br>₱3,800 / night</div><div class="card">Tide House<br>₱6,900 / night</div></div><div class="sum"><b>Your stay</b><span>Garden Loft · 2 nights</span><span>3 guests</span><b>Total ₱7,980.00</b></div></div></div><div class="grip"></div></div>
+<div class="controls" style="margin-top:14px"><span>Compact</span><span>Medium</span><span class="on">Wide</span><span>Reset</span><span>Why this layout?</span></div></section>
+</body></html>

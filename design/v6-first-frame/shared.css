@@ -1,0 +1,29 @@
+@font-face{font-family:Manrope;src:url(../../src/v6/fonts/manrope.woff2) format('woff2');font-weight:400 700}
+@font-face{font-family:Newsreader;src:url(../../src/v6/fonts/newsreader.woff2) format('woff2');font-weight:380 540}
+@font-face{font-family:Newsreader;font-style:italic;src:url(../../src/v6/fonts/newsreader-italic.woff2) format('woff2');font-weight:380 540}
+:root{--chalk:#F7F7F2;--ink:#18212A;--cobalt:#2345D8;--peri:#E7EBFF;--alu:#BCC3CE;--muted:#4D5866;--g:clamp(16px,5vw,72px)}
+*{box-sizing:border-box;margin:0}
+body{background:var(--chalk);color:var(--ink);font:450 17px/1.5 Manrope,system-ui;-webkit-font-smoothing:antialiased}
+header{display:flex;align-items:center;gap:28px;padding:18px var(--g);font-size:15px}
+header .mark{display:flex;gap:10px;align-items:center;font-weight:600;margin-right:auto}
+header a{color:inherit;text-decoration:none}
+header .cv{color:var(--cobalt);font-weight:600}
+.serif{font-family:Newsreader,serif}
+.it{font-family:Newsreader,serif;font-style:italic}
+.bed{background:#EDEEE8;border-radius:4px;position:relative}
+.frame{background:#fff;box-shadow:0 1px 0 rgba(24,33,42,.06),18px 22px 40px -18px rgba(24,33,42,.28);position:relative}
+.grip{position:absolute;right:-13px;top:50%;width:14px;height:84px;margin-top:-42px;border-radius:7px;background:linear-gradient(90deg,#3a5af0,#2345D8 45%,#1a33a8);box-shadow:inset 1px 0 0 rgba(255,255,255,.45),2px 3px 6px rgba(24,33,42,.3)}
+.ui{padding:18px;display:grid;gap:14px}
+.strip{display:grid;grid-template-columns:1.2fr .8fr .8fr auto;gap:10px}
+.field{border:1px solid #8A93A1;border-radius:6px;padding:8px 10px;font-size:13px}
+.field b{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.btn{background:var(--cobalt);color:#fff;border-radius:6px;padding:10px 14px;font-weight:600;font-size:14px}
+.cols{display:grid;grid-template-columns:1fr 240px;gap:14px}
+.stay{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.card{border:1px solid #D5D9DF;border-radius:6px;padding:10px;font-size:13px}
+.card.sel{border:2px solid var(--cobalt);background:var(--peri)}
+.sum{border-left:1px solid #D5D9DF;padding-left:14px;font-size:13px;display:grid;gap:6px}
+.ruler{height:22px;border-bottom:1px solid var(--alu);display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:0 4px}
+.controls{display:flex;gap:8px;font-size:13px;align-items:center}
+.controls span{border:1px solid #8A93A1;border-radius:99px;padding:6px 12px}
+.controls .on{background:var(--ink);color:#fff;border-color:var(--ink)}
