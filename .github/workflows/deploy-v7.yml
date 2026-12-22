@@ -1,0 +1,37 @@
+name: Deploy V7 portfolio
+on:
+  push:
+    branches: [codex/edrian-portfolio-v7]
+permissions:
+  contents: read
+concurrency:
+  group: edrian-portfolio-production
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment:
+      name: edrian-portfolio-v7
+      url: https://edrian-portfolio.pages.dev/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Publish to Cloudflare Pages
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to the edrian-portfolio-v7 GitHub environment."
+            exit 1
+          fi
+          npx --yes wrangler@4.172.1 pages deploy dist --project-name edrian-portfolio --branch main --commit-hash "$GITHUB_SHA"
+
