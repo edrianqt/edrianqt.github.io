@@ -686,6 +686,8 @@ export function Page({ path }: { path: string }) {
       return (
         <>
           <Arrival />
+          {/* Drawn by the scene; the opening already says it in text. */}
+          <div id="statement" aria-hidden="true" />
           <Featured />
           <Ongoing />
 

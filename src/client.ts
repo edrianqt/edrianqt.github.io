@@ -3,6 +3,9 @@ import './gallery.css'
 import './world.css'
 import './chapters.css'
 import { chapters } from './chapters.ts'
+import { figure } from './figure.ts'
+import { glide } from './glide.ts'
+import { cipher } from './cipher.ts'
 import { atmosphere } from './atmosphere.ts'
 import { enhance } from './gallery.ts'
 
@@ -296,3 +299,6 @@ root.classList.add('ready')
 atmosphere(motion)
 enhance(motion)
 chapters(motion)
+figure(motion)
+glide(motion)
+cipher(motion)

@@ -473,8 +473,17 @@ html.project-open #work .caption {
     opacity 0.25s;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .ready:not(.no-flight, [data-quality='static'], [data-paused]) .home #passage {
-    height: 305svh;
+  .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home #passage {
+    height: 690svh;
     pointer-events: none;
+  }
+  .ready:not(.no-flight, [data-quality='static'], [data-paused]) .home #statement {
+    height: 230svh;
+    pointer-events: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
+  .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home #passage {
+    height: 560svh;
   }
 }

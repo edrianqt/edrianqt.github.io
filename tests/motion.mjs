@@ -145,14 +145,26 @@ try {
   await page.mouse.move(840, 290, { steps: 12 })
   await grab('visor', 490)
   assert.equal(await page.locator('#lab').count(), 0)
-  await visit('contact', 'contact-loop')
-  await click('.signal button')
+  await visit('contact', 'contact-astronaut')
+  await page.waitForSelector('.signal.alive')
+  await click('.signal .hail')
   await pause(850)
+  // drag him round, let go, and he comes back to face the visitor
+  const seat = await page.locator('.signal').boundingBox()
+  await page.mouse.move(seat.x + seat.width * 0.4, seat.y + seat.height * 0.5)
+  await page.mouse.down()
+  assert.ok(await page.locator('.signal.held').count())
+  await page.mouse.move(seat.x + seat.width * 0.7, seat.y + seat.height * 0.45, { steps: 8 })
+  await grab('contact-turned', 260)
+  await page.mouse.up()
+  assert.equal(await page.locator('.signal.held').count(), 0)
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.waitForSelector('canvas.metals', { state: 'detached' })
+  await page.waitForSelector('.signal:not(.alive)')
   assert.ok(await page.locator('.signal img').isVisible())
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.waitForSelector('canvas.metals:visible')
+  await visit('contact', 'contact-again')
+  await page.waitForSelector('.signal.alive')
   await click('.guide a[href="#entrance"]')
   await pause(700)
   await click('.links a[href="/work/"]')
@@ -229,7 +241,7 @@ try {
           'skill morph',
           'service spin',
           'astronaut flight',
-          'contact loop',
+          'contact astronaut: wave, drag and spin',
           'lower motion preference',
           'chapters',
           'gallery keyboard',

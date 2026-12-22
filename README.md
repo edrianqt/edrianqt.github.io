@@ -25,6 +25,7 @@ The last command binds 127.0.0.1:4177. Use another terminal for these checks.
 npx playwright install chromium firefox webkit
 npm run e2e
 npm run motion
+npm run voyage
 node tests/touch.mjs
 node tests/journey.mjs
 npm run scan
@@ -50,9 +51,26 @@ Open [Selected Work](http://127.0.0.1:4207/#feature-1) and click or tap the imag
 
 [Six projects and lower sections](docs/evidence/all-chapters.jpg) · [Touch preview](docs/evidence/mobile-flight.jpg) · [Project click and return](docs/evidence/project-transition.webm) · [Astronaut to contact](docs/evidence/astronaut-flight.webm) · [Full walkthrough](docs/evidence/walkthrough.webm)
 
-Edit the camera stops in src/scene/journey.ts, the orbit in src/carousel.ts and the reversible project animation in src/screening.ts. The radial shader in src/refraction.ts uses the current video frame on hover. It uses a still and the panel title on first tap. Keep the title and category in src/work.ts. [View the six recordings side by side](docs/evidence/reels.jpg). The six local WebM reels in public/reels are silent recordings of the actual public sites. Match the project slug when replacing a clip. Keep the 8:5 crop and use a short seamless loop. The inline player in src/reels.ts moves into the viewer on click. On touch, tap to play. The astronaut in src/scene/astronaut.ts is drawn in the same WebGL context as the tunnel. Adjust the length of #passage in src/screening.css. Reduced motion and Static skip the corridor and use the normal project links.
+Edit the camera stops in src/scene/journey.ts, the orbit in src/carousel.ts and the reversible project animation in src/screening.ts. The radial shader in src/refraction.ts uses the current video frame on hover. It uses a still and the panel title on first tap. Keep the title and category in src/work.ts. [View the six recordings side by side](docs/evidence/reels.jpg). The six local WebM reels in public/reels are silent recordings of the actual public sites. Match the project slug when replacing a clip. Keep the 8:5 crop and use a short seamless loop. The inline player in src/reels.ts moves into the viewer on click. On touch, tap to play. Reduced motion and Static skip the statement and the passage and use the normal project links.
 
-The lower sections use src/chapters.ts and src/chapters.css. Edit the analytic curves and materials in src/scene/forge.ts. Run node tools/forms.mjs to regenerate the five still renders before rebuilding. Use npm run posters for the opening and the three Lab studies. The contact ribbon and the service models have Spin buttons. Use the numbers beside In development or Experience to choose an item. A skill selection changes the knot in Capabilities.
+The lower sections use src/chapters.ts and src/chapters.css. Edit the analytic curves and materials in src/scene/forge.ts. Run node tools/forms.mjs to regenerate the four sculpture stills and the astronaut still before rebuilding. Use npm run posters for the opening and the three Lab studies. The service models have Spin buttons. Use the numbers beside In development or Experience to choose an item. A skill selection changes the knot in Capabilities.
+
+## Statement, passage and astronaut
+
+- `src/scene/verse.ts` draws the large statement after the opening. The visible opening already carries the same sentence as text, so the canvas copy is hidden from assistive technology. The glass rod is part of `src/scene/finish.ts`, the last pass on capable desktops: bloom, a blur that grows with speed, and the wake behind the pointer. A slow graphics card loses this pass first and geometry detail second.
+- `src/scene/voyage.ts` is the flight between Services and Contact. `stage()` sets the pacing, `PATH` holds the positions and poses of the figure, and the bars and beams are built once as instances. Section lengths are `#statement` and `#passage` in `src/screening.css`.
+- `src/scene/astronaut.ts` poses, lights and shades the figure. He is original work: `tools/astronaut` sculpts him from code, settles the suit with Blender's cloth solver and packs the result into `src/scene/astronaut.bin` (about 375 KB, downloaded only near the passage). To rebuild him:
+
+```sh
+pip install bpy numpy scipy scikit-image fast-simplification meshoptimizer
+cd tools/astronaut
+python suit.py /tmp/cloth.npz
+RAYS=110 python build.py /tmp/cloth.npz ../../src/scene
+cd ../.. && node tools/forms.mjs
+```
+
+- `src/figure.ts` handles dragging, spinning and waving. On the home page the flight draws him; on other pages `src/scene/forge.ts` does. If the model cannot load, the page keeps his still and closes the passage.
+- `src/glide.ts` spreads wheel steps over a few frames on mouse devices. Scrolling itself stays native. `src/cipher.ts` resolves small capitals when they arrive or are pointed at.
 
 ## Review material
 

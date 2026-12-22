@@ -14,7 +14,9 @@ export function chapters(motion: MediaQueryList) {
   const details = all('#capabilities details')
   const sections = all('#ongoing-projects,#engineer,#journey,#capabilities,#services,.closing')
   const live = new Set<HTMLElement>()
-  const fields = all('[data-form]').map((node) => ({
+  // On the home page the flight draws the astronaut itself.
+  const home = document.body.classList.contains('home')
+  const fields = all(home ? '[data-form]:not(.signal)' : '[data-form]').map((node) => ({
     node,
     mode: Number(node.dataset.form),
     x: 0,
@@ -156,6 +158,7 @@ export function chapters(motion: MediaQueryList) {
     }
   }
   function clear() {
+    fields.forEach((f) => f.node.classList.remove('alive'))
     art?.dispose()
     art = undefined
     canvas.remove()
@@ -173,13 +176,11 @@ export function chapters(motion: MediaQueryList) {
   })
   fields.forEach((field) => {
     const parent = field.node.parentElement!
-    if (field.mode >= 2) {
+    // The astronaut has controls of his own in figure.ts.
+    if (field.mode >= 2 && field.mode < 5) {
       const button = document.createElement('button')
       button.className = 'spin'
-      button.setAttribute(
-        'aria-label',
-        'Spin ' + (parent.querySelector('h3')?.textContent || 'infinity') + ' sculpture',
-      )
+      button.setAttribute('aria-label', 'Spin ' + parent.querySelector('h3')?.textContent + ' sculpture')
       button.title = button.getAttribute('aria-label')!
       button.onclick = () => {
         field.goal += Math.PI * 2
@@ -311,7 +312,7 @@ export function chapters(motion: MediaQueryList) {
       busy = true
     } else busy = false
     last = time
-    const travelling = route.live && document.body.classList.contains('home')
+    const travelling = route.live && home
     const ease = 1 - Math.exp(-Math.min(100, dt) / 165)
     clock = travelling ? route.clock : clock + Math.min(dt, 65) * 0.001
     const ratio = Math.min(
@@ -327,6 +328,12 @@ export function chapters(motion: MediaQueryList) {
       f.y += (f.v - f.y) * ease
       f.spin += (f.goal - f.spin) * (1 - Math.exp(-Math.min(100, dt) / 420))
       f.glow += (Number(f.hot) - f.glow) * ease
+      if (f.mode === 5) {
+        art.draw(5, rect, ratio, clock, f.x, f.y, f.glow, 0, 0, 0, slow())
+        const shown = art.companion(rect, ratio, clock, f.x, f.y, dt / 1000, slow())
+        f.node.classList.toggle('alive', shown)
+        continue
+      }
       art.draw(
         f.mode,
         rect,

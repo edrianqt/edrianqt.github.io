@@ -1,5 +1,8 @@
-import { orbitSurface, orbitVertex, suit } from './astronaut.ts'
+import { route, show } from './journey.ts'
 import type { Params } from './render.ts'
+import type { voyage } from './voyage.ts'
+import { finish } from './finish.ts'
+import { verse } from './verse.ts'
 
 // Coordinates are world units. At the focus plane two units span the screen height.
 // The glass paths, logo, dust and pointer strokes share one projection and depth buffer.
@@ -82,14 +85,6 @@ void main(){
    mist+=vec3(.42,.22,.61)*.09*exp(-4.*abs(radius-1.28));
    c=mix(c,c*.67+mist,course.y);
  }
- if(course.x>10.2){
- float u=course.x-11.;
- float power=smoothstep(10.24,10.83,course.x)*(1.-smoothstep(11.18,11.83,course.x));
- vec2 v=uv*vec2(view.x,1.)-aim.xy*.07;
- float r=length(v);
- vec3 burst=mix(vec3(.12,.65,1.),vec3(.92,.2,.65),.5+.47*sin(atan(v.y,v.x)*3.+u*6.));
- c+=power*(vec3(.24,.45,.84)*exp(-2.*r*r)+burst*(.32*exp(-abs(r-.63)*4.)+.13*exp(-abs(r-1.25)*7.)));
- }
  frag=vec4(c+(grain(gl_FragCoord.xy)-.5)*.018,1.);
 }`
 const metal = `
@@ -120,9 +115,6 @@ void main(){
  float a=pt.x,b=pt.y;
  kind=material;st=pt.xy;
  vec3 p,N;
-#ifdef ORBIT
-${orbitVertex}
-#else
  if(material>11.5){
   // A fluted spinal column. Sample the radial and axial derivatives in
   // object space so highlights wrap around each independently twisted thorn.
@@ -183,7 +175,6 @@ ${orbitVertex}
   p*=size;
   p=project(p+vec3(0.,.038+.009*sin(view.y*1.26),.13));
  }
-#endif
  n=N;pos=p;
  gl_Position=screen(p);
 }`
@@ -209,9 +200,6 @@ void main(){
  c+=strip(h-.66,22.)*vec3(1.5);
  c+=strip(a-.84,12.)*vec3(.5,.93,1.);
  c+=f*(.23+tint*.27);
-#ifdef ORBIT
-${orbitSurface}
-#else
  if(kind>11.5){
   vec3 iridescence=.43+.29*cos(vec3(.0,2.1,4.15)+st.x*4.+N.z*5.+st.y*1.9);
   c=vec3(.021,.024,.041)+c*(.096+.37*iridescence)*(.35+.53*f)+pow(f,3.)*.21*tint;
@@ -244,7 +232,6 @@ ${orbitSurface}
    c=mix(c,vec3(1.45,.61,.24)*(.44+c.x),sat(-effect.z));
    c=mix(c,vec3(.58,.21,1.1)*(.5+c.z),sat(effect.z));
  }else c+=.19*f;
-#endif
  c=mix(vec3(.032,.054,.065),c,smoothstep(-2.,.24,pos.z)*.84+.16);
  frag=vec4(c,1.);
 }`
@@ -331,6 +318,9 @@ out vec4 color;
 void main(){
  float x=abs(uv.x);
  vec3 c=.55+.45*cos(uv.y*5.+hue+vec3(.4,2.,4.));
+ // In the passage the trail keeps to the colours around it.
+ float wave=.5+.5*sin(uv.y*5.+hue);
+ c=mix(c,mix(vec3(.12,.85,.86),mix(vec3(.62,.94,1.),vec3(.42,.42,1.),wave),abs(wave*2.-1.)),smoothstep(10.35,10.8,course.x));
  float f=.44*exp(-x*4.)+1.4*exp(-abs(x-.25)*28.)+.52*exp(-x*11.);
  color=vec4((c+.09)*f*min(uv.y*2.8,1.)+.67*exp(-abs(uv.x-.275)*62.),1.);
 }`
@@ -418,10 +408,8 @@ function geometry(low: boolean) {
       [tau * u, tau * v, 0],
       [0, 1, 0],
     ])
-  const rails = indices.length
-  suit(grid, low)
   if (data.length / 7 >= 65536) throw Error('Geometry budget exceeded')
-  return { rails, introCount, baseCount, data: new Float32Array(data), indices: new Uint16Array(indices) }
+  return { introCount, baseCount, data: new Float32Array(data), indices: new Uint16Array(indices) }
 }
 // Linear light and horizontal vanishing point at each chapter centre.
 const palette = [
@@ -499,7 +487,11 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       )
     }
   }
+  let ended = false,
+    release = () => {}
   const destroy = () => {
+    ended = true
+    release()
     gl.useProgram(null)
     gl.disable(gl.BLEND)
     gl.disable(gl.DEPTH_TEST)
@@ -520,8 +512,82 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       gl.bufferData(target, data, usage)
       return b
     }
-    // Keep the articulated rig out of the opening and gallery programs.
-    let corridor: (() => void) | undefined
+    // The passage and its figure arrive as a separate download.
+    let trip: Awaited<ReturnType<typeof voyage>> | undefined,
+      asked = false,
+      seen = 0
+    const signal = document.querySelector<HTMLElement>('.signal')
+    // Bloom, speed blur and the pointer's wake are for desktops with headroom.
+    let polish: ReturnType<typeof finish>
+    if (!low && !route.plain && matchMedia('(min-width:761px) and (pointer:fine)').matches)
+      try {
+        polish = finish(gl)
+      } catch {
+        polish = undefined
+      }
+    const words = document.querySelector('#statement') ? verse(gl, low) : undefined
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    async function summon() {
+      try {
+        const link = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
+        if (link?.saveData) throw Error('Data saver')
+        const { voyage } = await import('./voyage.ts')
+        const next = await voyage(gl!, low)
+        if (ended) next.dispose()
+        else trip = next
+      } catch {
+        document.documentElement.classList.add('no-voyage')
+      }
+    }
+    release = () => {
+      trip?.dispose()
+      trip = undefined
+      polish?.dispose()
+      polish = undefined
+      words?.dispose()
+      show(false)
+    }
+    // Where the opening window and the resting place are on screen, in the
+    // drawing's own units: the centre is zero and the edges are one.
+    function sight(ratio: number, now: number) {
+      const narrow = ratio < 0.85
+      const spot = [0, 0, 0.4, 0.7]
+      if (route.arrive > 0 && signal) {
+        const box = signal.getBoundingClientRect()
+        spot[0] = ((box.left + box.width / 2) / innerWidth) * 2 - 1
+        spot[1] = 1 - ((box.top + box.height / 2) / innerHeight) * 2
+        spot[2] = box.width / innerWidth
+        spot[3] = box.height / innerHeight
+      }
+      // He materialises if the visitor got here before the download did.
+      if (!seen) seen = route.passage > -0.1 ? now : now - 9
+      return {
+        progress: route.passage,
+        arrive: route.arrive,
+        reveal: Math.min(1, (now - seen) / 1.5),
+        card: [0, -route.lift, narrow ? 0.88 : 0.6, narrow ? 0.44 : 0.68],
+        signal: spot,
+        clock: now,
+        speed: velocity,
+        x: dx,
+        y: -dy,
+        spin: route.spin,
+        tilt: route.tilt,
+        wave: route.wave,
+      }
+    }
+    // Trouble in the passage closes the passage, never the rest of the scene.
+    function voyaging(ratio: number) {
+      if (!trip || route.passage <= -0.42) return false
+      try {
+        return trip.prepare(sight(ratio, time), canvas.width, canvas.height)
+      } catch {
+        trip.dispose()
+        trip = undefined
+        document.documentElement.classList.add('no-voyage')
+        return false
+      }
+    }
     const solid = create(gl.ARRAY_BUFFER, profile.data)
     create(gl.ELEMENT_ARRAY_BUFFER, profile.indices)
     const samples = 54
@@ -529,6 +595,52 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
     const pen = create(gl.ARRAY_BUFFER, stream, gl.DYNAMIC_DRAW)
     const trace = Array.from({ length: samples }, () => [0, 0])
     let first = true
+    const stroke = (ratio: number, m: number[], moving: boolean) => {
+      if (!moving) {
+        first = true
+        return
+      }
+      const x = (m[17] ?? dx) * ratio,
+        y = -(m[18] ?? -dy)
+      if (first)
+        for (const p of trace) {
+          p[0] = x
+          p[1] = y
+        }
+      first = false
+      trace.push(trace.shift()!)
+      trace[samples - 1][0] = x
+      trace[samples - 1][1] = y
+      for (let i = samples - 2; i >= 0; i--) {
+        const a = trace[i],
+          b = trace[i + 1]
+        a[0] = a[0] * 0.67 + b[0] * 0.33
+        a[1] = a[1] * 0.67 + b[1] * 0.33
+      }
+      for (let i = 0; i < samples; i++) {
+        const a = trace[Math.max(i - 1, 0)],
+          p = trace[i],
+          b = trace[Math.min(i + 1, samples - 1)]
+        for (let j = 0; j < 2; j++)
+          stream.set(
+            [p[0], p[1], b[0] - a[0], b[1] - a[1], j ? 1 : -1, i / (samples - 1)],
+            i * 12 + j * 6,
+          )
+      }
+      gl.disable(gl.DEPTH_TEST)
+      gl.enable(gl.BLEND)
+      gl.blendFunc(gl.ONE, gl.ONE)
+      drawStroke()
+      gl.bindBuffer(gl.ARRAY_BUFFER, pen)
+      gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream)
+      gl.enableVertexAttribArray(0)
+      gl.enableVertexAttribArray(1)
+      gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0)
+      gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16)
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, samples * 2)
+      gl.disableVertexAttribArray(0)
+      gl.disableVertexAttribArray(1)
+    }
     return {
       destroy,
       draw(params: Params, flex: number, close: number, m = [0, 0, 0, 0, 1, 0, 0, 0], moving = false) {
@@ -544,16 +656,35 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
         light = flex + (m[10] || 0) - (m[9] || 0)
         velocity = m[16] || 0
         phase = m[19] || 0
-        if (!corridor && phase > 8.7) {
-          const mode = '#define ORBIT 1\n'
-          corridor = compile(mode + metal, mode + surface)
+        if (!asked && route.passage > -1.5 && route.passage > -8) {
+          asked = true
+          void summon()
         }
+        const flying = voyaging(ratio)
+        show(flying)
+        if (polish) polish.begin(canvas.width, canvas.height)
+        else gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+        const settle = () =>
+          polish?.end(
+            time,
+            Math.min(1, Math.abs(velocity) * 0.55 + (flying ? trip!.haste() : 0)),
+            0.5 + (m[17] ?? dx) / 2,
+            0.5 - (m[18] ?? -dy) / 2,
+            moving,
+            words?.rod(route.verse, ratio, time, dx, dy) ?? [0, 0, 0, 0],
+          )
         const k = Math.max(0, Math.min(1, (phase - 5.01) / 1.12))
         turn = k * k * (3 - 2 * k)
         centre = lightPath(phase)[3] * (ratio < 0.85 ? 0.42 : 1)
         bank = 0.46 * Math.sin(phase * 1.34) + 0.23 * (phase - 5) + 0.1 * Math.sin(time * 0.28)
         gl.viewport(0, 0, canvas.width, canvas.height)
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+        if (flying && trip!.covers()) {
+          trip!.draw(canvas.width, canvas.height)
+          stroke(ratio, m, moving)
+          settle()
+          return
+        }
         gl.disable(gl.DEPTH_TEST)
         gl.disable(gl.BLEND)
         back()
@@ -572,64 +703,26 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
         }
         gl.drawElements(
           gl.TRIANGLES,
-          turn > 0.001 ? profile.rails : distance > 2.35 ? profile.baseCount : profile.introCount,
+          turn > 0.001
+            ? profile.indices.length
+            : distance > 2.35
+              ? profile.baseCount
+              : profile.introCount,
           gl.UNSIGNED_SHORT,
           0,
         )
-        if (corridor && phase > 10.25 && phase < 11.78) {
-          corridor()
-          gl.clear(gl.DEPTH_BUFFER_BIT)
-          gl.drawElements(
-            gl.TRIANGLES,
-            profile.indices.length - profile.rails,
-            gl.UNSIGNED_SHORT,
-            profile.rails * 2,
-          )
-        }
         for (let i = 0; i < 3; i++) gl.disableVertexAttribArray(i)
-        if (!moving) {
-          first = true
-          return
-        }
-        const x = (m[17] ?? dx) * ratio,
-          y = -(m[18] ?? -dy)
-        if (first)
-          for (const p of trace) {
-            p[0] = x
-            p[1] = y
-          }
-        first = false
-        trace.push(trace.shift()!)
-        trace[samples - 1][0] = x
-        trace[samples - 1][1] = y
-        for (let i = samples - 2; i >= 0; i--) {
-          const a = trace[i],
-            b = trace[i + 1]
-          a[0] = a[0] * 0.67 + b[0] * 0.33
-          a[1] = a[1] * 0.67 + b[1] * 0.33
-        }
-        for (let i = 0; i < samples; i++) {
-          const a = trace[Math.max(i - 1, 0)],
-            p = trace[i],
-            b = trace[Math.min(i + 1, samples - 1)]
-          for (let j = 0; j < 2; j++)
-            stream.set(
-              [p[0], p[1], b[0] - a[0], b[1] - a[1], j ? 1 : -1, i / (samples - 1)],
-              i * 12 + j * 6,
-            )
-        }
-        gl.disable(gl.DEPTH_TEST)
-        gl.enable(gl.BLEND)
-        drawStroke()
-        gl.bindBuffer(gl.ARRAY_BUFFER, pen)
-        gl.bufferSubData(gl.ARRAY_BUFFER, 0, stream)
-        gl.enableVertexAttribArray(0)
-        gl.enableVertexAttribArray(1)
-        gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 24, 0)
-        gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 24, 16)
-        gl.drawArrays(gl.TRIANGLE_STRIP, 0, samples * 2)
-        gl.disableVertexAttribArray(0)
-        gl.disableVertexAttribArray(1)
+        words?.draw(route.verse, ratio, time, dx, dy, velocity)
+        if (flying) trip!.draw(canvas.width, canvas.height)
+        stroke(ratio, m, moving)
+        settle()
+      },
+      // First answer to a slow graphics card, before lowering the detail.
+      lighten() {
+        if (!polish) return false
+        polish.dispose()
+        polish = undefined
+        return (route.plain = true)
       },
     }
   } catch (e) {

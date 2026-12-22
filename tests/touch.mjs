@@ -50,6 +50,9 @@ try {
   await move('#passage')
   await grab('astronaut')
   await move('.closing')
+  // The flight draws the astronaut here, so he survives the sculptures' canvas.
+  await p.waitForSelector('.signal.alive')
+  await p.locator('.signal .hail').tap()
   await p.locator('.signal .spin').tap()
   await grab('contact')
   await p
@@ -58,7 +61,8 @@ try {
   await p.waitForSelector('.metals', { state: 'detached' })
   await p.waitForFunction(() => document.querySelector('.signal img').naturalWidth > 0)
   assert.ok(await p.isVisible('.signal img'))
-  assert.equal(await p.locator('.spin:visible').count(), 0)
+  assert.equal(await p.locator('.service .spin:visible').count(), 0)
+  assert.equal(await p.locator('.signal .spin:visible').count(), 1)
   await grab('fallback')
   assert.deepEqual(errors, [])
   const log = {

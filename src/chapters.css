@@ -490,9 +490,9 @@
 }
 .signal {
   width: 100%;
-  aspect-ratio: 1.27;
+  height: clamp(420px, 74svh, 820px);
   min-width: 0;
-  background: radial-gradient(ellipse closest-side, #794aad33, transparent);
+  background: radial-gradient(ellipse closest-side, #2b7f9a26, transparent);
 }
 .signal img {
   position: absolute;
@@ -501,9 +501,20 @@
   width: 100%;
   height: 100%;
   mask-image: none;
+  transition: opacity 0.5s;
 }
-.forged .signal img {
-  visibility: hidden;
+/* The live astronaut takes over from his portrait. */
+.signal.alive {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  background: none;
+}
+.signal.alive.held {
+  cursor: grabbing;
+}
+.signal.alive img {
+  opacity: 0;
 }
 .closing .email a {
   position: relative;
@@ -575,7 +586,7 @@
     height: 210px;
   }
   .signal {
-    max-width: 415px;
+    height: min(66svh, 520px);
     margin: auto;
     grid-row: 1;
   }
@@ -663,9 +674,40 @@
   border: 1px solid #c4eaff47;
   z-index: 3;
 }
-.forged .spin {
+.hail {
+  display: none;
+  position: absolute;
+  right: 58px;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--ice);
+  background: #0c14248c;
+  border-radius: 50%;
+  border: 1px solid #c4eaff47;
+  z-index: 3;
+}
+.forged .spin,
+.signal.alive :is(.spin, .hail) {
   display: grid;
   place-items: center;
+}
+.signal:not(.alive) .spin {
+  display: none;
+}
+/* A raised hand, drawn with a mask so it follows the text colour. */
+.hail:before {
+  content: '';
+  width: 21px;
+  height: 21px;
+  background: currentColor;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-6.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V12m0-2.5a1.5 1.5 0 0 1 3 0V15a7 7 0 0 1-7 7h-1a7 7 0 0 1-5.7-3L4 14.5a1.6 1.6 0 0 1 2.5-2L8 14'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  transform-origin: 50% 90%;
+  transition: rotate 0.3s;
+}
+.hail:is(:hover, :focus-visible):before {
+  rotate: 16deg;
 }
 .spin:before {
   content: '↻';
@@ -677,11 +719,11 @@
 .spin:is(:hover, :focus-visible):before {
   rotate: 125deg;
 }
-.spin:is(:hover, :focus-visible) {
+:is(.spin, .hail):is(:hover, :focus-visible) {
   background: #133951;
   box-shadow: 0 0 22px #7afaff2b;
 }
-.spin:active {
+:is(.spin, .hail):active {
   scale: 0.87;
 }
 .ready .home header.travelling {
@@ -749,8 +791,22 @@
     radial-gradient(ellipse 51% 59% at 76% 50%, #040812eb 12%, #050812aa 63%, transparent),
     radial-gradient(ellipse 38% 40% at 20% 45%, #070b138a, transparent);
 }
-.home .closing:before {
-  background: radial-gradient(ellipse 50% 61% at 26% 50%, #040917d9, transparent);
+.home #contact:before {
+  background: radial-gradient(ellipse 40% 56% at 21% 50%, #040917c4, transparent);
+}
+/* He is part of the scene behind the page, so nothing may tint him. */
+.home #contact:after {
+  content: none;
+}
+@media (min-width: 761px) {
+  .home .closing {
+    align-items: center;
+    padding-block: 96px 12px;
+    min-height: calc(100svh - 112px);
+  }
+  .home .signal {
+    height: clamp(380px, 70svh, 860px);
+  }
 }
 .home
   :is(#engineer, #journey, #capabilities, #services, #lab, #ongoing-projects, footer)
@@ -801,6 +857,9 @@
   .home :is(#engineer, #journey, #capabilities, #services, #lab, #ongoing-projects, .closing):before {
     inset: -4% -5%;
     background: linear-gradient(transparent, #04091784 11%, #04091784 89%, transparent);
+  }
+  .home #contact:before {
+    background: linear-gradient(transparent 52%, #040917b0 66%, #04091784 92%, transparent);
   }
   .home .feature .caption:before {
     background: radial-gradient(ellipse 68% 60% at 42% 50%, #060914ee 18%, #06091499 75%, transparent);

@@ -16,6 +16,7 @@
     "e2e": "node tests/qa.mjs",
     "posters": "node tools/posters.mjs",
     "motion": "node tests/motion.mjs",
+    "voyage": "node tests/voyage.mjs",
     "scan": "node tests/scan.mjs",
     "profile": "node tests/profile.mjs"
   },

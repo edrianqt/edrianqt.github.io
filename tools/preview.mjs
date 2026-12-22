@@ -15,6 +15,7 @@ const types = {
   '.pdf': 'application/pdf',
   '.xml': 'application/xml',
   '.txt': 'text/plain',
+  '.bin': 'application/octet-stream',
 }
 const headers = Object.fromEntries(
   readFileSync('dist/_headers', 'utf8')

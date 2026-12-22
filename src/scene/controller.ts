@@ -1,4 +1,4 @@
-import { route, measureJourney, itinerary } from './journey.ts'
+import { route, crossing, held, measureJourney, itinerary, reading, show } from './journey.ts'
 import type { Params } from './render.ts'
 import { safeNumber } from '../logic.ts'
 
@@ -217,11 +217,13 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       Object.assign(route, {
         phase,
         clock,
-        distance: position,
+        distance: held(position),
+        verse: reading((position / 1.92) * screenHeight),
         speed: velocity,
         x: hoverX,
         y: hoverY,
         live: true,
+        ...crossing((position / 1.92) * screenHeight),
       })
       const target = [
         yaw,
@@ -241,7 +243,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
         movement[i] += (target[i] - movement[i]) * a
         if (Math.abs(target[i] - movement[i]) > 0.001) settled = false
       }
-      movement.splice(11, 9, clock, position, hoverX, hoverY, force, velocity, inkX, inkY, phase)
+      movement.splice(11, 9, clock, route.distance, hoverX, hoverY, force, velocity, inkX, inkY, phase)
       links?.style.setProperty('--rush', velocity.toFixed(3))
       return !playing && settled
     }
@@ -326,7 +328,10 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     stop()
     version++
     pending = false
-    if (!id) route.live = false
+    if (!id) {
+      route.live = false
+      show(false)
+    }
     host.classList.remove('rendering')
     device?.destroy()
     device = undefined
@@ -353,6 +358,11 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     if ((!id ? stillTime < 1250 : true) && ++warm > 2 && !low) {
       slow = ms > 37 ? slow + 1 : Math.max(slow - 1, 0)
       if (slow > 3 || (ms > 110 && slow > 1)) {
+        if ('lighten' in device && device.lighten()) {
+          warm = slow = 0
+          schedule()
+          return
+        }
         release()
         low = true
         warm = slow = 0
@@ -405,8 +415,9 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       return
     }
     if (!id && run) {
+      // The figure keeps moving, so only an empty view may slow down.
       if (done && low) {
-        settle = window.setTimeout(schedule, 75)
+        settle = window.setTimeout(schedule, route.figure ? 24 : 75)
       } else schedule()
     } else if (done) last = 0
     else schedule()

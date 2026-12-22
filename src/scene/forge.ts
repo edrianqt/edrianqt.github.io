@@ -1,3 +1,5 @@
+import type { Astronaut, Shot } from './astronaut.ts'
+import { route } from './journey.ts'
 // Sweep elliptic cross sections along analytic curves. All visible windows
 // share one transparent drawing buffer, one shader and one animation clock.
 const vertex = `#version 300 es
@@ -58,12 +60,9 @@ vec3 center(float a,float k) {
    p.xy*=turn(-.75+d*.55+x*.5);
    p.yz*=turn(y*.6+.2*sin(time));
  }else{
-   float b=a+.1*sin(time);
-   p=vec3(1.04*cos(b),.55*sin(2.*b),.42*sin(b));
-   p.yz*=turn(.34*sin(.6*time)+.56*y);
-   p.xy*=turn(.27+.17*sin(time*.5)+.44*y);
-   p.xz*=turn(x*.64+d*.44);
-   p*=.92+.05*l;
+   // dust orbiting the astronaut
+   p=vec3(.96*cos(a),.2*sin(a),.9*sin(a));
+   p.xy*=turn(.32+.08*sin(time*.4)+.1*y);
  }
  if(mode>=2){p.xz*=turn(spin);p.yz*=turn(.35*sin(spin));}
  return p;
@@ -98,7 +97,6 @@ void main(){
     if(mode==2){w=.061;h=.044;twist=.18;}
     if(mode==3){w=.103;h=.033;twist=a+state.x*.78;}
     if(mode==4){w=.109;h=.068;twist=1.1*a;w*=.16+.84*pow(max(0.,sin(a*.5)),.36);}
-    if(mode==5){w=.188;h=.056;twist=1.5*a+state.x*.96+state.w*1.5;}
     vec3 U=cos(twist)*b+sin(twist)*n,V=cross(tangent,U);
     p+=w*cos(f)*U+h*sin(f)*V;
     normal=normalize(h*cos(f)*U+w*sin(f)*V);
@@ -107,7 +105,6 @@ void main(){
  world=p;
  float depth=1.-p.z*(mode==0?.03:.19);
  vec2 scale=vec2(1./opt.w,1.)*min(opt.w,1.);
- if(mode==5)scale*=min(opt.w/1.31,1.02);
  gl_Position=vec4(p.xy*scale,-p.z*.53,depth);
 }`
 const fragment = `#version 300 es
@@ -174,7 +171,81 @@ export function forge(canvas: HTMLCanvasElement) {
   )
   const spin = gl.getUniformLocation(program, 'spin')
   gl.depthFunc(gl.LEQUAL)
+  // ---------- the figure, for every page without the flight ----------
+  let man: Astronaut | undefined,
+    kit: typeof import('./astronaut.ts') | undefined,
+    shot: Shot | undefined,
+    asked = false,
+    ended = false,
+    reveal = 0
+  async function summon(low: boolean) {
+    const [module, { model }] = await Promise.all([import('./astronaut.ts'), import('./model.ts')])
+    const data = await model()
+    if (ended) return
+    kit = module
+    man = module.astronaut(gl!, data, !low)
+  }
   return {
+    companion(
+      rect: DOMRect,
+      ratio: number,
+      time: number,
+      x: number,
+      y: number,
+      dt: number,
+      low: boolean,
+    ) {
+      if (!asked) {
+        asked = true
+        summon(low).catch(() => {})
+      }
+      try {
+        if (!man || !kit || !man.compiled()) return false
+      } catch {
+        // His still stays in place if the shaders do not suit this driver.
+        man = undefined
+        return false
+      }
+      reveal = Math.min(1, reveal + Math.min(0.05, dt) / 1.7)
+      // A little wider than the element, so his arms have room.
+      const w = Math.round(rect.width * ratio * 1.24),
+        h = Math.round(rect.height * ratio * 1.16)
+      const left = Math.round((rect.left + rect.width / 2) * ratio - w / 2),
+        top = canvas.height - Math.round((rect.top + rect.height / 2) * ratio + h / 2)
+      if (w < 2 || h < 2) return false
+      const aspect = w / h,
+        view = 0.46,
+        away = Math.max(1.22, 1 / aspect) / Math.tan(view / 2)
+      const pose = kit.loosen(kit.resting.slice(), time, 0)
+      kit.gaze(pose, x, y, Math.max(0, Math.cos(route.spin)))
+      kit.greet(pose, route.wave, time)
+      shot = {
+        clip: kit.perspective(view, aspect, 0.2, 30),
+        eye: [0, 0, 0],
+        at: [0, Math.sin(time * 0.8) * 0.035 - 0.02, -away],
+        angles: [
+          0.08 + route.tilt + Math.sin(time * 0.37) * 0.05,
+          -0.24 + route.spin + Math.sin(time * 0.29) * 0.08 + x * 0.1,
+          Math.sin(time * 0.43) * 0.04 - 0.04,
+        ],
+        size: 1,
+        pose,
+        time,
+        travel: time * 0.2,
+        daylight: 0,
+        reveal,
+        glow: 1 + 0.25 * Math.sin(time * 1.6),
+        light: shot?.light ?? kit.studio(),
+      }
+      man.shade(shot)
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+      gl.disable(gl.SCISSOR_TEST)
+      gl.viewport(left, top, w, h)
+      gl.clear(gl.DEPTH_BUFFER_BIT)
+      const shown = man.draw(shot)
+      gl.useProgram(program)
+      return shown
+    },
     begin(w: number, h: number) {
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
@@ -212,7 +283,8 @@ export function forge(canvas: HTMLCanvasElement) {
       gl.uniform1i(sparks, 0)
       gl.enable(gl.DEPTH_TEST)
       gl.disable(gl.BLEND)
-      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (steps + 1) * 2, facets * [3, 1, 3, 3, 2, 1][mode])
+      if (mode < 5)
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (steps + 1) * 2, facets * [3, 1, 3, 3, 2][mode])
       gl.disable(gl.DEPTH_TEST)
       gl.enable(gl.BLEND)
       gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
@@ -220,6 +292,8 @@ export function forge(canvas: HTMLCanvasElement) {
       gl.drawArrays(gl.POINTS, 0, low ? 620 : 1750)
     },
     dispose() {
+      ended = true
+      man?.dispose()
       gl.deleteProgram(program)
     },
   }

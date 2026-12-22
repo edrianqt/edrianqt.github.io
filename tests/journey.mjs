@@ -40,6 +40,14 @@ try {
             window.capture.distance = values[2]
           }
           if (name === 'course') window.capture.phase = values[0]
+          // The passage takes over the same canvas while it fills the screen.
+          if (name === 'run') {
+            contexts.add(this)
+            window.capture.draws++
+            window.capture.contexts = contexts.size
+            window.capture.travel = values[1]
+            window.capture.presence = values[3]
+          }
         }
         return set.call(this, u, ...values)
       }
@@ -76,14 +84,18 @@ try {
         if (end) scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' })
         else n.scrollIntoView({ block: 'center', behavior: 'instant' })
       }, id === 'contact')
+      const flown = id === 'passage'
       await page.waitForFunction(
-        (i) => window.capture.distance > 0 && Math.abs(window.capture.phase - i) < 0.025,
-        index,
+        ([i, flown]) =>
+          flown
+            ? window.capture.travel > 0 && window.capture.presence > 0.95
+            : window.capture.distance > 0 && Math.abs(window.capture.phase - i) < 0.025,
+        [index, flown],
       )
       const state = await page.evaluate(() => ({ ...window.capture, y: scrollY }))
       assert.equal(state.contexts, 1)
       if (index) {
-        assert.ok(state.distance > samples.at(-1).distance)
+        if (!flown) assert.ok(state.distance > samples.at(-1).distance)
         assert.ok(state.draws > samples.at(-1).draws)
       }
       samples.push({ id, ...state })

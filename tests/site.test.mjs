@@ -6,6 +6,10 @@ import { pages, labs, ongoing, caseUrl, resume } from '../src/content.ts'
 import { profile } from '../src/scene/iris.ts'
 import { mesh } from '../src/scene/mesh.ts'
 import { matches, draft, safeNumber } from '../src/logic.ts'
+import { gunzipSync } from 'node:zlib'
+import { crossing, held, reading } from '../src/scene/journey.ts'
+import { STRIDE, unpack } from '../src/scene/unpack.ts'
+import { pose, skeleton } from '../src/scene/astronaut.ts'
 test('typed inventory, evidence and media', () => {
   assert.equal(new Set(pages).size, pages.length)
   assert.equal(new Set(projects.map((p) => p.slug)).size, projects.length)
@@ -98,4 +102,64 @@ test('query validation, bounds, combined filtering', () => {
   assert.equal(safeNumber('2e4', 1, 100, 40), 100)
   assert.ok(matches(' FLASK ', 'Applications', 'Applications', 'Flask'))
   assert.ok(!matches('', 'Websites', 'Applications', 'Flask'))
+})
+test('the statement slows the scene without moving the chapters after it', () => {
+  const at = { from: 1.6, length: 3, height: 800 }
+  assert.equal(held(1, at), 1)
+  assert.ok(held(4.6, at) - held(1.6, at) < 0.7)
+  // Later chapters keep their own spacing.
+  assert.ok(Math.abs(held(9, at) - held(7, at) - 2) < 1e-9)
+  let before = -1
+  for (let d = 0; d < 12; d += 0.1) {
+    assert.ok(held(d, at) > before)
+    before = held(d, at)
+  }
+  assert.equal(held(5, { from: 0, length: 0, height: 800 }), 5)
+  assert.ok(reading(300, at) >= 0 && reading(900, at) > reading(300, at))
+})
+test('the passage maps scroll to progress, arrival and the rising window', () => {
+  const at = { top: 5000, span: 4000, rest: 800, height: 800 }
+  assert.deepEqual(crossing(5000, at), { passage: 0, arrive: 0, lift: 0 })
+  assert.equal(crossing(9000, at).passage, 1)
+  assert.equal(crossing(9400, at).arrive, 0.5)
+  assert.equal(crossing(99999, at).arrive, 1)
+  assert.equal(crossing(4600, at).lift, 1)
+  // Without a passage there is no flight to start.
+  assert.equal(crossing(9000, { ...at, span: 0 }).passage, -9)
+})
+test('the astronaut file unpacks to a sound, rigged mesh', () => {
+  const file = fs.readFileSync('src/scene/astronaut.bin')
+  assert.ok(file.length < 420000)
+  const raw = gunzipSync(file)
+  const { vertices, indices, low, span } = unpack(
+    raw.buffer.slice(raw.byteOffset, raw.byteOffset + raw.length),
+  )
+  const count = vertices.byteLength / STRIDE
+  assert.ok(count > 20000 && count < 65536 && indices.length % 3 === 0)
+  let top = 0
+  for (const i of indices) top = Math.max(top, i)
+  assert.equal(top, count - 1)
+  assert.ok(low.every(Number.isFinite) && span > 1.8 && span < 2.4)
+  const view = new DataView(vertices)
+  const ten = (word, shift) => ((word >> shift) << 22) >> 22
+  for (let i = 0; i < count; i += 7) {
+    const o = i * STRIDE,
+      n = view.getUint32(o + 8, true)
+    const length = Math.hypot(ten(n, 0), ten(n, 10), ten(n, 20)) / 511
+    assert.ok(Math.abs(length - 1) < 0.02, 'normal ' + i + ' ' + length)
+    assert.ok(view.getUint8(o + 16) < 10 && view.getUint8(o + 17) < 15 && view.getUint8(o + 18) < 15)
+  }
+  assert.throws(() => unpack(new ArrayBuffer(64)))
+})
+test('the rig rests exactly in the modelled pose and turns about its joints', () => {
+  const still = skeleton(new Float32Array(180), pose({}))
+  for (let b = 0; b < 15; b++)
+    for (let r = 0; r < 3; r++)
+      for (let c = 0; c < 4; c++)
+        assert.ok(Math.abs(still[b * 12 + r * 4 + c] - (r === c ? 1 : 0)) < 1e-6)
+  // Bending an elbow leaves the shoulder and the other arm alone.
+  const bent = skeleton(new Float32Array(180), pose({ elbowA: [-1, 0, 0] }))
+  assert.deepEqual([...bent.slice(36, 48)], [...still.slice(36, 48)])
+  assert.deepEqual([...bent.slice(72, 108)], [...still.slice(72, 108)])
+  assert.ok(Math.abs(bent[48 + 5] - Math.cos(1)) < 1e-6)
 })

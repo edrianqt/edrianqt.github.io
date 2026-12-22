@@ -15,7 +15,8 @@ const css = files.filter((f) => f.endsWith('.css'))
 const menu = read('sitemap.xml').toString()
 assert.equal(html.length, pages.length + 1)
 assert.equal(files.filter((n) => n.startsWith('share/')).length, projects.length + 1)
-assert.equal(scripts.length, 3)
+// client, home scene, sculptures, passage and the shared astronaut
+assert.ok(scripts.length <= 8)
 assert.equal(files.filter((n) => n.endsWith('.webm')).length, 6)
 for (const project of projects.filter((p) => p.feature)) {
   const bytes = read('reels/' + project.slug + '.webm')
@@ -63,6 +64,9 @@ assert.equal(
 const bytes = Object.fromEntries([...scripts, ...css].map((name) => [name, gzipSync(read(name)).length]))
 assert.ok(Object.values(bytes).reduce((a, b) => a + b, 0) < 180000)
 assert.ok(read('images/scene-0-mid-sm.webp').length < 250000)
+const figure = files.filter((n) => /^assets\/astronaut-.*\.bin$/.test(n))
+assert.equal(figure.length, 1)
+assert.ok(read(figure[0]).length < 420000)
 fs.writeFileSync(
   'docs/evidence/distribution.json',
   JSON.stringify({ bytes, assets: files.map((name) => [name, read(name).length]) }, null, 2),

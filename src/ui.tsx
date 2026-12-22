@@ -140,7 +140,7 @@ export function Footer({ contact = false }: { contact?: boolean }) {
             <Email />
           </div>
           <div className="signal" data-form="5" aria-hidden="true">
-            <img loading="lazy" width="960" height="960" alt="" src="/images/form-5.webp" />
+            <img loading="lazy" width="900" height="900" alt="" src="/images/form-5.webp" />
           </div>
         </div>
       )}
