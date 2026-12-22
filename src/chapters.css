@@ -1,0 +1,811 @@
+/* The lower chapters keep their natural document positions. */
+.metals {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 2;
+}
+:is(.section, .closing) :is(h1, h2) em {
+  font:
+    italic 400 1.07em/0.97 Georgia,
+    serif;
+  letter-spacing: -0.075em;
+  color: #bdfdff;
+}
+:is(#ongoing-projects, #services, #lab) h2,
+.closing h2 {
+  font-size: clamp(3rem, 6.65vw, 8rem);
+  letter-spacing: -0.078em;
+}
+:is(#journey, #capabilities, #services, #engineer, #lab, #ongoing-projects, .closing) {
+  --travel: 0;
+  position: relative;
+  isolation: isolate;
+  border-color: #b7dbfa27;
+}
+:is(#journey, #capabilities, #services, #engineer, #lab, #ongoing-projects, .closing):after {
+  content: '';
+  position: absolute;
+  inset: -12% 0;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    ellipse 48% 54% at var(--hot, 43%) 50%,
+    var(--hue, #2f859635),
+    transparent 99%
+  );
+  transform: translateY(calc(var(--travel) * 19%));
+  filter: blur(18px);
+}
+#ongoing-projects {
+  --hot: 64%;
+  --hue: #25509642;
+}
+#engineer {
+  --hot: 19%;
+  --hue: #23698756;
+}
+#journey {
+  --hot: 25%;
+  --hue: #49378355;
+}
+#capabilities {
+  --hot: 22%;
+}
+#services {
+  --hot: 68%;
+  --hue: #49459138;
+}
+#lab {
+  --hot: 41%;
+  --hue: #183f5552;
+}
+.switches {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.switches button {
+  font: var(--mono);
+  font-size: 13px;
+  min-height: 44px;
+  width: 50px;
+  display: grid;
+  place-items: center;
+  color: #b7c4d6;
+  position: relative;
+  transition:
+    color 0.35s,
+    transform 0.5s;
+}
+.switches button:after {
+  position: absolute;
+  bottom: 0;
+  content: '';
+  height: 1px;
+  width: 100%;
+  background: currentColor;
+  transform: scaleX(0.5);
+  opacity: 0.35;
+  transition: 0.45s;
+}
+.switches button:is(:hover, [aria-pressed='true']) {
+  color: var(--ice);
+  transform: translateY(-4px);
+}
+.switches button:is(:hover, [aria-pressed='true']):after {
+  transform: none;
+  opacity: 1;
+  box-shadow: 0 0 10px 1px #57edff88;
+}
+.deck {
+  perspective: 1500px;
+  align-items: start;
+  gap: 2vw;
+}
+.deck article {
+  min-width: 0;
+  position: relative;
+  --side: 0;
+  transition:
+    translate 0.84s var(--ease),
+    rotate 0.84s var(--ease),
+    scale 0.84s var(--ease);
+}
+.deck article a,
+.labgrid a {
+  display: block;
+}
+.deck .shot {
+  border-radius: 6px;
+  box-shadow: 0 22px 60px -26px #000c;
+  outline: 1px solid #b0cfe83d;
+  outline-offset: -1px;
+  transition:
+    transform 0.48s var(--ease),
+    box-shadow 0.62s;
+}
+.deck .spot .shot {
+  box-shadow: 0 25px 80px -28px #6ca3db69;
+}
+.deck h3,
+.labgrid h3 {
+  font-weight: 430;
+  font-size: clamp(1.6rem, 2.5vw, 3.12rem);
+}
+.deck small,
+.labno,
+.history small {
+  font: var(--mono);
+  color: #bbebfb;
+  letter-spacing: 0.065em;
+  text-transform: uppercase;
+}
+.deck small {
+  margin-top: 25px;
+}
+.deck .spot h3,
+.labgrid a:is(:hover, :focus-visible) h3 {
+  color: #c8fbff;
+}
+.deck article:before,
+.service:before,
+.history:before {
+  content: '';
+  display: block;
+  height: 1px;
+  background: linear-gradient(90deg, #abeefc, #d8c6ff 60%, transparent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.7s var(--ease);
+}
+.deck article:before {
+  position: absolute;
+  bottom: -17px;
+  width: 100%;
+}
+.deck article.spot:before,
+.service:is(:hover, :focus-within):before {
+  transform: none;
+}
+@media (min-width: 761px) {
+  .deck article {
+    translate: 0 calc(var(--side) * 22px);
+    rotate: y calc(var(--side) * -12deg);
+    scale: 0.94;
+  }
+  .deck article.spot {
+    scale: 1.05;
+    rotate: none;
+    z-index: 1;
+  }
+  .deck article .shot {
+    aspect-ratio: 1.4;
+  }
+  .deck article .shot img {
+    object-position: center top;
+  }
+  .deck article.spot .shot img {
+    transform: scale(1.04);
+  }
+  .deck article:not(.spot) .shot img {
+    filter: saturate(0.62) brightness(0.84);
+  }
+}
+.profile:is(.compact, #engineer) {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 6vw;
+}
+.halo {
+  position: relative;
+  aspect-ratio: 1;
+  align-self: center;
+  max-width: 620px;
+  width: 100%;
+  margin: auto;
+  display: grid;
+  place-items: center;
+}
+.halo-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle, #81d6fb70 26%, #548bca2e 55%, transparent 71%);
+  pointer-events: none;
+}
+.halo-ring:before,
+.halo-ring:after {
+  content: '';
+  position: absolute;
+  inset: 6%;
+  border: 1px solid #acdef75e;
+  border-radius: 50%;
+  rotate: 28deg;
+  transform: scaleY(0.94);
+}
+.halo-ring:after {
+  inset: 4%;
+  rotate: -37deg;
+}
+.forged .halo-ring:before,
+.forged .halo-ring:after {
+  opacity: 0;
+}
+#engineer .halo .portrait {
+  width: 79%;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  mask-image: none;
+  box-shadow: 0 0 55px #9ddcff27;
+  outline: 1px solid #cfeff077;
+}
+.halo .portrait img {
+  object-position: 50% 13%;
+  width: 100%;
+  height: 100%;
+}
+#engineer .bio h2 {
+  font-size: clamp(3.3rem, 6vw, 7.4rem);
+  max-width: 13ch;
+  line-height: 1;
+}
+.bio .lead {
+  max-width: 34ch;
+}
+.bio .kicker:before {
+  content: '';
+  display: inline-block;
+  width: 28px;
+  height: 1px;
+  background: var(--ice);
+  margin: 0 10px 4px 0;
+}
+#journey {
+  align-items: start;
+}
+.years {
+  position: sticky;
+  top: max(12vh, 105px);
+  align-self: start;
+}
+.dial {
+  font:
+    400 clamp(5.6rem, 13.6vw, 16rem)/1.12 Manrope,
+    sans-serif;
+  letter-spacing: -0.102em;
+  perspective: 650px;
+  overflow: hidden;
+  margin: 0.1em 0;
+  color: transparent;
+  user-select: none;
+}
+.dial span {
+  background: linear-gradient(
+    163deg,
+    #6684be 3%,
+    #c1f6ff 27%,
+    #6380a9 41%,
+    #eef5ff 50%,
+    #abb1ef 62%,
+    #6e6992 75%,
+    #acffff
+  );
+  background-clip: text;
+  display: block;
+  padding-right: 0.12em;
+}
+.history {
+  position: relative;
+  padding: clamp(30px, 4vw, 80px) 0 clamp(30px, 4vw, 80px) clamp(26px, 3.4vw, 65px);
+  border-left: 1px solid #88bfd144;
+  border-bottom: 0 !important;
+  scroll-margin-top: 110px;
+}
+.history:first-child {
+  padding-top: 32px;
+}
+.history:after {
+  content: '';
+  position: absolute;
+  left: -5px;
+  top: 41px;
+  background: #0d1322;
+  border: 1px solid #7ea6b7;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  transition:
+    background 0.4s,
+    scale 0.45s,
+    box-shadow 0.45s;
+}
+.history:not(:first-child):after {
+  top: calc(clamp(30px, 4vw, 80px) + 9px);
+}
+.history:before {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(transparent, #aefcff 22%, #9b99ed, transparent);
+  transform: scaleY(0);
+  transform-origin: top;
+}
+.history.moment:before {
+  transform: none;
+}
+.history.moment:after {
+  background: #bdfdff;
+  box-shadow: 0 0 18px 3px #73dcff;
+  scale: 1.4;
+}
+.history small {
+  display: block;
+  line-height: 26px;
+}
+.history.moment h3 {
+  color: var(--ice);
+  translate: 6px;
+}
+.history h3 {
+  font-size: clamp(1.7rem, 2.65vw, 3.4rem);
+}
+.history p {
+  max-width: 52ch;
+}
+.history:focus:not(:focus-visible) {
+  outline: none;
+}
+#capabilities summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-right: 18px;
+}
+#capabilities summary span {
+  font: var(--mono);
+  letter-spacing: 0.08em;
+  color: #95adbf;
+}
+#capabilities summary:after {
+  margin-left: auto;
+  content: '+';
+  width: 1em;
+  line-height: 1;
+  text-align: center;
+  flex: none;
+  transition: rotate 0.5s var(--ease);
+}
+#capabilities details[open] summary:after {
+  rotate: 135deg;
+}
+#capabilities details[open] summary {
+  color: var(--ice);
+}
+#capabilities details[open] {
+  border-color: #b0ebff94;
+  background: radial-gradient(ellipse at left, #89d6ff0a, transparent 80%);
+}
+.instrument,
+.model,
+.signal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse closest-side, #708aff21, transparent);
+}
+.instrument {
+  height: clamp(185px, 20vw, 370px);
+  margin: 8px auto -28px;
+}
+.model img,
+.instrument img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  position: absolute;
+  inset: 0;
+}
+.forged :is(.instrument, .model) img {
+  visibility: hidden;
+}
+.service {
+  position: relative;
+  padding-top: 0;
+  transition: translate 0.48s var(--ease);
+}
+.service:before {
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 100%;
+}
+.service h3 {
+  margin-top: 6px;
+}
+.service a {
+  width: fit-content;
+  max-width: 100%;
+}
+.service .textlink {
+  font-size: 0.93rem;
+}
+.service:is(:hover, :focus-within) h3 {
+  color: var(--ice);
+}
+.model {
+  height: clamp(180px, 18vw, 340px);
+  margin: 12px auto 0;
+}
+.labgrid {
+  perspective: 1300px;
+  gap: clamp(22px, 2.6vw, 48px);
+}
+.labgrid > div {
+  transition:
+    translate 0.6s var(--ease),
+    rotate 0.6s var(--ease);
+  position: relative;
+}
+.labgrid .labshot {
+  border-radius: 5px;
+  outline: 1px solid #ffffff1e;
+  outline-offset: -1px;
+  background: radial-gradient(ellipse at 58% 20%, #2b4054, #101827 60%, #090d14);
+}
+.labgrid .labno {
+  display: block;
+  margin-top: 22px;
+}
+.labgrid h3 {
+  margin-top: 9px;
+}
+.labgrid > div:is(:hover, :focus-within) {
+  translate: 0 -10px;
+  z-index: 1;
+}
+.labgrid > div:is(:hover, :focus-within) .labshot {
+  box-shadow: 0 0 65px -25px #85d5ff88;
+}
+.closing {
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 3vw;
+  overflow: visible;
+  --hot: 70%;
+  --hue: #47488755;
+}
+.closing:before {
+  background: radial-gradient(ellipse at 37% 48%, #29749e1c, transparent 76%);
+}
+.closing:after {
+  inset: 0;
+  transform: none;
+}
+.closing h2 {
+  max-width: 10ch;
+  line-height: 1.02;
+}
+.signal {
+  width: 100%;
+  aspect-ratio: 1.27;
+  min-width: 0;
+  background: radial-gradient(ellipse closest-side, #794aad33, transparent);
+}
+.signal img {
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  mask-image: none;
+}
+.forged .signal img {
+  visibility: hidden;
+}
+.closing .email a {
+  position: relative;
+  overflow-wrap: anywhere;
+}
+.closing .email a:after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4px;
+  height: 1px;
+  background: var(--ice);
+  transform-origin: right;
+  scale: 0 1;
+  transition: scale 0.55s;
+}
+.closing .email a:hover:after {
+  transform-origin: left;
+  scale: 1;
+}
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-quality='static'], [data-paused]) .home .labgrid > div:nth-child(1) {
+    rotate: y calc(var(--travel) * 36deg);
+    translate: 0 calc(var(--travel) * -72px);
+  }
+  html:not([data-quality='static'], [data-paused]) .home .labgrid > div:nth-child(3) {
+    rotate: y calc(var(--travel) * -36deg);
+    translate: 0 calc(var(--travel) * 72px);
+  }
+  html:not([data-quality='static'], [data-paused]) .home .labgrid > div:is(:hover, :focus-within) {
+    rotate: none;
+    translate: 0 -14px;
+  }
+}
+@media (max-width: 960px) {
+  .years h2 {
+    font-size: clamp(1.95rem, 4.3vw, 3.5rem);
+  }
+  .deck article h3 {
+    font-size: 1.48rem;
+  }
+}
+@media (max-width: 760px) {
+  :is(#ongoing-projects, #services, #lab) h2,
+  .closing h2,
+  #engineer .bio h2 {
+    font-size: clamp(2.33rem, 10vw, 4.1rem);
+  }
+  .profile:is(.compact, #engineer),
+  .closing {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 35px;
+  }
+  #engineer .halo {
+    max-width: 410px;
+  }
+  .years {
+    position: static;
+  }
+  .dial {
+    font-size: clamp(5.1rem, 23vw, 9rem);
+    margin: 4px 0;
+  }
+  .years h2 {
+    font-size: clamp(2.2rem, 9.35vw, 3.55rem);
+  }
+  .instrument {
+    height: 210px;
+  }
+  .signal {
+    max-width: 415px;
+    margin: auto;
+    grid-row: 1;
+  }
+  .closing .email {
+    font-size: clamp(0.8rem, 4vw, 1rem);
+  }
+  .history h3 {
+    font-size: 1.62rem;
+  }
+  .deck article {
+    transition: scale 0.53s var(--ease);
+    scale: 0.96;
+  }
+  .deck article.spot {
+    scale: 1;
+  }
+  .model {
+    height: 210px;
+  }
+  .labgrid > div {
+    translate: 0 0;
+  }
+  .switches button {
+    width: 44px;
+  }
+  .service p {
+    max-width: 43ch;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .deck article,
+  .labgrid > div,
+  .history h3 {
+    translate: none !important;
+    scale: 1 !important;
+    rotate: none !important;
+  }
+}
+:is(html[data-quality='static'], html[data-paused]) :is(.deck article, .labgrid > div, .history h3) {
+  translate: none !important;
+  rotate: none !important;
+  scale: 1 !important;
+}
+:is(html[data-quality='static'], html[data-paused]) :is(.section, .closing) * {
+  transition: none !important;
+}
+
+:is(.section, .closing) :is(h2, h3) {
+  word-spacing: 0.038em;
+}
+:is(.section, .closing) :is(h1, h2) em {
+  margin-inline: 0.075em;
+  letter-spacing: -0.067em;
+}
+.feature h3 {
+  word-spacing: 0.075em;
+  letter-spacing: -0.072em;
+  font-size: clamp(3rem, 6.95vw, 9rem);
+}
+#ongoing-projects[data-active='0'] {
+  --hot: 20%;
+  --hue: #ab52214a;
+}
+#ongoing-projects[data-active='1'] {
+  --hot: 52%;
+  --hue: #077a7657;
+}
+#ongoing-projects[data-active='2'] {
+  --hot: 84%;
+  --hue: #435aa960;
+}
+#ongoing-projects:after {
+  transition: background 0.6s;
+}
+.spin {
+  display: none;
+  position: absolute;
+  right: 4px;
+  bottom: 0;
+  width: 44px;
+  height: 44px;
+  color: var(--ice);
+  background: #0c14248c;
+  border-radius: 50%;
+  border: 1px solid #c4eaff47;
+  z-index: 3;
+}
+.forged .spin {
+  display: grid;
+  place-items: center;
+}
+.spin:before {
+  content: '↻';
+  font:
+    22px/1 Arial,
+    sans-serif;
+  transition: rotate 0.6s;
+}
+.spin:is(:hover, :focus-visible):before {
+  rotate: 125deg;
+}
+.spin:is(:hover, :focus-visible) {
+  background: #133951;
+  box-shadow: 0 0 22px #7afaff2b;
+}
+.spin:active {
+  scale: 0.87;
+}
+.ready .home header.travelling {
+  background: linear-gradient(#060910eb, #06091091 57%, transparent);
+}
+.home .feature,
+.home main .section:not(#work),
+.home .closing {
+  scroll-margin-top: 0;
+}
+.home #capabilities {
+  scroll-margin-top: 12px;
+}
+@media (min-width: 761px) {
+  .home #capabilities > div:first-child {
+    position: sticky;
+    top: 104px;
+    align-self: start;
+  }
+}
+@media (max-width: 760px) {
+  .feature h3 {
+    font-size: clamp(2rem, 8.8vw, 4rem);
+  }
+  .years h2 {
+    line-height: 1.1;
+  }
+}
+@media (forced-colors: active) {
+  .dial span {
+    color: CanvasText;
+  }
+}
+
+/* The silhouette has rotated rings inside its own square. */
+.halo-ring {
+  overflow: clip;
+}
+.home .feature:last-child {
+  z-index: 1;
+}
+.home :is(summary, input, button, a):focus-visible {
+  scroll-margin-top: 108px;
+}
+
+/* Include the footer and its final links in the viewing plane above the
+   persistent flight. Keep type clear without blacking out the world. */
+.home footer {
+  position: relative;
+  isolation: isolate;
+}
+.home :is(#ongoing-projects, #engineer, #journey, #capabilities, #services, #lab, .closing) {
+  border-top-color: transparent;
+}
+.home :is(#ongoing-projects, #engineer, #journey, #capabilities, #services, #lab, .closing):before {
+  content: '';
+  position: absolute;
+  inset: -8% -3%;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 73% 58% at center, #0508129c 14%, #05081254 70%, transparent);
+}
+.home :is(#engineer, #journey, #capabilities):before {
+  background:
+    radial-gradient(ellipse 51% 59% at 76% 50%, #040812eb 12%, #050812aa 63%, transparent),
+    radial-gradient(ellipse 38% 40% at 20% 45%, #070b138a, transparent);
+}
+.home .closing:before {
+  background: radial-gradient(ellipse 50% 61% at 26% 50%, #040917d9, transparent);
+}
+.home
+  :is(#engineer, #journey, #capabilities, #services, #lab, #ongoing-projects, footer)
+  :is(h1, h2, h3, summary, p, a, small, strong, label, .kicker) {
+  text-shadow:
+    0 2px 10px #02060e,
+    0 0 22px #02060e;
+}
+.home footer .solid {
+  text-shadow: none !important;
+}
+.home footer .base {
+  position: relative;
+  background: linear-gradient(0deg, #040810c9, transparent);
+}
+.home #services .service,
+.home .labgrid > div,
+.home .deck article {
+  position: relative;
+  isolation: isolate;
+}
+.home :is(#services .service, .labgrid > div, .deck article):after {
+  content: '';
+  position: absolute;
+  inset: 32% -6% -14%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse closest-side, #040810c9, #04081285 68%, transparent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ready:not([data-quality='static'], [data-paused]) .home :is(#lab, #services, #ongoing-projects) h2 {
+    transform-origin: left center;
+    transform: perspective(1050px)
+      translate3d(0, calc(-36px * var(--travel)), calc(-200px * var(--travel) * var(--travel)))
+      rotateY(calc(var(--travel) * -18deg));
+  }
+  .ready:not([data-quality='static'], [data-paused]) .home :is(.bio, .closing > div:first-child) {
+    transform: perspective(1250px) translateZ(calc(-330px * var(--travel) * var(--travel)))
+      rotateY(calc(var(--travel) * -23deg));
+    transform-origin: 20% 50%;
+  }
+  .ready:not([data-quality='static'], [data-paused]) .home .service h3 {
+    transform: perspective(1000px) translateY(calc(-27px * var(--travel)))
+      rotateX(calc(45deg * var(--travel)));
+  }
+}
+@media (max-width: 760px) {
+  .home :is(#engineer, #journey, #capabilities, #services, #lab, #ongoing-projects, .closing):before {
+    inset: -4% -5%;
+    background: linear-gradient(transparent, #04091784 11%, #04091784 89%, transparent);
+  }
+  .home .feature .caption:before {
+    background: radial-gradient(ellipse 68% 60% at 42% 50%, #060914ee 18%, #06091499 75%, transparent);
+  }
+  .home .base {
+    padding-right: 34px;
+  }
+}

@@ -1,0 +1,70 @@
+# Edrian Nathaniel · Afterlight V7
+
+Local portfolio and static production build. [Open the running preview](http://127.0.0.1:4207/) while its local server is active. The copy in dist is ready to review. On Windows double-click START-PREVIEW.cmd to serve that copy at [port 4177](http://127.0.0.1:4177/) if the original session ends. A Node runtime is required. Opening an HTML file directly from Explorer will bypass root-relative routing.
+
+## Take a first look
+
+Move the pointer through the opening and watch the trail follow it. Drag the E to rotate it and click to separate its facets. Open Inspect the craft to change the surface or twist. Reset returns to the initial view. Sound starts off. Scroll to fly into the featured projects. Use the Work link for the full index. The case images open at a larger size. About carries Edrian’s original portrait.
+
+## Build and verify
+
+Use Node 24 and npm. The build was verified on Windows using Node 24.22.1. In PowerShell use npm.cmd if the script execution policy blocks npm.ps1.
+
+```sh
+npm ci
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run preview
+```
+
+The last command binds 127.0.0.1:4177. Use another terminal for these checks.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run e2e
+npm run motion
+node tests/touch.mjs
+node tests/journey.mjs
+npm run scan
+npm run profile
+npm audit
+```
+
+PORT sets the server port. BASE sets the test origin. CHROME_PATH can select an installed Chromium executable. For this review I set BASE to http://127.0.0.1:4207 and used the bundled Chromium headless shell, Firefox and WebKit. Set RECORD=1 in the environment before running the motion suite to refresh the walkthrough. The suites write screenshots and measurements to docs/evidence. npm run dev builds once and serves dist. Rerun npm run build after edits and refresh. There is no backend or external submission service. The email form validates locally and offers a mailto draft and a copy fallback.
+
+## Architecture and maintenance
+
+React components in src/pages.tsx, src/ui.tsx and src/exhibit.tsx generate semantic HTML at build time. Vite compiles the small browser module separately. Browser behavior uses scoped DOM listeners in src/client.ts, src/gallery.ts, src/atmosphere.ts and src/projection.ts and the optional WebGL 2 renderer under src/scene. There is no React hydration bundle, animation framework, analytics client, remote font, external model or production API call. Static files and standard links handle reloads and browser history. The source-only Vite SSR build stays out of dist.
+
+- Add a project in src/work.ts with a unique slug, two related slugs, role, credit, date or blank period, evidence, availability and feature order. Use 0 for an ordinary study and feature positions 1 to 6 in display order for Selected Work. Store the optional interface detail heading and text together on that record. On reordering, update the expected list in tests/site.test.mjs and tests/qa.mjs. Add approved screenshots under public/images as slug-640.webp and slug-1440.webp, ideally 8:5, and log the source and rights. The larger historical captures preserve their original 1200 px width. Cards, filters, case pages, menu count, contact context, migration inventory, sitemap and share cards derive from the record. Review responsive screenshots and the share image for long titles.
+- Update profile facts, services, capabilities, topics, ongoing projects and the email in src/content.ts. Phone and SMS links live in Contact in src/pages.tsx. Social links are in src/ui.tsx. Replace the verified PDF under public/documents only with an approved file. Update its digest in tools/verify.mjs, the source record and aliases if necessary.
+- Edit the opening geometry, pigments, dust and trails in src/scene/flight.ts. Camera timing, lights, pointer sampling, quality and pause live in src/scene/controller.ts. Edit the Lab metal study in src/scene/iris.ts. The 27 sheets share one indexed instanced draw. The pleat study uses a UV grid in src/scene/mesh.ts. The slit uses a full-screen triangle. The two study shaders live in src/scene/shaders.ts. Update study notes in src/content.ts and controls in src/exhibit.tsx. After geometry, defaults or material changes, run npm run posters, inspect the stills, rebuild and repeat the graphics tests. Keep preset values aligned between tools/posters.mjs and src/scene/controller.ts.
+- Graphics settings are in the header sliders button. Auto starts software renderers in Low and can downshift other devices after sustained slow frames. Low limits resolution and mesh complexity. Static uses three representative renders per study. OS reduced motion takes precedence. The selected mode is stored as afterlight where localStorage works. Mobile Home starts with a still and loads the renderer on interaction or scroll. On larger screens the renderer follows poster paint. The Lab creates one additional preview canvas on demand for hover. The opening animates continuously until paused or out of view. On slower devices it reduces idle updates. The renderer releases resources on page exit, allows one browser context restoration and keeps the still if graphics fail. No automatic page reload.
+- Build output verification lives in tools/verify.mjs. It checks expected files, local asset paths, canonical tags, sitemap entries, the approved PDF hash, presentation exclusions and size budgets.
+
+## Animation and graphics
+
+Open [Selected Work](http://127.0.0.1:4207/#feature-1) and click or tap the image itself. Scroll, swipe, press Escape or choose Close to return to the same place. Read case study opens the full page. The animated preview uses the case URL so reload and copied links also lead to the full study. Reduced motion and Static use direct links.
+
+[Six projects and lower sections](docs/evidence/all-chapters.jpg) · [Touch preview](docs/evidence/mobile-flight.jpg) · [Project click and return](docs/evidence/project-transition.webm) · [Astronaut to contact](docs/evidence/astronaut-flight.webm) · [Full walkthrough](docs/evidence/walkthrough.webm)
+
+Edit the camera stops in src/scene/journey.ts, the orbit in src/carousel.ts and the reversible project animation in src/screening.ts. The radial shader in src/refraction.ts uses the current video frame on hover. It uses a still and the panel title on first tap. Keep the title and category in src/work.ts. [View the six recordings side by side](docs/evidence/reels.jpg). The six local WebM reels in public/reels are silent recordings of the actual public sites. Match the project slug when replacing a clip. Keep the 8:5 crop and use a short seamless loop. The inline player in src/reels.ts moves into the viewer on click. On touch, tap to play. The astronaut in src/scene/astronaut.ts is drawn in the same WebGL context as the tunnel. Adjust the length of #passage in src/screening.css. Reduced motion and Static skip the corridor and use the normal project links.
+
+The lower sections use src/chapters.ts and src/chapters.css. Edit the analytic curves and materials in src/scene/forge.ts. Run node tools/forms.mjs to regenerate the five still renders before rebuilding. Use npm run posters for the opening and the three Lab studies. The contact ribbon and the service models have Spin buttons. Use the numbers beside In development or Experience to choose an item. A skill selection changes the knot in Capabilities.
+
+## Review material
+
+[Recorded walkthrough](docs/evidence/walkthrough.webm) · [Copper](docs/evidence/copper.jpg) · [Oxide](docs/evidence/oxide.jpg) · [Scroll transition](docs/evidence/passage.jpg) · [Gallery](docs/evidence/gallery.jpg)
+
+[Design and references](docs/DESIGN.md) · [Content review and permissions](docs/SOURCES.md) · [Project inventory](docs/INVENTORY.md) · [QA and release](docs/QA_REGISTER.md)
+
+[Desktop](docs/evidence/arrival-1440.jpg) · [Phone](docs/evidence/arrival-390.jpg) · [Portrait](docs/evidence/about-1440.jpg) · [All desktop routes](docs/evidence/overview-1440.jpg) · [All phone routes](docs/evidence/overview-390.jpg) · [Static home](docs/evidence/no-js.jpg) · [Before and after](docs/evidence/comparison.jpg)
+
+## Release and rollback
+
+1. Keep local until Edrian separately authorizes release. Reconfirm external links, screenshot and branding permissions, contact information, dates and current project status. Do the open hardware and assistive checks in the QA register.
+2. Verify the Cloudflare Pages project, root base and edrian-domain production branch with the owner. Save the current known-good deployment ID, source and account configuration before changing anything. That branch is documented as auto-deploying on push.
+3. In an authorized staging environment build with Node 24, npm ci and npm run build. Publish only dist. Check response headers, redirects, the PDF, social cards, a nested refresh, direct 404 status, keyboard and touch. GitHub Pages alone does not implement the supplied Cloudflare _headers or _redirects files.
+4. On a regression restore the previous known-good Cloudflare Pages deployment through the authorized account. Recheck the apex, www, original case links and PDF. Keep V7 isolated until fixed. This review made no production change.

@@ -1,0 +1,70 @@
+import fs from 'node:fs'
+import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
+import { gzipSync } from 'node:zlib'
+import { pages, site, resume } from '../src/content.ts'
+import { projects } from '../src/work.ts'
+const read = (path) => fs.readFileSync('dist/' + path)
+const files = fs
+  .readdirSync('dist', { recursive: true })
+  .filter((f) => fs.statSync('dist/' + f).isFile())
+  .map((f) => f.replaceAll('\\', '/'))
+const html = files.filter((f) => f.endsWith('.html'))
+const scripts = files.filter((f) => f.endsWith('.js'))
+const css = files.filter((f) => f.endsWith('.css'))
+const menu = read('sitemap.xml').toString()
+assert.equal(html.length, pages.length + 1)
+assert.equal(files.filter((n) => n.startsWith('share/')).length, projects.length + 1)
+assert.equal(scripts.length, 3)
+assert.equal(files.filter((n) => n.endsWith('.webm')).length, 6)
+for (const project of projects.filter((p) => p.feature)) {
+  const bytes = read('reels/' + project.slug + '.webm')
+  assert.equal(bytes.readUInt32BE(0), 0x1a45dfa3)
+}
+assert.doesNotMatch(read('index.html').toString(), /id="lab"|in the lab/i)
+assert.equal(css.length, 1)
+for (const route of html)
+  assert.doesNotMatch(read(route).toString(), /trace a request|#systems|tracebox/i)
+for (const name of files) {
+  assert.doesNotMatch(
+    name,
+    /\.map$|\.env|\.pem$|lab\/|legacy|portrait-|particle|core-poster|portfolio-preview|old-scene|node_modules/i,
+  )
+  if (/\.(html|css|js)$/.test(name))
+    assert.doesNotMatch(
+      read(name).toString(),
+      /innerHTML\s*=|document\.write\(|process\.env\.|VITE_SECRET|BEGIN PRIVATE KEY|SpatialGallery|ParticlePortrait|lenis|images\/lab\//i,
+    )
+}
+for (const route of pages) {
+  const page = read(route.slice(1) + 'index.html').toString()
+  assert.ok(menu.includes('<loc>' + site + route + '</loc>'))
+  assert.ok(page.includes('rel="canonical" href="' + site + route + '"'))
+  assert.match(page, /<meta name="description" content="[^"]+"/)
+  assert.match(page, /<meta property="og:image" content="https:\/\/edrian-portfolio\.pages\.dev\/share\//)
+  for (const [, url] of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (!url.startsWith('/')) {
+      assert.match(url, /^(?:https:\/\/|#|mailto:|sms:|tel:)/)
+      continue
+    }
+    const path = url.split(/[?#]/)[0].slice(1)
+    assert.ok(files.includes(path.endsWith('/') || !path ? path + 'index.html' : path), url)
+  }
+  for (const [, url] of page.matchAll(/(?:srcSet|imageSrcSet)="([^"]+)"/g)) {
+    for (const src of url.split(',')) assert.ok(files.includes(src.trim().split(' ')[0].slice(1)))
+  }
+}
+assert.equal(
+  createHash('sha256')
+    .update(read(resume.slice(1)))
+    .digest('hex'),
+  '3a967202055787eee932143acf0838705fbc0a8123deaAD7c56f296f6da52561'.toLowerCase(),
+)
+const bytes = Object.fromEntries([...scripts, ...css].map((name) => [name, gzipSync(read(name)).length]))
+assert.ok(Object.values(bytes).reduce((a, b) => a + b, 0) < 180000)
+assert.ok(read('images/scene-0-mid-sm.webp').length < 250000)
+fs.writeFileSync(
+  'docs/evidence/distribution.json',
+  JSON.stringify({ bytes, assets: files.map((name) => [name, read(name).length]) }, null, 2),
+)
+console.log('Verified', html.length, 'HTML pages,', files.length, 'files. Gzip', bytes)

@@ -1,0 +1,9 @@
+node_modules/
+.review/
+dist/
+*.log
+.env*
+
+.wrangler/
+docs/evidence/
+docs/studies/
