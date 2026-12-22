@@ -56,7 +56,7 @@ for (const p of [...projects, { slug: 'edrian', title: 'Edrian Nathaniel' }]) {
     .jpeg({ quality: 88 })
     .toFile('dist/share/' + p.slug + '.jpg')
 }
-fs.mkdirSync('docs', { recursive: true })
+fs.mkdirSync('docs/evidence', { recursive: true })
 fs.writeFileSync(
   'docs/INVENTORY.md',
   '# Published case studies\n\nAll original paths are retained. See evidence/urls.json for HTTP checks and evidence/media.json for original filenames and dimensions. Project archive screenshots supplied with the existing portfolio retain their respective owners’ rights. No broader license inferred.\n\n' +
