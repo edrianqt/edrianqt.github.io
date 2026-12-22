@@ -62,9 +62,10 @@ The lower sections use src/chapters.ts and src/chapters.css. Edit the analytic c
 
 [Desktop](docs/evidence/arrival-1440.jpg) · [Phone](docs/evidence/arrival-390.jpg) · [Portrait](docs/evidence/about-1440.jpg) · [All desktop routes](docs/evidence/overview-1440.jpg) · [All phone routes](docs/evidence/overview-390.jpg) · [Static home](docs/evidence/no-js.jpg) · [Before and after](docs/evidence/comparison.jpg)
 
-## Release and rollback
+## V7 deployment and rollback
 
-1. Keep local until Edrian separately authorizes release. Reconfirm external links, screenshot and branding permissions, contact information, dates and current project status. Do the open hardware and assistive checks in the QA register.
-2. Verify the Cloudflare Pages project, root base and edrian-domain production branch with the owner. Save the current known-good deployment ID, source and account configuration before changing anything. That branch is documented as auto-deploying on push.
-3. In an authorized staging environment build with Node 24, npm ci and npm run build. Publish only dist. Check response headers, redirects, the PDF, social cards, a nested refresh, direct 404 status, keyboard and touch. GitHub Pages alone does not implement the supplied Cloudflare _headers or _redirects files.
-4. On a regression restore the previous known-good Cloudflare Pages deployment through the authorized account. Recheck the apex, www, original case links and PDF. Keep V7 isolated until fixed. This review made no production change.
+Push to `codex/edrian-portfolio-v7` to deploy [the V7 portfolio](https://edrian-portfolio.pages.dev/). GitHub Actions installs dependencies with Node 24, builds the static site and runs the tests before uploading dist. Check the Deploy V7 portfolio run for the result.
+
+The edrian-portfolio-v7 GitHub environment supplies CLOUDFLARE_ACCOUNT_ID and the encrypted CLOUDFLARE_API_TOKEN. Wrangler targets the main production slot of the separate edrian-portfolio Pages project. The GitHub main branch and edrian.dev are independent.
+
+For rollback, restore a known-good deployment in Cloudflare Pages and revert the regression on the V7 branch before the next push.
