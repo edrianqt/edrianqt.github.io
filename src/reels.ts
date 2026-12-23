@@ -1,3 +1,20 @@
+// Apple devices ask for part of a video first and give up when a host answers
+// with all of it, as this one does. They get an H.264 copy as a finished
+// download instead. Everyone else streams the WebM.
+const apple = /apple/i.test(navigator.vendor)
+const clips = new Map<string, Promise<string>>()
+function clip(slug: string) {
+  let ready = clips.get(slug)
+  if (!ready) {
+    ready = fetch('/reels/' + slug + '.mp4').then(async (response) => {
+      if (!response.ok) throw Error('Clip unavailable')
+      return URL.createObjectURL(await response.blob())
+    })
+    ready.catch(() => clips.delete(slug))
+    clips.set(slug, ready)
+  }
+  return ready
+}
 // Move one decoder between the panel and the viewer without seeking on entry.
 export function reels(
   links: HTMLAnchorElement[],
@@ -30,13 +47,25 @@ export function reels(
     if (current !== slug) {
       movie.classList.remove('running')
       current = slug
-      movie.src = '/reels/' + slug + '.webm'
+      if (!apple) movie.src = '/reels/' + slug + '.webm'
     }
     selected = link
     if (movie.parentElement !== host) host.append(movie)
-    void movie.play().catch(() => {
+    const stopped = () => {
       if (movie.paused && selected === link) clean()
-    })
+    }
+    if (!apple) {
+      void movie.play().catch(stopped)
+      return
+    }
+    void clip(slug)
+      .then((url) => {
+        // The visitor may have moved on while it downloaded.
+        if (selected !== link || current !== slug) return
+        if (movie.src !== url) movie.src = url
+        return movie.play()
+      })
+      .catch(stopped)
   }
   movie.onplaying = () => movie.classList.add('running')
   movie.onerror = () => {

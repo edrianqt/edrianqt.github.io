@@ -1,4 +1,5 @@
 import { route } from './scene/journey.ts'
+import { pacer } from './scene/pace.ts'
 type Art = ReturnType<typeof import('./scene/forge.ts').forge>
 export function chapters(motion: MediaQueryList) {
   const root = document.documentElement
@@ -133,10 +134,10 @@ export function chapters(motion: MediaQueryList) {
     frame = 0,
     last = 0,
     clock = 0,
-    dirty = true,
-    busy = false
+    dirty = true
   let low = mobile.matches
   const slow = () => low || root.dataset.quality === 'low'
+  const pace = pacer()
   const active = () => !reduce() && !document.hidden && !failed
   const visible = new Set<HTMLElement>()
   let windows: { field: (typeof fields)[number]; rect: DOMRect }[] = []
@@ -307,10 +308,7 @@ export function chapters(motion: MediaQueryList) {
       frame = requestAnimationFrame(tick)
       return
     }
-    if (dt > 45 && dt < 400) {
-      if (busy) low = true
-      busy = true
-    } else busy = false
+    if (!low && pace.read(dt)) low = true
     last = time
     const travelling = route.live && home
     const ease = 1 - Math.exp(-Math.min(100, dt) / 165)
@@ -362,7 +360,11 @@ export function chapters(motion: MediaQueryList) {
     refresh()
   }
   document.addEventListener('ambience', preferences)
-  document.addEventListener('graphics', preferences)
+  document.addEventListener('graphics', () => {
+    low = mobile.matches
+    pace.clear()
+    preferences()
+  })
   motion.addEventListener('change', preferences)
   window.addEventListener(
     'scroll',

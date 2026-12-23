@@ -17,10 +17,14 @@ assert.equal(html.length, pages.length + 1)
 assert.equal(files.filter((n) => n.startsWith('share/')).length, projects.length + 1)
 // client, home scene, sculptures, passage and the shared astronaut
 assert.ok(scripts.length <= 8)
-assert.equal(files.filter((n) => n.endsWith('.webm')).length, 6)
+for (const kind of ['.webm', '.mp4']) assert.equal(files.filter((n) => n.endsWith(kind)).length, 6)
 for (const project of projects.filter((p) => p.feature)) {
   const bytes = read('reels/' + project.slug + '.webm')
   assert.equal(bytes.readUInt32BE(0), 0x1a45dfa3)
+  // The index has to come before the pictures for a quick start.
+  const copy = read('reels/' + project.slug + '.mp4')
+  assert.equal(copy.toString('latin1', 4, 8), 'ftyp')
+  assert.ok(copy.indexOf('moov') < copy.indexOf('mdat'))
 }
 assert.doesNotMatch(read('index.html').toString(), /id="lab"|in the lab/i)
 assert.equal(css.length, 1)

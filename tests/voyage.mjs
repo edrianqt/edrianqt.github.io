@@ -192,6 +192,121 @@ try {
     await page.close()
     passed.push('phone')
   }
+  {
+    const { page, errors } = await open(
+      { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true },
+      (page) =>
+        page.addInitScript(() => {
+          Object.defineProperty(Navigator.prototype, 'vendor', { get: () => 'Apple Computer, Inc.' })
+        }),
+    )
+    // Chromium builds without H.264 cannot play the copy that Apple devices get.
+    const playable = await page.evaluate(
+      () => document.createElement('video').canPlayType('video/mp4; codecs="avc1.64001f"') !== '',
+    )
+    if (playable) {
+      const card = page.locator('#feature-1 .cover')
+      await card.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await page.waitForTimeout(900)
+      await card.tap({ force: true })
+      await page.waitForFunction(() => {
+        const movie = document.querySelector('.screening .reel-film.running')
+        return movie && movie.currentTime > 0.3 && movie.src.startsWith('blob:')
+      })
+      passed.push('project clips on Apple devices')
+    }
+    assert.deepEqual(errors, [])
+    await page.close()
+  }
+  // Real shaders, but nothing is drawn and the clock follows a script, so each
+  // kind of device can be played back in a moment.
+  const scripted = async (options) => {
+    const { page, errors } = await open(options, (page) =>
+      page.addInitScript(() => {
+        const gl = WebGL2RenderingContext.prototype,
+          extension = gl.getExtension
+        gl.getExtension = function (name) {
+          return name === 'WEBGL_debug_renderer_info' ? null : extension.call(this, name)
+        }
+        for (const call of ['clear', 'drawArrays', 'drawElements', 'drawArraysInstanced'])
+          gl[call] = () => {}
+        let clock = 1000,
+          id = 0,
+          passes = 0
+        gl.blitFramebuffer = () => passes++
+        const queue = new Map()
+        window.requestAnimationFrame = (run) => (queue.set(++id, run), id)
+        window.cancelAnimationFrame = (key) => queue.delete(key)
+        const advance = (ms) => {
+          clock += ms
+          const due = [...queue.values()]
+          queue.clear()
+          for (const run of due) run(clock)
+        }
+        window.play = async (gaps, frames) => {
+          for (let i = 0; i < frames; i++) {
+            const point = { clientX: 300 + ((i * 7) % 400), clientY: 300 }
+            document.dispatchEvent(new PointerEvent('pointermove', point))
+            advance(gaps[i % gaps.length])
+            if (i % 6 === 5) await new Promise((next) => setTimeout(next))
+          }
+          passes = 0
+          advance(16.7)
+          advance(16.7)
+          const canvas = document.querySelector(
+            document.querySelector('[data-scene]') ? '[data-scene] canvas' : '.metals',
+          )
+          const sharp = canvas && !canvas.hidden && canvas.width / document.documentElement.clientWidth
+          return !sharp ? 'waiting' : sharp < 1.2 ? 'low' : passes ? 'full' : 'plain'
+        }
+      }),
+    )
+    const play = (gaps, frames) => page.evaluate(([g, n]) => window.play(g, n), [gaps, frames])
+    const until = async (state, gaps) => {
+      for (let i = 0; i < 60; i++) {
+        if ((await play(gaps, 12)) === state) return
+        await page.waitForTimeout(60)
+      }
+      assert.fail('never reached ' + state)
+    }
+    return { page, errors, play, until }
+  }
+  const quick = Array(70).fill(16.7)
+  const harmless = Object.entries({
+    'sixty frames': [16.7],
+    'thirty frames': [33.4],
+    'a covered window': [1016],
+    hitches: [220, 90, 310, 140, 60, ...quick],
+  })
+  {
+    const { page, errors, play, until } = await scripted({ deviceScaleFactor: 1.5 })
+    await until('full', quick)
+    for (const [name, gaps] of harmless) assert.equal(await play(gaps, 450), 'full', name)
+    // A slow card loses the last pass first and detail second. A crawl skips a step.
+    await until('plain', [55])
+    await until('low', [55])
+    await page.evaluate(() => document.dispatchEvent(new Event('graphics')))
+    await until('full', quick)
+    await play([300], 14)
+    assert.notEqual(await play(quick, 12), 'plain')
+    await until('low', quick)
+    assert.deepEqual(errors, [])
+    await page.close()
+    passed.push('detail holds through hitches and steps down when slow')
+  }
+  {
+    // Other pages have no last pass, so full detail there reads as plain.
+    const { page, errors, play, until } = await scripted({ path: '/about/', deviceScaleFactor: 1.5 })
+    await page.locator('.closing').evaluate((n) => n.scrollIntoView({ block: 'center' }))
+    await until('plain', quick)
+    for (const [name, gaps] of harmless) assert.equal(await play(gaps, 450), 'plain', name)
+    await until('low', [55])
+    await page.evaluate(() => document.dispatchEvent(new Event('graphics')))
+    await until('plain', quick)
+    assert.deepEqual(errors, [])
+    await page.close()
+    passed.push('the same rule on other pages')
+  }
   fs.writeFileSync(dir + 'voyage.json', JSON.stringify({ browser: browser.version(), passed }, null, 2))
   console.log('Voyage tests passed:', passed.length, passed)
 } finally {

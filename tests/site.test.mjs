@@ -10,6 +10,7 @@ import { gunzipSync } from 'node:zlib'
 import { crossing, held, reading } from '../src/scene/journey.ts'
 import { STRIDE, unpack } from '../src/scene/unpack.ts'
 import { pose, skeleton } from '../src/scene/astronaut.ts'
+import { pacer } from '../src/scene/pace.ts'
 test('typed inventory, evidence and media', () => {
   assert.equal(new Set(pages).size, pages.length)
   assert.equal(new Set(projects.map((p) => p.slug)).size, projects.length)
@@ -162,4 +163,40 @@ test('the rig rests exactly in the modelled pose and turns about its joints', ()
   assert.deepEqual([...bent.slice(36, 48)], [...still.slice(36, 48)])
   assert.deepEqual([...bent.slice(72, 108)], [...still.slice(72, 108)])
   assert.ok(Math.abs(bent[48 + 5] - Math.cos(1)) < 1e-6)
+})
+test('only a steadily slow second lowers the detail', () => {
+  // Feeds frame gaps in order and returns the first verdict that is not fine.
+  const judge = (gaps) => {
+    const pace = pacer()
+    let clock = 0
+    for (const ms of gaps) {
+      clock += ms
+      const load = pace.read(ms)
+      if (load) return { load, clock }
+    }
+    return { load: 0, clock }
+  }
+  const run = (ms, n) => Array(n).fill(ms)
+  assert.equal(judge(run(16.7, 600)).load, 0)
+  // Displays and battery savers that hold 30 frames a second are not slow.
+  assert.equal(judge(run(33.4, 600)).load, 0)
+  // A page in the background is paused, whatever its first frames looked like.
+  assert.equal(judge([...run(1016, 40), ...run(33.4, 60), ...run(1016, 40)]).load, 0)
+  // Shader compiles and image decodes come in bursts.
+  const hitch = [220, 90, 310, 140, 60]
+  assert.equal(
+    judge([...hitch, ...run(16.7, 120), ...hitch, ...run(16.7, 120), ...hitch, ...run(16.7, 60)]).load,
+    0,
+  )
+  const slow = judge(run(50, 200))
+  assert.ok(slow.load === 1 && slow.clock < 3000)
+  const crawl = judge(run(300, 40))
+  assert.ok(crawl.load === 2 && crawl.clock < 3500)
+  // Queued frames arrive in uneven pairs on a renderer without a graphics card.
+  const queued = judge(Array(10).fill([617, 17, 1817, 433]).flat())
+  assert.ok(queued.load === 2 && queued.clock < 8000)
+  const pace = pacer()
+  for (let i = 0; i < 60; i++) pace.read(50)
+  pace.clear()
+  assert.equal(pace.read(50), 0)
 })

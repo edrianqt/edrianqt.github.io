@@ -211,7 +211,10 @@ const vertex = `#version 300 es
 precision highp float;
 ${joints}
 uniform mat4 clip,sun;
-out vec3 rest,world,n,veil,lit;
+out vec3 rest,world;
+// Smoothed edges also shade pixels whose middle lies outside the triangle.
+// Reading these inside it keeps the light from running past its range.
+centroid out vec3 n,veil,lit;
 // The visor is a dome that squares off below the middle. Its exact slope
 // keeps reflections smooth where a mesh normal would show its facets.
 float dome(vec3 q){
@@ -248,7 +251,8 @@ void main(){}`
 const shared = `#version 300 es
 precision highp float;
 precision highp sampler2DShadow;
-in vec3 rest,world,n,veil,lit;
+in vec3 rest,world;
+centroid in vec3 n,veil,lit;
 flat in int mat;
 uniform vec3 eye;
 uniform vec4 mood; // time, travel, daylight, reveal
@@ -322,7 +326,7 @@ float shade(){
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
 void main(){
  vec3 V=normalize(eye-world),N=normalize(n);
- float sky=1.-veil.x,crease=1.-veil.y,d=(veil.z*255.-128.)/127.*.08;
+ float sky=clamp(1.-veil.x,0.,1.),crease=clamp(1.-veil.y,0.,1.),d=(veil.z*255.-128.)/127.*.08;
  vec3 col=base[mat];
  float r=grit[mat],size=trim.y,emit=0.;
  float px=length(fwidth(rest));

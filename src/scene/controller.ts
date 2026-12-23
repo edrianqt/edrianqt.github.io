@@ -1,4 +1,5 @@
 import { route, crossing, held, measureJourney, itinerary, reading, show } from './journey.ts'
+import { pacer } from './pace.ts'
 import type { Params } from './render.ts'
 import { safeNumber } from '../logic.ts'
 
@@ -19,8 +20,8 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     version = 0,
     last = 0,
     slow = 0,
-    warm = 0,
     tries = 0
+  const pace = pacer()
   let visible = false,
     paused = false,
     low = false,
@@ -355,17 +356,17 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     if (!active() || !device) return
     const ms = last ? now - last : 16
     last = now
-    if ((!id ? stillTime < 1250 : true) && ++warm > 2 && !low) {
-      slow = ms > 37 ? slow + 1 : Math.max(slow - 1, 0)
-      if (slow > 3 || (ms > 110 && slow > 1)) {
-        if ('lighten' in device && device.lighten()) {
-          warm = slow = 0
+    if ((!id ? stillTime < 1250 : true) && !low) {
+      const load = pace.read(ms)
+      if (load) {
+        pace.clear()
+        if (load < 2 && 'lighten' in device && device.lighten()) {
           schedule()
           return
         }
         release()
         low = true
-        warm = slow = 0
+        slow = 0
         void sync()
         return
       }
@@ -472,7 +473,9 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
         if (
           gl &&
           info &&
-          /swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(info.UNMASKED_RENDERER_WEBGL))
+          /swiftshader|llvmpipe|software rasterizer|basic render/i.test(
+            gl.getParameter(info.UNMASKED_RENDERER_WEBGL),
+          )
         ) {
           low = true
 
@@ -491,7 +494,9 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     low =
       quality() === 'low' ||
       (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData === true
-    warm = slow = 0
+    slow = 0
+    route.plain = false
+    pace.clear()
     fastSize = id < 2 ? 420 : 340
     if (isStatic()) {
       autoplay(false)
