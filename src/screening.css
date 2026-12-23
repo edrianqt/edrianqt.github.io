@@ -474,7 +474,7 @@ html.project-open #work .caption {
 }
 @media (prefers-reduced-motion: no-preference) {
   .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home #passage {
-    height: 690svh;
+    height: 1900svh;
     pointer-events: none;
   }
   .ready:not(.no-flight, [data-quality='static'], [data-paused]) .home #statement {
@@ -484,6 +484,6 @@ html.project-open #work .caption {
 }
 @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
   .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home #passage {
-    height: 560svh;
+    height: 1250svh;
   }
 }

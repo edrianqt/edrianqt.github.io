@@ -58,14 +58,17 @@ const grade = `${head}
 uniform sampler2D map,glow,flow;
 uniform vec4 mix_; // time, speed, aspect, bloom
 uniform vec4 rod; // centre, angle, presence
+uniform vec4 focus; // centre and radius of the figure, presence
 float noise(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 vec3 shoulder(vec3 c){return mix(c,.78+.22*(1.-exp(-(c-.78)/.22)),step(.78,c));}
 void main(){
  vec2 push=texture(flow,uv).xy,c=uv-.5;
- vec2 at=uv-push*.05;
+ // Speed stretches the world around the figure and leaves him sharp.
+ float keep=focus.w*smoothstep(1.45,.95,length((uv-focus.xy)*vec2(mix_.z,1.))/focus.z);
+ vec2 at=uv-push*.05*(1.-.7*keep);
  // a lens that stretches from the centre as the journey speeds up
  float speed=mix_.y,r=dot(c,c);
- vec2 ray=-c*(.0012+speed*.052)*(.25+r*3.)-push*.012;
+ vec2 ray=(-c*(.0011+speed*.052)*(.25+r*3.)-push*.012)*(1.-keep);
  // A solid glass rod: it flips and magnifies whatever stands behind it.
  float inside=0.,across=0.;
  if(rod.w>.001){
@@ -92,6 +95,16 @@ void main(){
   s+=texture(map,at+ray*(t*2.-1.)).rgb*k;w+=k;
  }
  vec3 col=s/w;
+ // Where nothing moves, sharpen by as much as the neighbours allow. This also
+ // recovers the edges when the scene is drawn below the screen's resolution.
+ vec2 t=1./vec2(textureSize(map,0));
+ float calm=smoothstep(1.6,.6,length(ray/t))*(1.-inside);
+ if(calm>0.){
+  vec3 m=texture(map,at).rgb,a=texture(map,at+vec2(t.x,0.)).rgb,b=texture(map,at-vec2(t.x,0.)).rgb,d=texture(map,at+vec2(0.,t.y)).rgb,e=texture(map,at-vec2(0.,t.y)).rgb;
+  vec3 lo=min(m,min(min(a,b),min(d,e))),hi=max(m,max(max(a,b),max(d,e)));
+  vec3 k=-sqrt(clamp(min(lo,1.25-hi)/max(hi,1e-3),0.,1.))*.135;
+  col=mix(col,max((m+(a+b+d+e)*k)/(1.+4.*k),0.),calm);
+ }
  col+=texture(glow,at).rgb*mix_.w;
  if(inside>0.){
   float n=across,f=pow(abs(n),5.);
@@ -136,6 +149,7 @@ export function finish(gl: WebGL2RenderingContext) {
       pen: at('pen'),
       mix: at('mix_'),
       rod: at('rod'),
+      focus: at('focus'),
     }
   }
   const shrink = compile(down),
@@ -170,6 +184,8 @@ export function finish(gl: WebGL2RenderingContext) {
   let ripples = [target(160, 90, gl.RG16F), target(160, 90, gl.RG16F)]
   let width = 0,
     height = 0,
+    wide = 0,
+    high = 0,
     px = 0,
     py = 0,
     before = 0
@@ -213,17 +229,28 @@ export function finish(gl: WebGL2RenderingContext) {
   }
   const draw = (to: Target | null, texture: WebGLTexture) => {
     gl.bindFramebuffer(gl.FRAMEBUFFER, to?.frame ?? null)
-    gl.viewport(0, 0, to?.w ?? width, to?.h ?? height)
+    gl.viewport(0, 0, to?.w ?? wide, to?.h ?? high)
     gl.activeTexture(gl.TEXTURE0)
     gl.bindTexture(gl.TEXTURE_2D, texture)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
   return {
-    begin(w: number, h: number) {
+    // The scene may be drawn smaller than the canvas it ends up on.
+    begin(w: number, h: number, across: number, down: number) {
       size(w, h)
+      wide = across
+      high = down
       gl.bindFramebuffer(gl.FRAMEBUFFER, raw)
     },
-    end(time: number, speed: number, x: number, y: number, moving: boolean, rod: number[]) {
+    end(
+      time: number,
+      speed: number,
+      x: number,
+      y: number,
+      moving: boolean,
+      rod: number[],
+      focus: number[],
+    ) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, raw)
       gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, flat!.frame)
       gl.blitFramebuffer(0, 0, width, height, 0, 0, width, height, gl.COLOR_BUFFER_BIT, gl.NEAREST)
@@ -271,6 +298,7 @@ export function finish(gl: WebGL2RenderingContext) {
       gl.bindTexture(gl.TEXTURE_2D, ripples[0].texture)
       gl.uniform4f(last.mix, time, speed, width / height, 0.3)
       gl.uniform4f(last.rod, rod[0], rod[1], rod[2], rod[3])
+      gl.uniform4f(last.focus, focus[0], focus[1], focus[2], focus[3])
       draw(null, flat!.texture)
       for (const unit of [2, 1, 0]) {
         gl.activeTexture(gl.TEXTURE0 + unit)

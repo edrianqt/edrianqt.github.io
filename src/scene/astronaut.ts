@@ -270,9 +270,12 @@ float noise(vec3 x){
 }`
 const fragment = `${shared}
 uniform sampler2DShadow depth;
+uniform highp sampler3D grain; // slope and height of smooth noise, 16 cells wide
+uniform sampler2D label;
 const vec3 A=vec3(-.541,.61,.579),B=vec3(.702,.296,-.648),C=vec3(-.742,.07,-.667),D=vec3(.47,-.52,.713);
 const vec3 base[10]=vec3[](vec3(.66,.73,.785),vec3(.7,.77,.82),vec3(.017,.038,.064),vec3(.4,.49,.55),vec3(.002,.007,.012),
  vec3(.05,.9,.82),vec3(.012,.021,.033),vec3(.25,.75,.85),vec3(.015,.34,.35),vec3(.017,.036,.06));
+const vec4 TAPE=vec4(0.,.478,.074,.0175);
 const float grit[10]=float[](.88,.33,.48,.24,.03,.5,.72,.3,.4,.46);
 // A studio softbox seen in direction d. Rough surfaces widen its edge.
 float card(vec3 d,vec3 l,vec2 h,float r){
@@ -312,15 +315,36 @@ vec3 around(vec3 d,float r){
  c+=lamp[2].rgb*lamp[2].w*card(d,C,vec2(.3,.8),r)*1.2;
  return c+mood.z*mix(vec3(.05,.3,.36),vec3(.62,1.,1.),smoothstep(-.5,.8,d.y));
 }
-vec3 bump(vec3 N,float h){
+// Tilts the normal by the slope g of a height, given in the figure's own space.
+// Positions are flat across a triangle, so detail stays crisp to the pixel.
+vec3 relief(vec3 N,vec3 g){
  vec3 x=dFdx(world),y=dFdy(world),u=cross(y,N),v=cross(N,x);
  float k=dot(x,u);
- return normalize(abs(k)*N-sign(k)*(dFdx(h)*u+dFdy(h)*v));
+ return normalize(abs(k)*N-sign(k)*(dot(g,dFdx(rest))*u+dot(g,dFdy(rest))*v)*trim.y);
+}
+vec4 rough(vec3 p){vec4 t=texture(grain,p/16.);return vec4(t.xyz*4.-2.,t.w);}
+// Folded cloth: noise turned over at its middle leaves sharp crests.
+vec3 fold(vec3 p,float deep){
+ vec4 t=rough(p);
+ float s=t.w*2.-1.,k=1.-abs(s);
+ return -sign(s)*smoothstep(0.,.05,abs(s))*2.*k*t.xyz*2.*deep;
+}
+// Threads and a ripstop grid in one plane: slope in xy, shade in z.
+vec3 weave(vec2 p,float px){
+ vec3 o=vec3(0.);
+ float fine=smoothstep(.0021,.0009,px),t=6.2832/.0046;
+ o.xy+=vec2(cos(p.x*t)*sin(p.y*t),sin(p.x*t)*cos(p.y*t))*.42*fine;
+ o.z-=.075*(.5-.5*sin(p.x*t)*sin(p.y*t))*fine;
+ vec2 q=(fract(p/.0262)-.5)*.0262,w=smoothstep(.00085+px*.9,.00085-px*.3,abs(q));
+ float cord=smoothstep(.0052,.0022,px);
+ o.xy-=sign(q)*smoothstep(.0002,.0011,abs(q))*smoothstep(.0024,.0012,abs(q))*.5*cord;
+ o.z+=max(w.x,w.y)*.11*cord*(1.-fine*.4);
+ return o;
 }
 float shade(){
  if(trim.z<.5)return 1.;
  float s=0.;
- for(int i=0;i<4;i++)s+=texture(depth,lit+vec3((float(i&1)-.5)*.0021,(float(i>>1)-.5)*.0021,-.0016));
+ for(int i=0;i<4;i++)s+=texture(depth,lit+vec3((float(i&1)-.5)*.0013,(float(i>>1)-.5)*.0013,-.0011));
  return s*.25;
 }
 vec3 film(vec3 x){return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.);}
@@ -333,12 +357,34 @@ void main(){
  if(mat==0){
   float w=max(fwidth(d),1e-5);
   float dark=smoothstep(w,-w,d),pipe=1.-smoothstep(.0014,.0014+w*1.4,abs(d-.004));
-  float cloth=noise(rest*74.)*.00055+noise(rest*170.)*.0003*smoothstep(.006,.002,px);
-  // twin stitching just inside each panel edge
-  float stitch=(1.-smoothstep(.0008,.0008+w,abs(d-.0115)))*smoothstep(.0045,.0015,px);
-  col=mix(col*(.97+.06*noise(rest*17.)),vec3(.02,.05,.083),dark);
-  col=mix(col,base[8],pipe*.85)*(1.-.32*stitch);
-  N=bump(N,(cloth-stitch*.0007)*size);
+  vec3 way=abs(normalize(cross(dFdx(rest),dFdy(rest))));
+  way=pow(way,vec3(6.));way/=way.x+way.y+way.z;
+  // creases in three sizes, each fading before it gets smaller than a pixel
+  vec3 g=fold(rest*vec3(1.,1.6,1.)*6.3+3.,.0085)*vec3(1.,1.6,1.)*6.3*smoothstep(.05,.02,px);
+  g+=fold(rest*vec3(1.2,1.9,1.2)*15.+9.,.0021)*vec3(1.2,1.9,1.2)*15.*smoothstep(.02,.008,px);
+  g+=rough(rest*46.).xyz*46.*.00085*smoothstep(.009,.004,px);
+  vec3 a=weave(rest.zy,px),b=weave(rest.xz,px),c0=weave(rest.xy,px);
+  g+=(vec3(0.,a.y,a.x)*way.x+vec3(b.x,0.,b.y)*way.y+vec3(c0.xy,0.)*way.z)*(1.-.35*dark);
+  float cloth=a.z*way.x+b.z*way.y+c0.z*way.z;
+  // twin rows of dashed stitching just inside each panel edge
+  float run=dot(rest,vec3(.62,1.,.55)),dash=smoothstep(.2,.32,abs(fract(run*88.)-.5)*1.2);
+  float rows=max(1.-smoothstep(.0009,.0009+w,abs(d-.0105)),1.-smoothstep(.0009,.0009+w,abs(d-.0165)));
+  float stitch=rows*mix(.55,dash,smoothstep(.004,.002,px))*smoothstep(.0055,.002,px);
+  float seam=(1.-smoothstep(.0006,.0006+w*1.2,abs(d-.0205)))*smoothstep(.007,.002,px);
+  col=mix(col*(.95+.1*rough(rest*17.).w),vec3(.02,.05,.083),dark);
+  col*=1.+cloth*mix(1.,1.8,dark);
+  col=mix(col,base[8],pipe*.85);
+  col*=1.-.42*seam;
+  col=mix(col,mix(vec3(.38,.5,.56),vec3(.1,.5,.5),dark),stitch*.72);
+  // name tape
+  vec2 tape=(rest.xy-TAPE.xy)/TAPE.zw;
+  float edge_=max(abs(tape.x)-1.,(abs(tape.y)-1.)*TAPE.w/TAPE.z)*TAPE.z,on=smoothstep(px,-px,edge_)*step(0.,rest.z);
+  if(on>0.){
+   vec4 ink=texture(label,vec2(.5+.5*tape.x,.5-.5*tape.y));
+   col=mix(col,mix(vec3(.016,.05,.07),vec3(.62,.95,.95),ink.r),on);
+   g=mix(g,g*.35,on);
+  }
+  N=relief(N,g);
  }else if(mat==1){
   if(rest.y>.62){
    // twin stripes over the crown
@@ -348,12 +394,15 @@ void main(){
    float seam=smoothstep(w*1.6,0.,abs(rest.z+.062)-.0006)*step(rest.y,1.2);
    col*=1.-.45*seam;
   }
-  col*=.97+.06*noise(rest*9.);
+  col*=.96+.08*rough(rest*9.).w;
+  N=relief(N,rough(rest*60.).xyz*.012*smoothstep(.007,.002,px));
  }else if(mat==9){
   float t=d*820.;
-  N=bump(N,sin(t)*.0021*size);
+  vec3 x=dFdx(world),y=dFdy(world),u=cross(y,N),v=cross(N,x);
+  float k=dot(x,u),h=cos(t)*820.*.0021*size;
+  N=normalize(abs(k)*N-sign(k)*h*(dFdx(d)*u+dFdy(d)*v));
   col*=.55+.45*smoothstep(-.9,.4,sin(t));
- }else if(mat==2)N=bump(N,noise(rest*170.)*.0005*size*smoothstep(.006,.002,px));
+ }else if(mat==2)N=relief(N,rough(rest*150.).xyz*.09*smoothstep(.004,.0015,px));
  float nv=max(dot(N,V),.001),f=pow(1.-nv,5.);
  vec3 R=reflect(-V,N);
  float sun=shade(),open=mix(.35,1.,crease);
@@ -439,10 +488,75 @@ export const studio = (): Light => ({
   sparks: new Float32Array(12),
   tones: new Float32Array(9),
 })
+// Smooth noise with its slope, so cloth detail can be lit without guessing the
+// slope from neighbouring pixels. 16 cells wide, repeating, four samples each.
+let woven: Uint8Array | undefined
+function cloth() {
+  if (woven) return woven
+  const cells = 16,
+    side = 64,
+    seeds = new Float32Array(cells ** 3)
+  let k = 1234567
+  for (let i = 0; i < seeds.length; i++) {
+    k = (Math.imul(k, 1103515245) + 12345) & 0x7fffffff
+    seeds[i] = (k >> 8) / 0x7fffff
+  }
+  const at = (x: number, y: number, z: number) =>
+    seeds[(x & 15) + (y & 15) * cells + (z & 15) * cells * cells]
+  const out = new Uint8Array(side ** 3 * 4),
+    pack = (v: number) => Math.round(Math.min(1, Math.max(0, v / 4 + 0.5)) * 255)
+  let o = 0
+  for (let c = 0; c < side; c++)
+    for (let b = 0; b < side; b++)
+      for (let a = 0; a < side; a++) {
+        const x = (a + 0.5) / 4,
+          y = (b + 0.5) / 4,
+          z = (c + 0.5) / 4
+        const i = Math.floor(x),
+          j = Math.floor(y),
+          l = Math.floor(z)
+        const [f, g, h] = [x - i, y - j, z - l],
+          [u, v, w] = [f, g, h].map((t) => t * t * (3 - 2 * t)),
+          [du, dv, dw] = [f, g, h].map((t) => 6 * t * (1 - t))
+        const edge = (dy: number, dz: number) => at(i + 1, j + dy, l + dz) - at(i, j + dy, l + dz),
+          row = (dy: number, dz: number) => at(i, j + dy, l + dz) + u * edge(dy, dz)
+        const [p, q, r, t] = [row(0, 0), row(1, 0), row(0, 1), row(1, 1)]
+        out[o++] = pack(du * mix(mix(edge(0, 0), edge(1, 0), v), mix(edge(0, 1), edge(1, 1), v), w))
+        out[o++] = pack(dv * mix(q - p, t - r, w))
+        out[o++] = pack(dw * (mix(r, t, v) - mix(p, q, v)))
+        out[o++] = Math.round(mix(mix(p, q, v), mix(r, t, v), w) * 255)
+      }
+  return (woven = out)
+}
+function tape() {
+  const page = document.createElement('canvas'),
+    ink = page.getContext('2d')!
+  page.width = 1024
+  page.height = 242
+  ink.fillStyle = '#000'
+  ink.fillRect(0, 0, 1024, 242)
+  ink.strokeStyle = ink.fillStyle = '#fff'
+  ink.lineWidth = 7
+  ink.strokeRect(20, 20, 984, 202)
+  for (let i = 0; i < 3; i++) {
+    const y = 66 + i * 42,
+      w = [96, 78, 60][i]
+    ink.beginPath()
+    ink.moveTo(78 - i * 12, y)
+    ink.lineTo(78 - i * 12 + w, y)
+    ink.lineTo(62 - i * 12 + w, y + 28)
+    ink.lineTo(62 - i * 12, y + 28)
+    ink.fill()
+  }
+  ink.font = '800 132px ' + getComputedStyle(document.querySelector('h1,h2') ?? document.body).fontFamily
+  ink.textBaseline = 'middle'
+  ink.fillText('SANGCO', 236, 129, 730)
+  return page
+}
 export function astronaut(gl: WebGL2RenderingContext, data: Model, shadows: boolean) {
   const programs: WebGLProgram[] = [],
     buffers: WebGLBuffer[] = []
-  const names = 'clip,sun,body,grid,bones,eye,mood,lamp,spark,tone,trim,depth'.split(',')
+  const names = 'clip,sun,body,grid,bones,eye,mood,lamp,spark,tone,trim,depth,grain,label'.split(',')
   function compile(a: string, b: string) {
     const program = gl.createProgram()!
     programs.push(program)
@@ -506,7 +620,7 @@ export function astronaut(gl: WebGL2RenderingContext, data: Model, shadows: bool
     gl.vertexAttribPointer(i, size, type, unit, STRIDE, offset)
   }
   gl.bindVertexArray(null)
-  const SIDE = 1024
+  const SIDE = 2048
   let map: WebGLTexture | null = null,
     frame: WebGLFramebuffer | null = null
   const blank = gl.createTexture()
@@ -528,6 +642,22 @@ export function astronaut(gl: WebGL2RenderingContext, data: Model, shadows: bool
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, map, 0)
     gl.bindFramebuffer(gl.FRAMEBUFFER, before)
   } else depthTexture(blank, 1)
+  gl.bindTexture(gl.TEXTURE_2D, null)
+  const grain = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_3D, grain)
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, 64, 64, 64, 0, gl.RGBA, gl.UNSIGNED_BYTE, cloth())
+  gl.generateMipmap(gl.TEXTURE_3D)
+  gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.bindTexture(gl.TEXTURE_3D, null)
+  const label = gl.createTexture()
+  gl.bindTexture(gl.TEXTURE_2D, label)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tape())
+  gl.generateMipmap(gl.TEXTURE_2D)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  const wide = gl.getExtension('EXT_texture_filter_anisotropic')
+  if (wide) gl.texParameteri(gl.TEXTURE_2D, wide.TEXTURE_MAX_ANISOTROPY_EXT, 8)
   gl.bindTexture(gl.TEXTURE_2D, null)
   const bones = new Float32Array(180),
     step = data.span / 16383
@@ -586,6 +716,13 @@ export function astronaut(gl: WebGL2RenderingContext, data: Model, shadows: bool
         gl.activeTexture(gl.TEXTURE0)
         gl.bindTexture(gl.TEXTURE_2D, map ?? blank)
         gl.uniform1i(u.depth, 0)
+        gl.activeTexture(gl.TEXTURE1)
+        gl.bindTexture(gl.TEXTURE_3D, grain)
+        gl.uniform1i(u.grain, 1)
+        gl.activeTexture(gl.TEXTURE2)
+        gl.bindTexture(gl.TEXTURE_2D, label)
+        gl.uniform1i(u.label, 2)
+        gl.activeTexture(gl.TEXTURE0)
         gl.disable(gl.BLEND)
       }
       gl.bindVertexArray(vao)
@@ -601,6 +738,8 @@ export function astronaut(gl: WebGL2RenderingContext, data: Model, shadows: bool
       buffers.forEach((b) => gl.deleteBuffer(b))
       gl.deleteVertexArray(vao)
       gl.deleteTexture(map)
+      gl.deleteTexture(grain)
+      gl.deleteTexture(label)
       gl.deleteTexture(blank)
       gl.deleteFramebuffer(frame)
     },

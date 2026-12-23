@@ -64,9 +64,11 @@ try {
     assert.ok((await height(page, '#passage')) > 3800)
     for (const [name, share] of [
       ['window', 0.02],
-      ['plunge', 0.2],
-      ['shaft', 0.5],
-      ['daylight', 0.76],
+      ['words', 0.15],
+      ['void', 0.3],
+      ['shaft', 0.55],
+      ['burst', 0.72],
+      ['hall', 0.84],
     ]) {
       await jump(page, '#passage', share)
       await page.waitForTimeout(name === 'window' ? 3200 : 1100)

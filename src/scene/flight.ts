@@ -446,6 +446,7 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
     zoom = 0,
     light = 0,
     velocity = 0,
+    share = 0, // of the canvas size that the scene is drawn at
     phase = 0,
     turn = 0,
     centre = 0,
@@ -473,7 +474,7 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
     const u = ['view', 'aim', 'effect', 'tint', 'course'].map((k) => gl.getUniformLocation(prog, k))
     return () => {
       gl.useProgram(prog)
-      gl.uniform4f(u[0], canvas.width / canvas.height, time, distance, canvas.height)
+      gl.uniform4f(u[0], canvas.width / canvas.height, time, distance, canvas.height * share)
       gl.uniform4f(u[1], dx, dy, spin, press)
       gl.uniform4f(u[2], material, zoom, light, velocity)
       const f = 0.5 + 0.5 * Math.sin(distance * 1.68)
@@ -525,6 +526,34 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       } catch {
         polish = undefined
       }
+    // The scene is drawn at the screen's own resolution where the graphics card
+    // keeps up, and a little smaller, then sharpened, where it does not.
+    const timer = polish! && gl.getExtension('EXT_disjoint_timer_query_webgl2')
+    const costs: number[] = []
+    let area = 0,
+      raised = 0,
+      query: WebGLQuery | null = null
+    function budget() {
+      const pixels = canvas.width * canvas.height
+      if (pixels !== area) {
+        area = pixels
+        share = Math.min(1, Math.sqrt(5200000 / pixels))
+        costs.length = raised = 0
+      }
+      if (!timer || !query || !gl!.getQueryParameter(query, gl!.QUERY_RESULT_AVAILABLE)) return
+      const cost = gl!.getQueryParameter(query, gl!.QUERY_RESULT) / 1e6
+      gl!.deleteQuery(query)
+      query = null
+      if (gl!.getParameter(timer.GPU_DISJOINT_EXT) || cost < 0.05) return
+      if (costs.push(cost) < 24) return
+      const middle = costs.sort((a, b) => a - b)[12]
+      costs.length = 0
+      if (middle > 13.2) share = Math.max(0.6, share * Math.max(0.7, Math.sqrt(11 / middle)))
+      else if (share < 1 && middle < 6 && raised < 3) {
+        raised++
+        share = Math.min(1, share * 1.2)
+      }
+    }
     const words = document.querySelector('#statement') ? verse(gl, low) : undefined
     gl.bindFramebuffer(gl.FRAMEBUFFER, null)
     async function summon() {
@@ -577,10 +606,10 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       }
     }
     // Trouble in the passage closes the passage, never the rest of the scene.
-    function voyaging(ratio: number) {
+    function voyaging(ratio: number, wide: number, high: number) {
       if (!trip || route.passage <= -0.42) return false
       try {
-        return trip.prepare(sight(ratio, time), canvas.width, canvas.height)
+        return trip.prepare(sight(ratio, time), wide, high)
       } catch {
         trip.dispose()
         trip = undefined
@@ -660,11 +689,20 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
           asked = true
           void summon()
         }
-        const flying = voyaging(ratio)
+        if (polish) budget()
+        else share = 1
+        const wide = Math.round(canvas.width * share),
+          high = Math.round(canvas.height * share)
+        const timed = !!timer && !!polish && !query
+        if (timed) {
+          query = gl.createQuery()
+          gl.beginQuery(timer.TIME_ELAPSED_EXT, query!)
+        }
+        const flying = voyaging(ratio, wide, high)
         show(flying)
-        if (polish) polish.begin(canvas.width, canvas.height)
+        if (polish) polish.begin(wide, high, canvas.width, canvas.height)
         else gl.bindFramebuffer(gl.FRAMEBUFFER, null)
-        const settle = () =>
+        const settle = () => {
           polish?.end(
             time,
             Math.min(1, Math.abs(velocity) * 0.55 + (flying ? trip!.haste() : 0)),
@@ -672,15 +710,18 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
             0.5 - (m[18] ?? -dy) / 2,
             moving,
             words?.rod(route.verse, ratio, time, dx, dy) ?? [0, 0, 0, 0],
+            flying ? trip!.focus() : [0.5, 0.5, 1, 0],
           )
+          if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
+        }
         const k = Math.max(0, Math.min(1, (phase - 5.01) / 1.12))
         turn = k * k * (3 - 2 * k)
         centre = lightPath(phase)[3] * (ratio < 0.85 ? 0.42 : 1)
         bank = 0.46 * Math.sin(phase * 1.34) + 0.23 * (phase - 5) + 0.1 * Math.sin(time * 0.28)
-        gl.viewport(0, 0, canvas.width, canvas.height)
+        gl.viewport(0, 0, wide, high)
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         if (flying && trip!.covers()) {
-          trip!.draw(canvas.width, canvas.height)
+          trip!.draw(wide, high)
           stroke(ratio, m, moving)
           settle()
           return
@@ -713,13 +754,18 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
         )
         for (let i = 0; i < 3; i++) gl.disableVertexAttribArray(i)
         words?.draw(route.verse, ratio, time, dx, dy, velocity)
-        if (flying) trip!.draw(canvas.width, canvas.height)
+        if (flying) trip!.draw(wide, high)
         stroke(ratio, m, moving)
         settle()
       },
       // First answer to a slow graphics card, before lowering the detail.
       lighten() {
         if (!polish) return false
+        if (share > 0.62) {
+          share = Math.max(0.6, share * 0.75)
+          raised = 3
+          return true
+        }
         polish.dispose()
         polish = undefined
         return (route.plain = true)

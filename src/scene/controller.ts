@@ -303,7 +303,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       1,
       Math.round(
         Math.min(
-          !id ? (low ? 1120 : 2200) : low ? 630 : 1540,
+          !id ? (low ? 1120 : route.plain ? 2200 : 3840) : low ? 630 : 1540,
           surface.clientWidth * Math.min(low ? 1 : 2, window.devicePixelRatio || 1),
         ),
       ),
@@ -361,6 +361,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       if (load) {
         pace.clear()
         if (load < 2 && 'lighten' in device && device.lighten()) {
+          resize()
           schedule()
           return
         }

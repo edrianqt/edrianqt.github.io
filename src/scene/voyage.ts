@@ -14,9 +14,11 @@ import {
 } from './astronaut.ts'
 import { model } from './model.ts'
 
-// The passage between Services and Contact. A shaft built from the slanted bar
-// of the logo runs down the world's Y axis. The camera orbits from the side of
-// the falling figure to directly above it, and back.
+// The passage between Services and Contact, in seven parts: a portrait in a
+// window, the turn past giant words, an empty void, a shaft that builds itself,
+// a twisting dive, a burst of light, and a bright hall lined with the projects.
+// The shaft is made from the slanted bar of the logo and runs down the world's
+// Y axis. The camera orbits from the side of the falling figure to above it.
 const CELL = 9,
   CELLS = 9,
   DEPTH = CELL * CELLS
@@ -38,6 +40,7 @@ uniform vec4 run; // time, travel, speed, presence
 uniform vec4 pane; // daylight window, pixels: centre and half size
 uniform vec4 lens; // corner radius, frame strength, width, height
 uniform vec3 hue,rare;
+uniform vec4 act; // void, blaze, hall, twist
 float hash(float x){return fract(sin(x*73.127+15.2)*4431.13);}
 float dither(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))))-.5;}
 float border(vec2 p){
@@ -54,25 +57,143 @@ void main(){
  gl_Position=vec4(p,1.,1.);
 }`
 const backdrop = `${common}
+precision highp sampler2DArray;
 in vec2 uv;
-uniform float ringed;
+uniform float ringed,cover_;
+uniform vec4 hall; // view height, distance flown, his shadow across and along
+uniform vec4 look; // yaw, pitch, roll, screens loaded
+uniform sampler2DArray films;
 out vec4 frag;
+const float WIDE=3.5,TALL=2.15,STEP=4.6;
+float sq(float x){return x*x;}
+float cell(vec2 p){return hash(p.x*1.37+p.y*57.3);}
+// Small round stars that stay crisp at any resolution.
+float stars(vec2 p,float many){
+ vec2 i=floor(p),f=fract(p)-.5;
+ float h=cell(i),px=fwidth(p.y);
+ vec2 o=(vec2(cell(i+7.3),cell(i+19.1))-.5)*.7;
+ float r=.012+.03*fract(h*31.7)*fract(h*31.7);
+ return step(1.-many,h)*smoothstep(r+px,r-px*.4,length(f-o))*(.35+.65*fract(h*97.))*(.75+.25*sin(run.x*(1.+h*3.)+h*40.));
+}
+// The mark's three slanted bars, as coverage. One unit is one mark.
+float mark(vec2 p,float px){
+ float s=0.;
+ for(int i=0;i<3;i++){
+  float y=.3-.3*float(i),w=i==0?.4:i==1?.31:.25,x=p.x-(p.y-y)*.62-(i==0?.06:i==1?-.05:-.1);
+  s+=smoothstep(px,-px,abs(p.y-y)-.105)*smoothstep(px,-px,abs(x)-w);
+ }
+ return s;
+}
+// One side wall: a lit project screen, then a slab of light, then the next.
+vec3 wall(vec2 p,float side,vec2 dx,vec2 dy,float px){
+ float n=floor(p.x/STEP),x=(p.x-(n+.5)*STEP);
+ vec3 c=mix(vec3(.01,.16,.19),vec3(.03,.36,.39),smoothstep(-TALL,TALL,p.y));
+ // oversized marks run along the wall behind the screens
+ vec2 g=vec2(-p.x*side,p.y)/4.6+vec2(0.,.5);
+ c=mix(c,vec3(.62,.93,.94),mark(vec2(fract(g.x)-.5,g.y-.5),px/4.6)*.88);
+ vec2 half_=vec2(1.52,.95),q=abs(vec2(x,p.y))-half_;
+ float d=max(q.x,q.y);
+ c*=1.-.5*exp(-max(d,0.)*5.);
+ c+=vec3(.12,.7,.7)*exp(-max(d,0.)*9.)*.55;
+ c=mix(c,vec3(.004,.02,.028),smoothstep(px,-px,d-.055));
+ if(d<.02){
+  vec2 t=vec2(-x*side/half_.x*.5+.5,.5-p.y/half_.y*.5);
+  float k=mod(n*2.+step(0.,side),6.);
+  vec2 e=vec2(-side/half_.x*.5,-.5/half_.y);
+  vec3 film=textureGrad(films,vec3(t,k),dx*e,dy*e).rgb;
+  film=mix(mix(vec3(.02,.12,.14),vec3(.08,.4,.42),t.y),film,look.w);
+  c=mix(c,film*1.12,smoothstep(px,-px,d));
+ }
+ // light slabs between the screens
+ float slab=abs(abs(x)-STEP*.5)-.17;
+ c=mix(c,vec3(.93,1.04,1.06)*1.15,smoothstep(px,-px,max(slab,abs(p.y)-TALL*.78)));
+ c+=vec3(.36,.72,.74)*exp(-max(slab,0.)*4.2)*.42;
+ return c;
+}
+vec3 room(vec2 v){
+ vec3 d=vec3(v.x*hall.x*lens.z/lens.w,v.y*hall.x,-1.);
+ float c=cos(look.z),s=sin(look.z);d.xy=vec2(c*d.x-s*d.y,s*d.x+c*d.y);
+ c=cos(look.y);s=sin(look.y);d.yz=vec2(c*d.y-s*d.z,s*d.y+c*d.z);
+ c=cos(look.x);s=sin(look.x);d.xz=vec2(c*d.x+s*d.z,-s*d.x+c*d.z);
+ float tx=WIDE/max(abs(d.x),1e-4),ty=TALL/max(abs(d.y),1e-4),t=min(tx,ty);
+ vec3 at=d*t;
+ float along=hall.y-at.z,far=-at.z;
+ float side=sign(d.x);
+ vec2 p=vec2(along,at.y);
+ vec2 dx=dFdx(p),dy=dFdy(p);
+ float grow=min(length(dx)+length(dy),1.);
+ // what the polished floor sees: the side wall, upside down
+ float t2=(WIDE*side-at.x)/(abs(d.x)<1e-4?1e-4*side:d.x);
+ vec2 q=vec2(along-d.z*t2,-TALL+abs(d.y)*t2),qx=dFdx(q),qy=dFdy(q);
+ vec2 g=vec2(at.x/4.4+.5,along/5.2);
+ float e=length(fwidth(g));
+ vec3 o;
+ if(tx<ty)o=wall(p,side,dx,dy,grow*.7);
+ else{
+  // floor and ceiling carry the mark; the floor is polished
+  float up=step(0.,d.y);
+  vec2 k=vec2(g.x-.5,fract(g.y)-.5);
+  float m=mix(mark(k,e),.3,smoothstep(.08,.4,e));
+  o=mix(mix(vec3(.006,.1,.125),vec3(.5,.84,.86),m),mix(vec3(.012,.2,.23),vec3(.72,.96,.97),m),up);
+  // light spills from the slabs beside each screen
+  float lane=abs(fract(along/STEP)-.5)*STEP;
+  o*=.62+.7*exp(-abs(lane-STEP*.5)*1.5)*(.5+.5*abs(at.x)/WIDE);
+  if(up<.5){
+   float f=.08+.6*pow(max(1.-abs(normalize(d).y),0.),4.),wide_=min(length(qx)+length(qy),4.);
+   vec3 r=q.y<TALL?wall(q,side,qx*1.6,qy*1.6,wide_*1.3+.02):vec3(.1,.36,.4);
+   r=mix(r,vec3(.3,.62,.65),smoothstep(.25,1.4,wide_));
+   o=mix(o,r,f);
+   float b=length((vec2(at.x,at.z)-hall.zw)*vec2(1.,.62));
+   o*=1.-.55*exp(-b*b*1.5);
+  }
+ }
+ // corners gather shade; the far end dissolves into light
+ float corner=min(WIDE-abs(at.x),0.)+min(TALL-abs(at.y),0.)+(tx<ty?TALL-abs(at.y):WIDE-abs(at.x));
+ o*=.6+.4*smoothstep(0.,.9,corner);
+ return mix(vec3(.82,.985,1.),o,exp(-max(far-5.,0.)*.042));
+}
 void main(){
  vec2 p=uv*vec2(lens.z/lens.w,1.);
- float r=length(p),a=atan(p.y,p.x);
- vec3 night=mix(vec3(.008,.02,.034),vec3(.016,.062,.086),smoothstep(1.3,-.7,uv.y));
- night+=hue*(.17*exp(-r*2.1)+.05*exp(-abs(r-.8)*3.));
- night+=rare*.1*exp(-length(p-vec2(.75,-.6))*1.8);
- night+=hue*.045*exp(-r*1.6)*(.5+.5*sin(a*9.+run.x*.2+r*3.));
- // the ring of the opening scene stands behind him at the start
- float ring=length(p-vec2(0.,.12))-.86;
- float lit=.55+.45*sin(a*1.-1.1);
- night+=ringed*(mix(hue,vec3(.8,.98,1.),.55)*exp(-abs(ring)*160.)*.75*lit+hue*exp(-abs(ring)*9.)*.2*lit+hue*.07*smoothstep(.05,-.5,ring));
- vec3 day=mix(vec3(.21,.5,.57),vec3(.76,.95,.96),exp(-r*1.05));
- day+=vec3(.05,.06,.1)*sin(a*7.+run.x*.16)*exp(-r*1.2);
- float d=border(gl_FragCoord.xy);
- vec3 c=mix(night,day,smoothstep(.7,-.7,d));
- frag=vec4(c+dither(gl_FragCoord.xy)*.014,1.)*run.w;
+ float d=border(gl_FragCoord.xy),open=act.z*smoothstep(.7,-.7,d);
+ vec3 c=vec3(0.);
+ if(open<1.){
+  float r=length(p),a=atan(p.y,p.x);
+  vec3 night=mix(vec3(.006,.016,.028),vec3(.014,.054,.076),smoothstep(1.3,-.7,uv.y))*(1.-.62*act.x);
+  night+=hue*(.17*exp(-r*2.1)+.05*exp(-abs(r-.8)*3.))*(1.-.75*act.x);
+  night+=rare*.1*exp(-length(p-vec2(.75,-.6))*1.8)*(1.-.5*act.x);
+  night+=hue*.045*exp(-r*1.6)*(.5+.5*sin(a*9.+run.x*.2+r*3.))*(1.-act.x);
+  // stars drift slower than he does
+  float sky=(1.-run.w)*(1.-act.y);
+  vec2 q=p+vec2(run.x*.0016,run.y*.004);
+  float dots=stars(q*13.,.34)+stars(q*27.+31.,.2)*.6;
+  // a small world below, with a few lights on
+  vec2 w=p-vec2(.34,-3.02-act.x*1.5);
+  float limb=length(w)-2.42,edge_=fwidth(limb);
+  float solid=smoothstep(edge_,-edge_,limb);
+  night+=sky*dots*vec3(.7,.93,1.)*(1.-solid);
+  night=mix(night,vec3(.003,.012,.02),solid*sky);
+  night+=sky*(vec3(.2,.95,.92)*exp(-abs(limb)*34.)*.5+vec3(.06,.42,.5)*exp(-max(limb,0.)*6.5)*.42*step(0.,limb)+vec3(.03,.25,.3)*exp(limb*9.)*solid*.6);
+  vec2 town=w*26.;
+  night+=sky*solid*smoothstep(-.02,-.12,limb)*stars(town,.16)*smoothstep(.4,.75,cell(floor(town/7.)))*vec3(.55,1.,.92);
+  // the ring of the opening scene stands behind him at the start
+  float ring=length(p-vec2(0.,.12))-.86;
+  float lit=.55+.45*sin(a*1.-1.1);
+  night+=ringed*(mix(hue,vec3(.8,.98,1.),.55)*exp(-abs(ring)*160.)*.75*lit+hue*exp(-abs(ring)*9.)*.2*lit+hue*.07*smoothstep(.05,-.5,ring));
+  // alone in the void, a great halo splits into the site's own colours
+  if(act.x>.001){
+   float R=mix(1.7,.86,act.x),glow=.62+.38*sin(a*2.+run.x*.13+.8);
+   float k=r-R;
+   vec3 split=vec3(.42,.36,1.)*exp(-sq((k-.055)*15.))+vec3(.12,.62,1.)*exp(-sq((k-.018)*17.))+vec3(.1,1.,.86)*exp(-sq((k+.022)*17.));
+   night+=act.x*glow*(split*.34+vec3(.7,.97,1.)*exp(-abs(k+.052)*120.)*.2+vec3(.05,.3,.34)*exp(-abs(k)*4.)*.22);
+   night+=act.x*vec3(.04,.2,.24)*exp(-r*5.)*.8;
+  }
+  // the end of the shaft catches fire
+  float b=act.y;
+  night+=b*b*(vec3(.5,.93,1.)*exp(-r*mix(9.,1.1,b))*2.4+rare*exp(-r*2.)*.5+vec3(.4,.9,.95)*pow(.5+.5*sin(a*23.+run.x*2.),8.)*exp(-r*1.5)*.5);
+  c=night;
+ }
+ if(open>0.)c=mix(c,room(uv),open);
+ frag=vec4(c+dither(gl_FragCoord.xy)*.014,1.)*cover_;
 }`
 const bar = `${common}
 layout(location=0)in vec3 corner;
@@ -117,9 +238,12 @@ void main(){
   // the shaft falls away along negative Y
   float y=along-${(DEPTH - 7).toFixed(1)}+p.z;
   float sway=(y*y)*.0011;
-  vec3 w=vec3(seat.x+p.x+sin(run.y*.021)*sway*2.2,y,-(seat.z+p.y)+cos(run.y*.017)*sway*1.7);
+  vec3 w=vec3(seat.x+p.x,y,-(seat.z+p.y)),m=vec3(n.x,n.z,-n.y);
+  mat2 wring=rot(act.w*y);
+  w.xz=wring*w.xz+vec2(sin(run.y*.021)*sway*2.2,cos(run.y*.017)*sway*1.7);
+  m.xz=wring*m.xz;
   at=(view*vec4(w,1.)).xyz;
-  normal=mat3(view)*vec3(n.x,n.z,-n.y);
+  normal=mat3(view)*m;
  }
  int k=int(kind.w)*2;
  near=hot[k];next=hot[(k+1)%${CELLS * 2}];
@@ -143,8 +267,8 @@ void main(){
  float inset=rim.x+rim.y+rim.z-lo-hi,fine=max(fwidth(inset),1e-4);
  float lip=1.-smoothstep(.0035,.0035+fine*1.5,inset);
  lip*=clamp(.012/fine,0.,1.);
- float far=length(at),day=smoothstep(.7,-.7,border(gl_FragCoord.xy));
- float nv=abs(dot(N,V)),f=pow(1.-nv,3.);
+ float far=length(at);
+ float nv=abs(dot(N,V)),f=pow(max(1.-nv,0.),3.);
  if(free>.5){
   // glass bars around the figure
   vec3 R=reflect(-V,N);
@@ -158,26 +282,25 @@ void main(){
  light+=warm*near.w*max(dot(N,l)/sqrt(q)*.75+.25,0.)/(.35+q);
  l=next.xyz-at;q=dot(l,l);
  light+=cool*next.w*max(dot(N,l)/sqrt(q)*.75+.25,0.)/(.35+q);
- float fog=exp(-far*mix(.052,.06,day));
- vec3 night,morning;
+ float fog=exp(-far*mix(.052,.075,act.y));
+ vec3 night;
  if(id.x<.5){
   float grit=.8+.2*hash(floor(part.x*3.)+floor(part.z*3.)*7.+id.y*91.);
   night=(vec3(.014,.026,.038)+vec3(.03,.075,.095)*max(N.y,0.)+light*1.5+hue*f*.1)*grit;
   night+=lip*(vec3(.05,.12,.15)+light*1.2);
-  morning=mix(vec3(.2,.38,.43),vec3(.6,.82,.85),N.y*.5+.5)*grit+lip*.12;
  }else if(id.x<1.5){
   float seam=smoothstep(.45,.55,abs(fract(part.x*9.)-.5))*.35;
   night=(vec3(.016,.034,.05)+light*1.9)*(1.-seam)+f*hue*.2+lip*(vec3(.06,.15,.19)+light*2.4);
-  morning=mix(vec3(.17,.42,.48),vec3(.82,.98,.98),N.y*.5+.5)+f*.2;
  }else{
   vec3 tone=id.y>.6?warm:cool;
   float beat=.72+.28*sin(run.x*(1.+id.y*4.)+id.y*50.);
   float core=smoothstep(.002,.002+fine*2.+.006,inset);
   night=tone*(.42+id.z*.9)*beat*mix(.25,1.,core)+vec3(.65,.97,1.)*core*(.1+id.z*(.5+.45*nv))*beat;
-  morning=mix(tone,vec3(1.),.6)*(.9+.3*id.z);
  }
- vec3 back=mix(vec3(.01,.03,.047)+hue*.03,vec3(.68,.9,.92),day);
- vec3 c=mix(back,mix(night,morning,day),fog);
+ // Towards the burst, the far end of the shaft burns through everything.
+ float b=act.y*act.y;
+ night=night*(1.+b*1.6)+mix(warm,vec3(.7,.97,1.),.5)*b*(.3+f)*smoothstep(4.,26.,far);
+ vec3 c=mix(vec3(.01,.03,.047)+hue*.03+vec3(.62,.96,1.)*b*1.5,night,fog);
  frag=vec4(c,1.);
 }`
 const trail = `${common}
@@ -188,11 +311,10 @@ flat in vec4 near,next;
 flat in vec3 warm,cool;
 uniform float free;
 void main(){
- float day=smoothstep(.7,-.7,border(gl_FragCoord.xy));
  float fog=exp(-length(at)*.05)*smoothstep(.9,2.4,-at.z);
  vec3 c=mix(id.y>.7?warm:cool,vec3(.7,.96,1.),.45*id.z);
- float power=(.12+.5*id.z)*(.35+run.z*1.3)*fog*run.w;
- frag=vec4(c*power*mix(1.,.5,day),0.);
+ float power=(.12+.5*id.z)*(.35+run.z*1.3)*fog*run.w*(1.+act.y);
+ frag=vec4(c*power,0.);
 }`
 const flare = `${common}
 layout(location=0)in vec3 corner;
@@ -213,9 +335,9 @@ in vec2 uv;
 in vec3 tone;
 out vec4 frag;
 void main(){
- float r=length(uv),day=smoothstep(.7,-.7,border(gl_FragCoord.xy));
+ float r=length(uv);
  float g=exp(-r*4.6)*.7+exp(-r*17.)*.9+.16*exp(-abs(uv.y)*38.-abs(uv.x)*2.4);
- frag=vec4(tone*g*(1.-smoothstep(.72,1.,r))*mix(1.,.3,day),0.);
+ frag=vec4(tone*g*(1.-smoothstep(.72,1.,r)),0.);
 }`
 const word = `${common}
 layout(location=0)in vec2 uv_;
@@ -239,22 +361,22 @@ out vec4 frag;
 void main(){
  vec2 shift=vec2(.0007+.0032*run.z,0.);
  float g=texture(face,uv).r,r=texture(face,uv-shift).r,b=texture(face,uv+shift).r;
- float day=smoothstep(.7,-.7,border(gl_FragCoord.xy));
  vec3 light=mix(vec3(.2,.5,.57),vec3(.84,.95,.97),smoothstep(1.05,.2,uv.y));
  vec3 c=vec3(r,g,b)*light;
  float a=max(g,max(r,b));
- c=mix(c,a*vec3(.02,.1,.14),day);
  float fade=card.z*smoothstep(1.2,3.,depth);
  frag=vec4(c,a)*fade;
 }`
 const edge = `${common}
 in vec2 uv;
+uniform float flash;
 out vec4 frag;
 void main(){
  float d=border(gl_FragCoord.xy);
  float w=max(1.,lens.w/900.);
  float line_=smoothstep(w*1.6,w*.4,abs(d-w));
  frag=vec4(vec3(.6,.96,.98)*line_*.55+hue*exp(-abs(d)*7./lens.w*22.)*.16,0.)*lens.y;
+ frag=frag*(1.-flash)+vec4(.87,.99,1.,1.)*flash;
 }`
 
 // ---------- poses ----------
@@ -335,19 +457,34 @@ const POSES: Record<string, Pose> = {
 // Progress, position and rotation in view space, then the pose.
 type Key = [number, number, number, number, number, number, number, keyof typeof POSES]
 const PATH: Key[] = [
+  // the portrait in its window
   [-0.12, 0, -0.9, -2, 0.02, -0.4, 0.03, 'portrait'],
-  [0.0, 0, -0.7, -1.85, 0.02, -0.18, 0, 'portrait'],
-  [0.085, 0.05, -0.62, -2.7, -0.12, 0.25, 0.1, 'drift'],
-  [0.16, 0.7, -0.5, -7.9, -0.55, 0.85, 0.42, 'spread'],
-  [0.25, -1, 0.4, -8.4, -0.3, 1.9, -0.35, 'spread'],
-  [0.335, 0.7, -0.35, -7.2, 0.35, 2.7, -0.55, 'tuck'],
-  [0.43, -0.75, 0.16, -5.1, 0.62, 3.45, 0.25, 'glide'],
-  [0.53, 0.62, -0.2, -4.7, 0.2, 4.6, 0.75, 'tuck'],
-  [0.62, -0.45, 0.05, -3.9, -0.5, 5.7, 0.5, 'spread'],
-  [0.71, 0.3, -0.04, -2.75, -0.62, 6.5, -0.28, 'spread'],
-  [0.8, -0.18, 0.02, -2.5, 0.12, 6.9, -0.62, 'drift'],
-  [0.9, 0.62, -0.02, -3.3, 0.18, 6.62, -0.2, 'drift'],
-  [1, 0.98, 0, -3.7, 0.08, 6.05, -0.04, 'rest'],
+  [0.0, 0, -0.72, -1.9, 0.02, -0.22, 0, 'portrait'],
+  [0.05, 0.08, -0.64, -2.15, -0.03, 0.22, 0.03, 'portrait'],
+  [0.085, -0.12, -0.5, -3.3, -0.1, 0.95, 0.12, 'drift'],
+  // he turns his back and falls past the words
+  [0.13, 0.75, -0.4, -6.4, -0.3, 2.4, 0.34, 'spread'],
+  [0.18, -0.95, 0.35, -7.2, -0.25, 3.35, -0.35, 'spread'],
+  [0.23, 0.35, 0.05, -10.5, -0.1, 4.2, -0.1, 'drift'],
+  // alone in the void
+  [0.285, 0, 0.02, -18, 0.1, 5.1, 0.35, 'tuck'],
+  [0.34, -0.25, 0, -19.5, 0.2, 6, 0.85, 'tuck'],
+  // the shaft builds itself around him
+  [0.405, -0.65, 0.2, -9.6, 0.5, 6.9, 0.3, 'spread'],
+  [0.47, 0.75, -0.25, -6.6, 0.55, 7.9, -0.35, 'glide'],
+  // the dive
+  [0.535, -0.7, 0.18, -4.9, 0.62, 9, 0.5, 'glide'],
+  [0.595, 0.6, -0.18, -4.5, 0.3, 10, 0.95, 'tuck'],
+  [0.65, -0.35, 0.12, -5.2, -0.1, 11, 0.2, 'spread'],
+  [0.7, 0.1, 0, -7.6, -0.3, 11.9, -0.2, 'glide'],
+  // into the light, and out into the hall
+  [0.742, 0, 0.1, -12, -0.1, 12.5, 0, 'spread'],
+  [0.785, -0.6, -0.1, -8.4, -0.12, 12.95, 0.24, 'spread'],
+  [0.83, 0.6, -0.2, -5, 0.12, 12.1, -0.26, 'drift'],
+  [0.875, -0.3, -0.1, -2.9, 0.04, 12.7, 0.12, 'spread'],
+  [0.915, 0.05, -0.1, -2.75, 0.02, 12.5, -0.05, 'drift'],
+  [0.955, 0.62, -0.02, -3.3, 0.14, 12.85, -0.16, 'drift'],
+  [1, 0.98, 0, -3.7, 0.08, 12.33, -0.04, 'rest'],
 ]
 const spline = (a: number, b: number, c: number, d: number, t: number) =>
   0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t)
@@ -384,13 +521,18 @@ export type Frame = {
   wave: number
 }
 
+// Where the burst turns the shaft into the hall.
+const GATE = 0.745
 export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
   const data = await model()
   const man = astronaut(gl, data, !low)
   const programs: WebGLProgram[] = [],
     buffers: WebGLBuffer[] = [],
     arrays: WebGLVertexArrayObject[] = []
-  const names = 'clip,view,run,pane,lens,hue,rare,hot,free,line,card,face,frame,berth,ringed'.split(',')
+  const names =
+    'clip,view,run,pane,lens,hue,rare,hot,free,line,card,face,frame,berth,ringed,act,hall,look,films,cover_,flash'.split(
+      ',',
+    )
   type Program = { id: WebGLProgram; u: Record<string, WebGLUniformLocation | null> }
   function compile(a: string, b: string): Program {
     const id = gl.createProgram()!
@@ -652,6 +794,51 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
     return { texture: t, ratio: page.height / page.width }
   })
 
+  // ---------- the hall's screens ----------
+  const films = gl.createTexture()!,
+    [wide_, high_] = low ? [512, 320] : [1024, 640]
+  textures.push(films)
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, films)
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, low ? 10 : 11, gl.RGBA8, wide_, high_, 6)
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+  gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  const slant = gl.getExtension('EXT_texture_filter_anisotropic')
+  if (slant) gl.texParameteri(gl.TEXTURE_2D_ARRAY, slant.TEXTURE_MAX_ANISOTROPY_EXT, 8)
+  gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)
+  let gone = false,
+    hung = 0,
+    lit = -1
+  // The six project pictures, the same files the page already uses.
+  async function hang() {
+    const shots = [...document.querySelectorAll<HTMLImageElement>('#work .shot img')].slice(0, 6)
+    if (shots.length < 6) return
+    const page = document.createElement('canvas'),
+      ink = page.getContext('2d')!
+    page.width = wide_
+    page.height = high_
+    for (const [i, shot] of shots.entries()) {
+      const picture = new Image()
+      picture.src = low ? shot.src.replace('-1440.', '-640.') : shot.src
+      await picture.decode()
+      if (gone) return
+      const k = Math.max(wide_ / picture.width, high_ / picture.height)
+      ink.drawImage(picture, (wide_ - picture.width * k) / 2, 0, picture.width * k, picture.height * k)
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, films)
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, wide_, high_, 1, gl.RGBA, gl.UNSIGNED_BYTE, page)
+      if (i === 5) gl.generateMipmap(gl.TEXTURE_2D_ARRAY)
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)
+      hung++
+    }
+  }
+  // A missing picture only leaves the screens plain.
+  hang().catch(() => undefined)
+  function shown(clock: number) {
+    if (hung < 6) return 0
+    if (lit < 0) lit = clock
+    return clamp((clock - lit) / 0.6)
+  }
+
   const hot = new Float32Array(CELLS * 8),
     light: Light = studio(),
     calm = studio(),
@@ -668,22 +855,32 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
   function stage(f: Frame, width: number, height: number) {
     const p = f.progress,
       aspect = width / height
-    const open = ease(p, -0.02, 0.1)
-    const above = ease(p, 0.27, 0.4) * (1 - ease(p, 0.84, 1))
-    const presence = ease(p, 0.262, 0.385) * (1 - ease(p, 0.85, 0.995))
-    const rushing = ease(p, 0.26, 0.42) * (1 - ease(p, 0.78, 0.96))
+    const open = ease(p, -0.02, 0.045)
+    const inside = p < GATE
+    const empty_ = ease(p, 0.205, 0.285) * (1 - ease(p, 0.37, 0.46))
+    const above = inside ? ease(p, 0.44, 0.545) : 0
+    const presence = inside ? ease(p, 0.345, 0.5) : 0
+    const rushing = inside ? ease(p, 0.42, 0.56) : 0
+    const blaze = inside ? ease(p, 0.63, GATE) : 0
+    const flash = inside ? Math.pow(ease(p, 0.705, GATE), 2) : 1 - ease(p, GATE, 0.785)
     // Idle drift adds up over time, so a long visit never changes the speed.
-    drift += Math.min(0.1, Math.max(0, f.clock - before)) * (0.35 + 0.9 * rushing)
+    drift += Math.min(0.1, Math.max(0, f.clock - before)) * (0.35 + 1.1 * rushing + 3 * blaze)
     before = f.clock
-    const travel = 30 * ease(p, 0.02, 0.4) + 118 * clamp((p - 0.05) / 0.95) + drift
-    const speed = clamp(Math.abs(f.speed) * 0.9 + rushing * 0.16)
-    // the bright window opens behind him, then closes around him
-    const day = ease(p, 0.63, 0.74) * (1 - ease(p, 0.83, 0.95))
-    const cover = 1 - ease(p, 0.9, 1.02)
-    const violet = ease(p, 0.36, 0.52) * (1 - ease(p, 0.62, 0.72))
-    const hue = [mix(0.13, 0.34, violet), mix(0.82, 0.5, violet), mix(0.82, 1, violet)],
-      rare = [mix(0.24, 0.12, violet), mix(0.5, 0.8, violet), mix(0.98, 0.9, violet)]
-    return { p, aspect, open, above, presence, travel, speed, day, cover, hue, rare, rushing }
+    const fall = clamp((p - 0.34) / (GATE - 0.34))
+    const travel = 205 * fall + 130 * fall ** 4 + drift
+    const speed = clamp(Math.abs(f.speed) * 0.9 + rushing * 0.16 + blaze * 0.4)
+    // the shaft wrings itself during the dive and lets go before the light
+    const twist = 0.052 * ease(p, 0.5, 0.63) * Math.sin(p * 21 + f.clock * 0.05)
+    // the hall fills the screen, then closes around him
+    const day = inside ? 0 : 1 - ease(p, 0.885, 0.965)
+    const cover = 1 - ease(p, 0.93, 1.02)
+    const violet = ease(p, 0.5, 0.6) * (1 - ease(p, 0.655, 0.72))
+    const hue = [mix(0.13, 0.36, violet), mix(0.82, 0.46, violet), mix(0.82, 1, violet)],
+      rare = [mix(0.24, 0.1, violet), mix(0.5, 0.84, violet), mix(0.98, 0.9, violet)]
+    return {
+      ...{ p, aspect, open, above, presence, travel, speed, day, cover, hue, rare, rushing },
+      ...{ empty: empty_, blaze, flash, twist },
+    }
   }
   function prepare(f: Frame, width: number, height: number) {
     const s = stage(f, width, height)
@@ -705,7 +902,7 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
     // orbit from the side to above, with a slow bank and a little pointer sway
     const pitch = s.above * (Math.PI / 2 - 0.1) - f.y * 0.07,
       yaw = f.x * 0.09 + Math.sin(f.clock * 0.21) * 0.02,
-      roll = s.above * (0.5 * Math.sin(s.p * 8.2 + 0.4) + f.speed * 0.1)
+      roll = s.above * (0.9 * Math.sin(s.p * 17 + 1.2) + f.speed * 0.1)
     turn(rotation, pitch, yaw, 0)
     const c = Math.cos(roll),
       d = Math.sin(roll),
@@ -739,7 +936,7 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
     const at = station(s.p, figure)
     if (narrow) {
       at[0] *= 0.42
-      at[2] *= mix(1, 1.12, ease(s.p, 0.06, 0.16))
+      at[2] *= mix(1, 1.12, ease(s.p, 0.03, 0.09))
     }
     const land = ease(f.arrive)
     loosen(figure, f.clock, f.speed * (1 - land * 0.6))
@@ -763,7 +960,7 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
     ]
     // eyes on the pointer whenever he faces the visitor
     const facing =
-      Math.max(0, Math.cos(angles[1])) * Math.max(ease(0.1 - s.p, 0, 0.1), ease(s.p, 0.7, 0.8))
+      Math.max(0, Math.cos(angles[1])) * Math.max(ease(0.09 - s.p, 0, 0.04), ease(s.p, 0.8, 0.87))
     const reachX = -at[2] * Math.tan(fov / 2) * s.aspect,
       reachY = -at[2] * Math.tan(fov / 2)
     gaze(figure, f.x - at[0] / reachX, f.y + at[1] / reachY, facing)
@@ -802,22 +999,29 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
       pose: figure,
       time: f.clock,
       travel: s.travel * 0.4,
-      daylight: s.day * 0.9 * ease(windowGrow(s.day), 0.3, 0.8),
+      daylight: Math.max(s.p >= GATE ? 0.62 * ease(s.day, 0, 0.7) : 0, s.blaze ** 3 * 0.8),
       reveal: f.reveal,
       glow: 1 + 0.25 * Math.sin(f.clock * 1.6),
       light,
     }
-    // the daylight window, in pixels
-    const grow = windowGrow(s.day)
+    // the window that closes the hall around him, in pixels
+    const grow = s.day,
+      still = 1 - grow
     const px = [
-      (0.5 + (at[0] / (-at[2] * Math.tan(fov / 2) * s.aspect)) * 0.5 * (1 - grow) * 0.7) * width,
-      (0.5 + (at[1] / (-at[2] * Math.tan(fov / 2))) * 0.5 * (1 - grow) * 0.7) * height,
+      (0.5 + (at[0] / (-at[2] * Math.tan(fov / 2) * s.aspect)) * 0.5 * still) * width,
+      (0.5 + (at[1] / (-at[2] * Math.tan(fov / 2))) * 0.5 * still) * height,
     ]
     const pane = [
       ...px,
-      (narrow ? 0.47 : 0.36) * width * (s.p > 0.78 ? mix(0.72, 1, grow) : grow) - 2,
-      (narrow ? 0.3 : 0.37) * height * (s.p > 0.78 ? Math.pow(grow, 1.4) : grow * grow) - 2,
+      width * (0.56 * grow ** 1.15) - 2,
+      height * (grow > 0.5 ? mix(0.36, 0.56, ease(grow, 0.5, 1)) : 0.36 * ease(grow, 0, 0.5)) - 2,
     ]
+    const hall = {
+      flown: 46 * clamp((s.p - GATE) / 0.22) + f.clock * 0.22,
+      yaw: f.x * 0.11 + 0.13 * Math.sin((s.p - GATE) * 34),
+      pitch: -f.y * 0.06 - 0.04,
+      roll: 0.2 * Math.sin((s.p - GATE) * 27 + 0.5) * grow,
+    }
     return {
       f,
       s,
@@ -831,12 +1035,12 @@ export async function voyage(gl: WebGL2RenderingContext, low: boolean) {
       windowY,
       zoom,
       pane,
+      hall,
       land,
       at,
       tall: Math.tan(fov / 2),
     }
   }
-  const windowGrow = (day: number) => ease(day, 0, 1)
 
   function mask(x: number, y: number, w: number, h: number, radius: number, aspect: number) {
     // Everything outside the opening gets the nearest depth, so later draws skip it.
@@ -883,7 +1087,18 @@ void main(){}`,
       return true
     },
     covers: () => !!state && state.s.open > 0.999 && state.s.cover > 0.999,
-    haste: () => (state ? state.s.rushing * 0.16 * (1 - state.s.day * 0.6) : 0),
+    haste: () => (state ? state.s.rushing * 0.16 + state.s.blaze * 0.5 : 0),
+    // Where he is on screen, so the last pass can keep him sharp.
+    focus: () => {
+      if (!state) return [0.5, 0.5, 1, 0]
+      const { at, tall, s, zoom, fx, fy } = state
+      return [
+        0.5 + ((at[0] / (-at[2] * tall * s.aspect)) * zoom + fx) * 0.5,
+        0.5 + ((at[1] / (-at[2] * tall)) * zoom + fy) * 0.5,
+        (0.56 * zoom) / (-at[2] * tall) + 0.02,
+        1,
+      ]
+    },
     draw(width: number, height: number) {
       if (!state || !scene || !shot) return
       const { s, clip, view, f, pane } = state
@@ -895,8 +1110,8 @@ void main(){}`,
         gl.uniform4f(p.u.pane, pane[0], pane[1], Math.max(0, pane[2]), Math.max(0, pane[3]))
         gl.uniform4f(
           p.u.lens,
-          Math.min(28, height * 0.03),
-          s.day > 0 ? ease(s.day, 0, 0.12) : 0,
+          height * 0.03,
+          s.day > 0 && s.day < 1 ? ease(s.day, 0, 0.12) : 0,
           width,
           height,
         )
@@ -904,8 +1119,9 @@ void main(){}`,
         gl.uniform3f(p.u.rare, s.rare[0], s.rare[1], s.rare[2])
         gl.uniform4fv(p.u.hot, hot)
         gl.uniform1f(p.u.free, 0)
-        gl.uniform1f(p.u.berth, mix(Math.max(9, 1.6 - state!.at[2]), 1.5, ease(s.above, 0.6, 1)))
-        gl.uniform1f(p.u.ringed, 1 - ease(s.p, 0.06, 0.16))
+        gl.uniform4f(p.u.act, s.empty, s.blaze, s.day > 0 ? 1 : 0, s.twist)
+        gl.uniform1f(p.u.berth, mix(clamp(1.6 - state!.at[2], 9, 10.5), 1.5, ease(s.above, 0.6, 1)))
+        gl.uniform1f(p.u.ringed, 1 - ease(s.p, 0.05, 0.12))
         gl.uniform4f(p.u.frame, state!.fx, state!.fy, state!.zoom, state!.zoom)
       }
       gl.depthMask(true)
@@ -932,7 +1148,13 @@ void main(){}`,
       if (s.cover > 0) {
         gl.bindVertexArray(empty)
         uniforms(sky)
-        gl.uniform4f(sky.u.run, f.clock, s.travel, s.speed, s.cover)
+        gl.uniform1f(sky.u.cover_, s.cover)
+        const { hall, at, tall } = state
+        gl.uniform4f(sky.u.hall, tall, hall.flown, at[0], at[2])
+        gl.uniform4f(sky.u.look, hall.yaw, hall.pitch, hall.roll, shown(f.clock))
+        gl.activeTexture(gl.TEXTURE0)
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, films)
+        gl.uniform1i(sky.u.films, 0)
         gl.enable(gl.BLEND)
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
         gl.depthMask(false)
@@ -947,11 +1169,12 @@ void main(){}`,
         gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, frameSet.count)
         gl.disable(gl.CULL_FACE)
       }
-      if (s.day > 0.001) {
+      if (s.day > 0.001 && s.day < 1) {
         gl.enable(gl.BLEND)
         gl.blendFunc(gl.ONE, gl.ONE)
         gl.disable(gl.DEPTH_TEST)
         uniforms(rim)
+        gl.uniform1f(rim.u.flash, 0)
         gl.bindVertexArray(empty)
         gl.drawArrays(gl.TRIANGLES, 0, 3)
         gl.disable(gl.BLEND)
@@ -960,26 +1183,24 @@ void main(){}`,
       man.draw(shot)
       gl.enable(gl.BLEND)
       gl.depthMask(false)
-      if (!low && s.rushing > 0.02 && s.day < 0.98) {
-        // echoes follow the same path a moment behind
-        for (let i = 1; i <= 2; i++) {
-          const q = station(s.p - i * 0.022, ghostPose)
+      const haunt = s.rushing * (1 - ease(s.p, 0.69, 0.735))
+      if (!low && haunt > 0.02) {
+        // echoes circle him, each a moment behind on the same path
+        for (let i = 1; i <= 4; i++) {
+          const q = station(s.p - i * 0.011, ghostPose)
           loosen(ghostPose, f.clock - i * 0.6, f.speed)
-          const side = i === 1 ? 1 : -1
+          const a = i * (Math.PI / 2) + s.p * 24 + f.clock * 0.16,
+            r = 1.15 + 0.35 * Math.sin(f.clock * 0.5 + i * 2) + i * 0.12
           man.draw(
             {
               ...shot,
               pose: ghostPose,
-              at: [
-                q[0] + side * (0.75 + 0.15 * Math.sin(f.clock * 0.7 + i)),
-                q[1] + 0.22 * side,
-                q[2] - 0.9 * i,
-              ],
-              angles: [q[3], q[4] + side * 0.5, q[5]],
+              at: [q[0] + Math.cos(a) * r, q[1] + Math.sin(a) * r * 0.62, q[2] - 0.55 * i],
+              angles: [q[3] + 0.4 * i, q[4] + (i % 2 ? 0.6 : -0.7), q[5] + a],
             },
             {
-              hue: i === 1 ? 0.15 : 0.85,
-              power: s.rushing * (1 - s.day) * (0.62 / i),
+              hue: i % 2 ? 0.12 : 0.85,
+              power: haunt * (0.62 / Math.sqrt(i)),
               seed: i * 3.7 + Math.floor(f.clock * 9) * 0.13,
             },
           )
@@ -989,8 +1210,8 @@ void main(){}`,
         gl.enable(gl.DEPTH_TEST)
       }
       // letters he falls past
-      const fall = (s.p - 0.085) / 0.2
-      if (fall > -0.3 && fall < 1.7 && s.above < 0.98) {
+      const fall = (s.p - 0.07) / 0.135
+      if (fall > -0.3 && fall < 1.75) {
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
         uniforms(type)
         gl.activeTexture(gl.TEXTURE0)
@@ -1005,7 +1226,7 @@ void main(){}`,
           const x = (i % 2 ? 1 : -1) * (Math.min(reach * 0.93, 6.6) - half)
           gl.bindTexture(gl.TEXTURE_2D, w.texture)
           gl.uniform4f(type.u.line, x, y, -0.6 - (i % 2) * 0.5, half)
-          gl.uniform3f(type.u.card, w.ratio, 0.35, 1 - ease(s.above, 0.5, 0.98))
+          gl.uniform3f(type.u.card, w.ratio, 0.35, 1 - ease(s.p, 0.27, 0.3))
           gl.drawArrays(gl.TRIANGLE_STRIP, 0, 50)
           y -= tallness + 0.5
         })
@@ -1048,8 +1269,18 @@ void main(){}`,
         gl.drawElementsInstanced(gl.TRIANGLES, order.length, gl.UNSIGNED_SHORT, 0, shardSet.count)
         gl.depthMask(false)
       }
+      if (s.flash > 0.001) {
+        gl.disable(gl.DEPTH_TEST)
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
+        uniforms(rim)
+        gl.uniform4f(rim.u.lens, 1, 0, width, height)
+        gl.uniform1f(rim.u.flash, s.flash)
+        gl.bindVertexArray(empty)
+        gl.drawArrays(gl.TRIANGLES, 0, 3)
+      }
       gl.bindVertexArray(null)
       gl.bindTexture(gl.TEXTURE_2D, null)
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, null)
       gl.depthMask(true)
       gl.disable(gl.BLEND)
       gl.enable(gl.DEPTH_TEST)
@@ -1061,6 +1292,7 @@ void main(){}`,
       buffers.forEach((b) => gl.deleteBuffer(b))
       arrays.forEach((a) => gl.deleteVertexArray(a))
       textures.forEach((t) => gl.deleteTexture(t))
+      gone = true
     },
   }
 }

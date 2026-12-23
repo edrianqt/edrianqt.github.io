@@ -315,8 +315,8 @@ export function chapters(motion: MediaQueryList) {
     clock = travelling ? route.clock : clock + Math.min(dt, 65) * 0.001
     const ratio = Math.min(
       devicePixelRatio,
-      slow() ? 1 : 1.6,
-      Math.sqrt((slow() ? 1100000 : 2600000) / (innerWidth * h)),
+      slow() ? 1 : 2,
+      Math.sqrt((slow() ? 1100000 : 6000000) / (innerWidth * h)),
     )
     canvas.hidden = false
     art.begin(Math.round(root.clientWidth * ratio), Math.round(h * ratio))
