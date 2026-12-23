@@ -51,7 +51,7 @@ async function journeys(browser, engine) {
     'Hillsbrook Farm',
   ])
   await p.locator('.years button').last().click()
-  await p.waitForFunction(() => document.activeElement?.getAttribute('data-year') === '2020')
+  await p.waitForFunction(() => document.activeElement?.getAttribute('data-year') === '2018–2020')
   await p.fill('#skill', 'django')
   assert.equal(await p.locator('details:visible a').getAttribute('href'), '/work/siargaohotels/')
   assert.equal(await p.locator('details:visible').count(), 1)

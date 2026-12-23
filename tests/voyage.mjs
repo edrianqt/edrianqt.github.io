@@ -96,6 +96,10 @@ try {
     await page.waitForTimeout(900)
     await page.screenshot({ path: dir + 'voyage-contact.jpg', quality: 88 })
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 1280)
+    await page.locator('footer a[href="#top"]').click()
+    await page.waitForFunction(() => scrollY === 0)
+    await bottom(page)
+    await page.waitForSelector('.signal.alive')
     assert.deepEqual(errors, [])
     passed.push('contact figure and controls')
 
@@ -189,6 +193,11 @@ try {
     await page.locator('.signal').evaluate((n) => n.scrollIntoView({ block: 'center' }))
     await page.waitForSelector('.signal.alive')
     await page.locator('.signal .hail').tap()
+    for (const control of ['a.return', 'footer a[href="#top"]']) {
+      await bottom(page)
+      await page.locator(control).tap()
+      await page.waitForFunction(() => scrollY === 0)
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390)
     assert.deepEqual(errors, [])
     await page.close()

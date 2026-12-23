@@ -64,7 +64,7 @@ export const labs = [
 ]
 export const historyRows = [
   [
-    '2022 – 2026',
+    '2022–2026',
     'Freelance web developer',
     'Web Hive PH · Remote',
     'I took requirements through design, development and launch. I connected bookings, payments, inventory and chat, then trained editors to make updates.',
@@ -76,13 +76,13 @@ export const historyRows = [
     'At Accenture Training Academy I built an SAP MM Material Master report with selection screens, input validation, modular processing, SALV output and navigation to MM03.',
   ],
   [
-    '2022 – 2026',
+    '2022–2026',
     'BS Computer Science',
     'University of Cebu · Cebu City',
     'I studied data structures, object-oriented programming, databases and software engineering. Our thesis team built AlagaMind.',
   ],
   [
-    '2018 – 2020',
+    '2018–2020',
     'IT support & network technician',
     'Independent · Socorro',
     'I set up networks and routers and solved operating system, hardware and connectivity problems.',

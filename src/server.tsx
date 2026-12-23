@@ -94,7 +94,8 @@ export function documentFor(path: string, js: string, css: string) {
           <script type="application/ld+json">{JSON.stringify(data).replace(/</g, '\\u003c')}</script>
           <script type="module" src={'/' + js} />
         </head>
-        <body className={home ? 'home' : ''}>
+        {/* The header stays on screen at home, so links to the top aim at the page. */}
+        <body id="top" className={home ? 'home' : ''}>
           <Header path={path} />
           <main className="wrap" id="main" tabIndex={-1}>
             <Page path={path} />

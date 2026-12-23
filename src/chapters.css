@@ -269,11 +269,15 @@
   position: sticky;
   top: max(12vh, 105px);
   align-self: start;
+  container-type: inline-size;
 }
+/* A range such as 2022–2026 fills the column at every width. */
 .dial {
   font:
-    400 clamp(5.6rem, 13.6vw, 16rem)/1.12 Manrope,
+    400 clamp(3.4rem, 7.4vw, 10rem)/1.12 Manrope,
     sans-serif;
+  font-size: clamp(3.4rem, 21.4cqi, 10.5rem);
+  white-space: nowrap;
   letter-spacing: -0.102em;
   perspective: 650px;
   overflow: hidden;
@@ -576,7 +580,6 @@
     position: static;
   }
   .dial {
-    font-size: clamp(5.1rem, 23vw, 9rem);
     margin: 4px 0;
   }
   .years h2 {

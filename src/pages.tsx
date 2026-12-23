@@ -266,7 +266,7 @@ function Profile({ home = false }: { home?: boolean }) {
             &amp; <em>education</em>
           </h2>
           <div className="dial js" aria-hidden="true">
-            <span>2026</span>
+            <span>{historyRows[0][0]}</span>
           </div>
           <div className="switches js" role="group" aria-label="Jump to experience">
             {historyRows.map((row, i) => (
@@ -278,13 +278,7 @@ function Profile({ home = false }: { home?: boolean }) {
         </div>
         <div>
           {historyRows.map(([date, title, org, story], i) => (
-            <article
-              className="history"
-              tabIndex={-1}
-              key={title}
-              data-year={date.slice(-4)}
-              data-index={i}
-            >
+            <article className="history" tabIndex={-1} key={title} data-year={date} data-index={i}>
               <small>{date}</small>
               <h3>{title}</h3>
               <strong>{org}</strong>

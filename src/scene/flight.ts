@@ -548,10 +548,17 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       if (costs.push(cost) < 24) return
       const middle = costs.sort((a, b) => a - b)[12]
       costs.length = 0
-      if (middle > 13.2) share = Math.max(0.6, share * Math.max(0.7, Math.sqrt(11 / middle)))
-      else if (share < 1 && middle < 6 && raised < 3) {
-        raised++
-        share = Math.min(1, share * 1.2)
+      // Sixty frames a second leave 16.7 ms. Trim only close to that limit, never
+      // far on ordinary screens, and take the detail back once there is room.
+      const least = pixels > 4200000 ? 0.6 : 0.85
+      if (middle > 15.4)
+        share = Math.max(Math.min(share, least), share * Math.max(0.8, Math.sqrt(14.2 / middle)))
+      else if (share < 1 && raised < 6) {
+        const next = Math.min(1, share * 1.12)
+        if (middle * (next / share) ** 2 < 13) {
+          raised++
+          share = next
+        }
       }
     }
     const words = document.querySelector('#statement') ? verse(gl, low) : undefined

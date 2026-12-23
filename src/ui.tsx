@@ -50,7 +50,7 @@ export function Header({ path }: { path: string }) {
       <a tabIndex={0} className="skip" href="#main">
         Skip to content
       </a>
-      <header id="top" className="wrap">
+      <header className="wrap">
         <Brand />
         <div className="links">
           <a href="/work/">Work</a>

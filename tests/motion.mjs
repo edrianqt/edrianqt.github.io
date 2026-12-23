@@ -133,7 +133,7 @@ try {
   await visit('journey', 'experience', 'top')
   await page.locator('.years button').last().click()
   await pause(1150)
-  assert.equal(await page.textContent('.dial span'), '2020')
+  assert.equal(await page.textContent('.dial span'), '2018–2020')
   await visit('capabilities', 'capabilities', 'top')
   await page.locator('#capabilities summary').nth(1).click()
   await grab('skill-morph', 850)
