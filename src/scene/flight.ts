@@ -20,6 +20,8 @@ uniform vec4 course; // chapter position, pitch blend, optical centre, roll
 uniform vec4 spark; // opening 0 to 1, seconds since the last burst, size of the mark, narrow screen
 uniform vec4 shade; // second colour of the project in front, and how near the gallery is
 uniform float screens; // project screens on view
+// On a phone the spine and the dust soften while the page moves fast, or they flicker.
+float calm(){return 1.-.6*spark.w*(1.-course.y)*smoothstep(.08,.45,abs(effect.w));}
 // On a phone the mark hangs above the text and joins the usual path further down.
 float climb(){return .3*spark.w*(1.-min(effect.y*2.2,1.))*(1.-smoothstep(.1,1.25,view.z));}
 // The view turns down the negative Y axis of the original twin helix.
@@ -267,6 +269,7 @@ void main(){
   // lit from the side its screen is on
   float beside=-N.x*cos(course.x*3.14159);
   c+=shade.a*(tint*(pow(max(0.,beside*.6+.4),3.)*.34+f*.16)+shade.rgb*pow(max(0.,.35-beside*.65),3.)*.3);
+  c=mix(vec3(.03,.037,.056),c,calm());
  }else if(kind>6.5){
    float gap=abs(sin(st.x*3.));
    if(gap<.13 || pos.z>2.04)discard;
@@ -365,7 +368,7 @@ void main(){
  c=mix(c,mix(.33+.61*cos(vec3(1.2,3.,5.1)+id*42.)+vec3(.2,.06,.24),paint,step(.0001,shade.a)),gallery*.86);
  if(weight>.82)c=mix(tint,vec3(.94,.97,1.),.84);
  c=mix(c,tint*.73+vec3(.18,.2,.24),course.y);
- mote=vec4(c*opacity,coc);
+ mote=vec4(c*opacity*calm(),coc);
 }`
 const bokeh = `
 in vec4 mote;
