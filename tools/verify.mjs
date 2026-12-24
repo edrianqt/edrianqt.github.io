@@ -46,7 +46,7 @@ for (const route of pages) {
   assert.ok(menu.includes('<loc>' + site + route + '</loc>'))
   assert.ok(page.includes('rel="canonical" href="' + site + route + '"'))
   assert.match(page, /<meta name="description" content="[^"]+"/)
-  assert.match(page, /<meta property="og:image" content="https:\/\/edrian-portfolio\.pages\.dev\/share\//)
+  assert.match(page, /<meta property="og:image" content="https:\/\/edrian\.dev\/share\//)
   for (const [, url] of page.matchAll(/(?:src|href)="([^"]+)"/g)) {
     if (!url.startsWith('/')) {
       assert.match(url, /^(?:https:\/\/|#|mailto:|sms:|tel:)/)
@@ -67,7 +67,7 @@ assert.equal(
 )
 const bytes = Object.fromEntries([...scripts, ...css].map((name) => [name, gzipSync(read(name)).length]))
 assert.ok(Object.values(bytes).reduce((a, b) => a + b, 0) < 180000)
-assert.ok(read('images/scene-0-mid-sm.webp').length < 250000)
+for (const still of ['mid', 'mid-tall']) assert.ok(read('images/scene-0-' + still + '.webp').length < 190000)
 const figure = files.filter((n) => /^assets\/astronaut-.*\.bin$/.test(n))
 assert.equal(figure.length, 1)
 assert.ok(read(figure[0]).length < 420000)

@@ -8,6 +8,11 @@ export const route = {
   x: 0,
   y: 0,
   live: false,
+  // How much of the project gallery is on screen, set by carousel.ts.
+  screens: 0,
+  // The opening lights up once, 0 to 1. Seconds since the mark last burst.
+  birth: 1,
+  burst: 9,
   // set once the finishing pass has proved too much for this device
   plain: false,
   // The large statement after the opening, 0 to 1.

@@ -7,6 +7,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
   const id = Number(host.dataset.scene)
   const surface = host.querySelector<HTMLElement>('.object')!
   const poster = surface.querySelector('img')!
+  const upright = surface.querySelector('source')
   const canvas = surface.querySelector('canvas')!
   const feedback = host.querySelector<HTMLElement>('.feedback')!
   const sliders = Array.from(host.querySelectorAll<HTMLInputElement>('input[type=range]'))
@@ -38,12 +39,24 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     restSize = 1,
     fastSize = 340,
     painted = false
-  // Defer the mobile opening until the first interaction or scroll.
+  // Phones read the text first and open the scene once the page has settled.
+  // A slow connection or a small device keeps the still until it is touched.
   let requested = id > 0 || !matchMedia('(max-width:760px)').matches
   function requestScene() {
     if (requested) return
     requested = true
     void sync()
+  }
+  if (!requested) {
+    const { connection, deviceMemory = 4 } = navigator as Navigator & {
+      connection?: { saveData?: boolean; effectiveType?: string }
+      deviceMemory?: number
+    }
+    if (!connection?.saveData && !/2g|3g/.test(connection?.effectiveType ?? '') && deviceMemory > 2) {
+      const soon = () => setTimeout(requestScene, 150)
+      if (document.readyState === 'complete') soon()
+      else addEventListener('load', soon, { once: true })
+    }
   }
   host.addEventListener('pointerdown', requestScene, { once: true, passive: true })
   host.addEventListener('focusin', requestScene, { once: true })
@@ -58,6 +71,28 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     !document.documentElement.classList.contains('project-open')
   const targetZoom = () => (id === 1 ? 1 : opening ? (innerWidth < 760 ? 0.45 : 1) : 0)
 
+  // The opening: a light runs up the cables, closes the ring and draws the mark.
+  // It plays over a page that is already readable and hurries along when touched.
+  let opened = !!id,
+    struck = true,
+    hurry = false
+  function curtain() {
+    if (opened) return
+    opened = true
+    const entry = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined
+    const seen =
+      poster.complete && poster.naturalWidth > 0 && Number(getComputedStyle(poster).opacity) > 0.02
+    // Too late for a dark start if the still is already showing.
+    if (scrollY > innerHeight * 0.3 || entry?.type === 'back_forward') return
+    if (seen) {
+      route.burst = 0
+      return
+    }
+    route.birth = 0
+    struck = false
+    for (const type of ['wheel', 'touchmove', 'pointerdown', 'keydown'])
+      addEventListener(type, () => (hurry = true), { once: true, passive: true })
+  }
   const film = host.closest<HTMLElement>('.arrival')
   const spread = host.querySelector<HTMLButtonElement>('.spread')
   let yaw = 0,
@@ -214,6 +249,14 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       position +=
         (progress - position) * (1 - Math.exp(-ms / (Math.abs(progress - position) > 1 ? 65 : 98)))
       if (Math.abs(progress - position) < 0.0002) position = progress
+      if (route.birth < 1) {
+        route.birth = Math.min(1, route.birth + (Math.min(ms, 50) / 2500) * (hurry ? 6 : 1))
+        if (!struck && route.birth > 0.75) {
+          struck = true
+          route.burst = 0
+        }
+      }
+      if (route.burst < 9) route.burst = Math.min(9, route.burst + Math.min(ms, 50) / 1000)
       const phase = itinerary(stops, position)
       Object.assign(route, {
         phase,
@@ -239,7 +282,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
         material === 1 ? 1 : 0,
         material === 2 ? 1 : 0,
       ]
-      let settled = stillTime > 1350 && Math.abs(position - progress) < 0.001
+      let settled = stillTime > 1350 && Math.abs(position - progress) < 0.001 && route.burst > 3
       for (let i = 0; i < target.length; i++) {
         movement[i] += (target[i] - movement[i]) * a
         if (Math.abs(target[i] - movement[i]) > 0.001) settled = false
@@ -262,9 +305,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     const index = id
     const next = '/images/scene-' + index + '-' + side + '.webp'
     if (poster.getAttribute('src') !== next) {
-      if (!index && !backup)
-        poster.srcset = '/images/scene-0-mid-sm.webp 720w, /images/scene-0-mid.webp 1500w'
-      else poster.removeAttribute('srcset')
+      if (upright) upright.srcset = next.replace('.webp', '-tall.webp')
       poster.src = next
     }
   }
@@ -446,11 +487,12 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
     const token = ++version
     try {
       if (!painted) {
-        // Let the critical poster paint before asking the driver to compile GLSL.
-        await Promise.race([
-          poster.decode().catch(() => undefined),
-          new Promise((resolve) => setTimeout(resolve, 750)),
-        ])
+        // Let the words, or a study's still, paint before asking the driver to compile GLSL.
+        if (id)
+          await Promise.race([
+            poster.decode().catch(() => undefined),
+            new Promise((resolve) => setTimeout(resolve, 750)),
+          ])
         await new Promise<void>((resolve) =>
           requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
         )
@@ -484,6 +526,7 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
         }
       }
       device = renderer(canvas, id, low)
+      curtain()
       schedule()
       describe()
     } catch {
@@ -603,6 +646,8 @@ export function mount(host: HTMLElement, motion: MediaQueryList, report: (s: str
       if (!moved && !id && !isStatic()) {
         sliders[0].value = String(original)
         separate(!separated)
+        // Fast tapping must not turn into a strobe.
+        if (route.burst > 0.5) route.burst = 0
       }
       values()
     }

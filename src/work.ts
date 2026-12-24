@@ -1,5 +1,8 @@
 export type Project = {
   slug: string
+  // Two light colours taken from the client's own site. They tint the scene
+  // behind the project at home and the glow on its case page.
+  tones: [main: string, second: string]
   title: string
   category: string
   kind: 'Interactive' | 'Applications' | 'Websites'
@@ -27,6 +30,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'hillsbrook-farm',
+    tones: ['#8fe07a', '#ffa566'],
     detail: [
       'Ordering on a slow connection',
       'Someone on a weak connection still needs delivery details. I kept the five stages of Farm to You in readable text with optimized images. The same Messenger link works in either version.',
@@ -96,6 +100,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'zung-zung-sangco',
+    tones: ['#ffd2bd', '#e98a7a'],
     detail: [
       'Fabric in motion',
       'I let the silk drift behind the collection name and kept rentals separate from bespoke gowns. A visitor can find an entourage package without following the custom fitting process.',
@@ -153,6 +158,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'avalon-events-center',
+    tones: ['#ffb980', '#7fd8c4'],
     detail: [
       'Five ballrooms, one layout',
       'A couple comparing rooms can find the capacity, photos and menu in the same place on every page. I linked each event type to suitable ballrooms and kept Plan your event within reach.',
@@ -214,6 +220,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'post-meridiem-spirits',
+    tones: ['#6fb4ff', '#ff8a57'],
     detail: [
       'From a cocktail to a store',
       'The opening video introduces the drinks. From a cocktail page, Find Us brings the store locator, pickup and online ordering together so visitors can choose how to buy.',
@@ -258,6 +265,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'siargaohotels',
+    tones: ['#4fe3d6', '#7fa6ff'],
     detail: [
       'One cart for different rates',
       'A private tour has a group rate. A room has a nightly rate. In the Flask rebuild, I used each listing’s pricing rule to calculate its line in the cart so guests could review both together.',
@@ -330,6 +338,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'alagamind',
+    tones: ['#7ea2ff', '#2fe0c8'],
     title: 'AlagaMind',
     category: 'Mental wellness app · Thesis',
     kind: 'Applications',
@@ -374,6 +383,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'bhhs',
+    tones: ['#e36bb5', '#ffb37c'],
     title: 'Berkshire Hathaway HomeServices',
     category: 'National real estate website',
     kind: 'Websites',
@@ -438,6 +448,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'northern-plains-track',
+    tones: ['#cdea3a', '#5ba0ff'],
     title: 'Northern Plains Track',
     category: 'B2B catalog and dealer portal',
     kind: 'Websites',
@@ -502,6 +513,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'bank-forward',
+    tones: ['#7aa5f0', '#ffbd93'],
     title: 'Bank Forward',
     category: 'Community bank website',
     kind: 'Websites',
@@ -566,6 +578,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'stylesafe',
+    tones: ['#58c8ff', '#ffcf8f'],
     title: 'StyleSafe Bath & Shower',
     category: 'Remodeling lead-generation website',
     kind: 'Websites',
@@ -622,6 +635,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'eyes-on-45th',
+    tones: ['#ffb890', '#ff6f7d'],
     title: 'Eyes on 45th',
     category: 'Eye clinic website',
     kind: 'Websites',
@@ -675,6 +689,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'vanna-vans',
+    tones: ['#ffca62', '#38d6e8'],
     detail: [
       'Who rides and who sleeps?',
       'A van can seat more people than it sleeps. I put both counts in the menu for all eight models so buyers can narrow the list before opening a configuration form.',
@@ -736,6 +751,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'christensen-law',
+    tones: ['#ff6b70', '#4cc6dc'],
     title: 'Christensen Law PLLC',
     category: 'Law firm website',
     kind: 'Websites',
@@ -781,6 +797,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'renue-health',
+    tones: ['#3fc3ff', '#ffb28c'],
     title: 'ReNue Health',
     category: 'Hormone therapy clinic website',
     kind: 'Websites',
@@ -837,6 +854,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'luna-xpress',
+    tones: ['#45cfe3', '#ffe93f'],
     title: 'Luna Xpress',
     category: 'Courier and logistics website',
     kind: 'Websites',

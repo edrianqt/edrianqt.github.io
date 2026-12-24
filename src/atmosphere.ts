@@ -1,3 +1,4 @@
+import { leap } from './tale.ts'
 // Each note is local. Nothing plays until Sound is selected.
 export function atmosphere(motion: MediaQueryList) {
   const button = document.querySelector<HTMLButtonElement>('.audio')
@@ -88,9 +89,7 @@ export function atmosphere(motion: MediaQueryList) {
       position()
     }).observe(document.body)
   }
-  for (const a of document.querySelectorAll<HTMLAnchorElement>(
-    '.guide a,.explore,.scrollcue,.chapter a',
-  )) {
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.guide a,.explore,.scrollcue')) {
     a.addEventListener('click', (e) => {
       if (
         motion.matches ||
@@ -105,6 +104,11 @@ export function atmosphere(motion: MediaQueryList) {
       if (!target) return
       e.preventDefault()
       history.pushState(null, '', a.hash)
+      const top = target.getBoundingClientRect().top + scrollY
+      if (Math.abs(top - scrollY) > innerHeight * 8) {
+        leap(target.closest('footer') ? document.documentElement.scrollHeight : top, target)
+        return
+      }
       target.tabIndex = -1
       target.focus({ preventScroll: true })
       target.scrollIntoView({ behavior: 'smooth', block: 'start' })

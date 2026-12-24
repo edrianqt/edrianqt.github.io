@@ -25,6 +25,16 @@ export function enhance(motion: MediaQueryList) {
   const clamp = (v: number) => Math.min(1, Math.max(-1, v))
   const features = list('.feature')
   carousel(features, allowed, motion)
+  // The page's own policy allows no inline styles, so the colours arrive here.
+  for (const node of list('[data-tones]')) {
+    const [main, second] = node.dataset.tones!.split(' ')
+    node.style.setProperty('--tone', main)
+    node.style.setProperty('--tone-b', second)
+    if (node.matches('.case')) {
+      root.style.setProperty('--room', main)
+      root.style.setProperty('--room-b', second)
+    }
+  }
   const top = document.querySelector<HTMLElement>('.return')!
   const portrait = document.querySelector<HTMLElement>('.portrait')
   const panels = list('.feature,.portrait,.showcase,#work .sectionhead')
@@ -35,9 +45,11 @@ export function enhance(motion: MediaQueryList) {
     const h = innerHeight
     const fraction = scrollY / Math.max(1, root.scrollHeight - h)
     const positions = new Map<HTMLElement, number>()
+    // carousel.ts places the projects itself; only the plain list leans with the scroll.
+    const orbit = !!document.querySelector('#work.reel')
     if (allowed())
       for (const node of visible) {
-        if (node !== portrait && !features.includes(node)) continue
+        if (node !== portrait && (orbit || !features.includes(node))) continue
         const rect = node.getBoundingClientRect()
         positions.set(node, clamp((rect.top + rect.height * 0.5 - h * 0.5) / h))
       }
@@ -136,7 +148,7 @@ export function enhance(motion: MediaQueryList) {
       node.style.setProperty('--my', '0')
     })
   }
-  for (const a of list('.tools .btn,.explore,.brand,nav a,.solid,.return,.chapter a')) {
+  for (const a of list('.tools .btn,.explore,.brand,nav a,.solid,.return')) {
     a.addEventListener('pointermove', (e) => {
       if (!full()) return
       const r = a.getBoundingClientRect()

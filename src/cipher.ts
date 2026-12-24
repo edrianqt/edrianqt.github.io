@@ -57,7 +57,7 @@ export function cipher(motion: MediaQueryList) {
         decode(target as HTMLElement)
       }
   })
-  list('.kicker,.labno,.chapter>span:first-child').forEach((n) => arrivals.observe(n))
+  list('.kicker,.labno').forEach((n) => arrivals.observe(n))
   for (const node of list('header .links a,.base a:not(.brand),#work .sectionhead a,.scrollcue')) {
     node.addEventListener('pointerenter', (e) => {
       if (e.pointerType === 'mouse') decode(node)

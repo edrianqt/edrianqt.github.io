@@ -2,10 +2,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { projects, repos } from '../src/work.ts'
-import { pages, labs, ongoing, caseUrl, resume } from '../src/content.ts'
+import { historyRows, pages, labs, ongoing, caseUrl, resume, story } from '../src/content.ts'
 import { profile } from '../src/scene/iris.ts'
 import { mesh } from '../src/scene/mesh.ts'
-import { matches, draft, safeNumber } from '../src/logic.ts'
+import { matches, draft, letter, reachable, safeNumber } from '../src/logic.ts'
 import { gunzipSync } from 'node:zlib'
 import { crossing, held, reading } from '../src/scene/journey.ts'
 import { STRIDE, unpack } from '../src/scene/unpack.ts'
@@ -199,4 +199,33 @@ test('only a steadily slow second lowers the detail', () => {
   for (let i = 0; i < 60; i++) pace.read(50)
   pace.clear()
   assert.equal(pace.read(50), 0)
+})
+test('a kept message survives only in the shape it was saved in', () => {
+  const kept = ['?project=siargaohotels', 'Ana', 'a@b.co', 'Hello', 'Full-time role']
+  assert.deepEqual(letter(JSON.stringify(kept)), kept)
+  for (const raw of [null, '', '{}', '[1,2,3,4,5]', '["a"]', 'null']) assert.deepEqual(letter(raw), [])
+  assert.throws(() => letter('{broken'))
+})
+test('an address needs a full domain', () => {
+  for (const ok of ['ana@example.com', ' ana@mail.example.ph ', 'a.b+c@sub.example.co.uk', 'ana@bücher.example'])
+    assert.ok(reachable(ok), ok)
+  for (const bad of ['a@b', 'a@b.', 'a@.com', 'a b@example.com', '@example.com', 'ana@example.c', ''])
+    assert.ok(!reachable(bad), bad)
+})
+test('project light and the story in the flight', () => {
+  for (const p of projects) {
+    assert.equal(p.tones.length, 2)
+    for (const tone of p.tones) assert.match(tone, /^#[0-9a-f]{6}$/)
+    assert.ok(fs.existsSync('public/share/' + p.slug + '.jpg'), p.slug)
+    // The thumbnail wall must never go back to full-size pictures.
+    assert.ok(fs.statSync('public/images/' + p.slug + '-320.webp').size < 20000, p.slug)
+  }
+  // Lines appear in order, never together, inside the flight.
+  let before = 0.2
+  for (const [, , from, to] of story) {
+    assert.ok(from > before && to > from && to < 0.93)
+    before = to
+  }
+  // The years come from the experience section.
+  for (const [when] of story.slice(0, -1)) assert.ok(historyRows.some(([years]) => years.startsWith(when)))
 })

@@ -88,6 +88,12 @@ export const historyRows = [
     'I set up networks and routers and solved operating system, hardware and connectivity problems.',
   ],
 ]
+// What the flight says on the way. Each line restates a row above.
+export const story = [
+  ['2018', 'I started by fixing computers and networks in Socorro.', 0.235, 0.39],
+  ['2022', 'I studied computer science and built client websites at the same time.', 0.475, 0.645],
+  ['Today', 'Now I design them, build them and keep them running.', 0.795, 0.905],
+] as const
 export const skills = [
   [
     'Frontend & UI/UX',
@@ -170,4 +176,4 @@ export const pages = [
   ...labs.map((l) => '/playground/' + l.slug + '/'),
   ...projects.map((p) => caseUrl(p.slug)),
 ]
-export const site = 'https://edrian-portfolio.pages.dev'
+export const site = 'https://edrian.dev'

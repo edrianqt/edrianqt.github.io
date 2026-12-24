@@ -1,15 +1,17 @@
 /* The lower chapters keep their natural document positions. */
 .metals {
-  position: fixed;
-  inset: 0;
+  /* Part of the page, so it scrolls along. chapters.ts moves it to the window. */
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
   pointer-events: none;
   z-index: 2;
 }
 :is(.section, .closing) :is(h1, h2) em {
   font:
     italic 400 1.07em/0.97 Georgia,
+    Gelasio,
     serif;
   letter-spacing: -0.075em;
   color: #bdfdff;
@@ -182,7 +184,7 @@
     z-index: 1;
   }
   .deck article .shot {
-    aspect-ratio: 1.4;
+    aspect-ratio: 1.6;
   }
   .deck article .shot img {
     object-position: center top;
@@ -276,7 +278,8 @@
   font:
     400 clamp(3.4rem, 7.4vw, 10rem)/1.12 Manrope,
     sans-serif;
-  font-size: clamp(3.4rem, 21.4cqi, 10.5rem);
+  /* fit.ts sets --fit when a reader's larger text would not fit. */
+  font-size: calc(clamp(3.4rem, 21.4cqi, 10.5rem) * var(--fit, 1));
   white-space: nowrap;
   letter-spacing: -0.102em;
   perspective: 650px;
@@ -346,6 +349,20 @@
   box-shadow: 0 0 18px 3px #73dcff;
   scale: 1.4;
 }
+/* Small type stays readable when the lit cable drifts behind it. */
+#work .sectionhead a,
+.history small,
+.years button,
+#ongoing-projects button,
+#capabilities summary span,
+.home .base a {
+  text-shadow:
+    0 0 2px #04081a,
+    0 0 4px #04081a,
+    0 0 6px #04081a,
+    0 0 9px #04081a,
+    0 0 14px #04081a;
+}
 .history small {
   display: block;
   line-height: 26px;
@@ -372,7 +389,7 @@
 #capabilities summary span {
   font: var(--mono);
   letter-spacing: 0.08em;
-  color: #95adbf;
+  color: #c6dae8;
 }
 #capabilities summary:after {
   margin-left: auto;
@@ -490,7 +507,14 @@
 }
 .closing h2 {
   max-width: 10ch;
-  line-height: 1.02;
+  font-size: clamp(3.4rem, 8vw, 12.5rem);
+  line-height: 0.98;
+  margin-bottom: 0.32em;
+}
+.closing .solid {
+  min-height: clamp(54px, 4.1vw, 84px);
+  padding: 0 1.7em;
+  font-size: clamp(1rem, 1.2vw, 1.5rem);
 }
 .signal {
   width: 100%;
@@ -564,14 +588,33 @@
 }
 @media (max-width: 760px) {
   :is(#ongoing-projects, #services, #lab) h2,
-  .closing h2,
   #engineer .bio h2 {
     font-size: clamp(2.33rem, 10vw, 4.1rem);
+  }
+  /* The last screen holds all of it: him, the invitation and the links. */
+  .closing h2 {
+    font-size: clamp(3.2rem, 16.4vw, 6rem);
+    line-height: 0.94;
+    margin-bottom: 0.28em;
+  }
+  .closing .kicker {
+    margin-bottom: 10px;
+  }
+  .closing .email {
+    margin-top: 6px;
+  }
+  .closing > div:first-child {
+    position: relative;
+    z-index: 1;
   }
   .profile:is(.compact, #engineer),
   .closing {
     grid-template-columns: minmax(0, 1fr);
     gap: 35px;
+  }
+  .closing {
+    gap: 0;
+    padding-bottom: 6px;
   }
   #engineer .halo {
     max-width: 410px;
@@ -589,9 +632,20 @@
     height: 210px;
   }
   .signal {
-    height: min(66svh, 520px);
-    margin: auto;
+    height: min(47svh, 440px);
+    margin: auto auto -5svh;
     grid-row: 1;
+  }
+  .signal :is(.hail, .spin) {
+    bottom: 8svh;
+  }
+  .closing .actions {
+    gap: 0 18px;
+  }
+  .closing .solid {
+    padding: 0 1.25em;
+    gap: 12px;
+    font-size: clamp(0.92rem, 4vw, 1.1rem);
   }
   .closing .email {
     font-size: clamp(0.8rem, 4vw, 1rem);
@@ -644,11 +698,7 @@
   margin-inline: 0.075em;
   letter-spacing: -0.067em;
 }
-.feature h3 {
-  word-spacing: 0.075em;
-  letter-spacing: -0.072em;
-  font-size: clamp(3rem, 6.95vw, 9rem);
-}
+
 #ongoing-projects[data-active='0'] {
   --hot: 20%;
   --hue: #ab52214a;
@@ -730,7 +780,7 @@
   scale: 0.87;
 }
 .ready .home header.travelling {
-  background: linear-gradient(#060910eb, #06091091 57%, transparent);
+  background: linear-gradient(#060910f0, #060910b8 57%, transparent);
 }
 .home .feature,
 .home main .section:not(#work),
@@ -748,11 +798,49 @@
   }
 }
 @media (max-width: 760px) {
-  .feature h3 {
-    font-size: clamp(2rem, 8.8vw, 4rem);
-  }
   .years h2 {
     line-height: 1.1;
+  }
+}
+/* The second half of the page speaks as loudly as the first. */
+@media (min-width: 961px) {
+  .years {
+    display: flex;
+    flex-direction: column;
+    top: max(9svh, 92px);
+  }
+  :is(.years, .skillintro) h2 {
+    font-size: clamp(3.4rem, 5.5vw, 7.4rem);
+  }
+  /* A range breaks after its dash, so the numbers can be twice the size. */
+  .dial {
+    order: 1;
+    font-size: calc(min(39cqi, 25svh) * var(--fit, 1));
+    line-height: 0.98;
+    white-space: normal;
+    letter-spacing: -0.085em;
+    margin: 0.05em 0 0 -0.045em;
+  }
+  #capabilities summary {
+    font-size: clamp(1.7rem, 2.75vw, 3.6rem);
+    letter-spacing: -0.05em;
+    padding-block: 0.32em;
+  }
+  .instrument {
+    height: clamp(230px, min(27vw, 42svh), 560px);
+    margin-top: 0;
+  }
+  .model {
+    height: clamp(220px, min(23vw, 38svh), 480px);
+  }
+  .service h3 {
+    font-size: clamp(1.8rem, 2.6vw, 3.4rem);
+    letter-spacing: -0.05em;
+  }
+}
+@media (max-width: 760px) {
+  #capabilities summary {
+    font-size: clamp(1.3rem, 5.9vw, 1.65rem);
   }
 }
 @media (forced-colors: active) {
@@ -864,10 +952,23 @@
   .home #contact:before {
     background: linear-gradient(transparent 52%, #040917b0 66%, #04091784 92%, transparent);
   }
-  .home .feature .caption:before {
-    background: radial-gradient(ellipse 68% 60% at 42% 50%, #060914ee 18%, #06091499 75%, transparent);
+
+  .base {
+    padding: 10px 0 calc(12px + env(safe-area-inset-bottom));
+  }
+  .base .brand {
+    display: none;
+  }
+  .base,
+  .base .actions {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0 18px;
+  }
+  .base .actions {
+    display: contents;
   }
   .home .base {
-    padding-right: 34px;
+    padding-right: 56px;
   }
 }

@@ -28,7 +28,6 @@ export function refraction(source: HTMLElement, image: HTMLImageElement, canvas:
  in vec2 uv;
  uniform sampler2D poster;
  uniform vec2 power;
- uniform vec2 crop;
  out vec4 frag;
  void main(){
  vec2 ratio=vec2(power.y,1.);
@@ -43,7 +42,6 @@ export function refraction(source: HTMLElement, image: HTMLImageElement, canvas:
  float grain=fract(dot(gl_FragCoord.xy,vec2(.75487,.56984)));
  float lens=pow(max(.0,r-hole),1.+k*.84);
  vec2 v=.5+(n*lens*(1.+k*.6)+k*wave*.023*vec2(sin(theta*6.),cos(theta*4.)))/ratio;
- v=.5+(v-.5)*crop;
  vec2 fringe=k*(.002+.011*wave)*n;
  vec3 color=vec3(texture(poster,v-fringe).r,texture(poster,v).g,texture(poster,v+fringe).b);
  color+=vec3(.32,.66,.83)*wave*k+(.035*grain-.017);
@@ -78,31 +76,38 @@ export function refraction(source: HTMLElement, image: HTMLImageElement, canvas:
     dispose()
     return
   }
-  const size = Math.max(w / image.naturalWidth, h / image.naturalHeight)
-  ctx.drawImage(
-    image,
-    (w - image.naturalWidth * size) * 0.5,
-    0,
-    image.naturalWidth * size,
-    image.naturalHeight * size,
-  )
   const plate = source.querySelector('.plate')
-  if (plate && getComputedStyle(plate).display !== 'none') {
-    const color = ctx.createRadialGradient(0.5 * w, 0.5 * h, 0, 0.5 * w, 0.5 * h, w * 0.65)
-    color.addColorStop(0, '#060a20c9')
-    color.addColorStop(1, '#334e6e55')
-    ctx.fillStyle = color
-    ctx.fillRect(0, 0, w, h)
-    ctx.textAlign = 'center'
-    ctx.fillStyle = '#f5faff'
+  const titled = !!plate && getComputedStyle(plate).position === 'absolute'
+  // The title strip is drawn once and laid over each picture or video frame.
+  const strip = document.createElement('canvas')
+  strip.width = w
+  strip.height = h
+  const pen = titled ? strip.getContext('2d') : null
+  const paint = (media: CanvasImageSource, wide: number, high: number) => {
+    // A titled panel shows its whole picture; the others fill their frame.
+    const size = Math.max(w / wide, (titled ? w / 1.6 : h) / high)
+    ctx.drawImage(media, (w - wide * size) * 0.5, 0, wide * size, high * size)
+    if (pen) ctx.drawImage(strip, 0, 0)
+  }
+  if (plate && pen) {
+    // As in screening.css.
+    const color = pen.createLinearGradient(0, 0, 0, h)
+    const edge = Math.min(0.99, w / 1.6 / h)
+    color.addColorStop(edge - 0.08, '#070d1c00')
+    color.addColorStop(edge - 0.005, '#070d1cd9')
+    color.addColorStop(edge + 0.005, '#070d1c')
+    pen.fillStyle = color
+    pen.fillRect(0, 0, w, h)
+    pen.textAlign = 'center'
+    pen.fillStyle = '#f5faff'
     // Preserve the actual line breaks and metrics of the selected title,
     // including narrow layouts. Group words by line before applying distortion.
     const ratio = w / source.offsetWidth
-    for (const element of plate.querySelectorAll<HTMLElement>('span,strong')) {
+    for (const element of plate.querySelectorAll<HTMLElement>('span,h3')) {
       const style = getComputedStyle(element)
       const fontSize = parseFloat(style.fontSize) * ratio
-      ctx.font = style.fontWeight + ' ' + fontSize + 'px ' + style.fontFamily
-      ctx.letterSpacing = (parseFloat(style.letterSpacing) || 0) * ratio + 'px'
+      pen.font = style.fontWeight + ' ' + fontSize + 'px ' + style.fontFamily
+      pen.letterSpacing = (parseFloat(style.letterSpacing) || 0) * ratio + 'px'
       const wordRange = document.createRange()
       const text = element.firstChild!
       const lines: string[] = []
@@ -116,14 +121,25 @@ export function refraction(source: HTMLElement, image: HTMLImageElement, canvas:
         else lines[lines.length - 1] += ' ' + match[0]
         previous = box.left
       }
+      // A phone may show larger letters than its styles report. One line of type
+      // is matched to the width it really has.
+      if (lines.length === 1) {
+        const drawn = pen.measureText(lines[0].toUpperCase()).width,
+          real = (element.scrollWidth * ratio) / Math.max(1, drawn)
+        if (drawn && Math.abs(real - 1) > 0.04) {
+          pen.font = style.fontWeight + ' ' + fontSize * real + 'px ' + style.fontFamily
+          pen.letterSpacing = (parseFloat(style.letterSpacing) || 0) * ratio * real + 'px'
+        }
+      }
       const lineHeight = (element.offsetHeight * ratio) / Math.max(1, lines.length)
       const top = (element.offsetTop + (plate as HTMLElement).offsetTop) * ratio
-      ctx.textBaseline = 'middle'
+      pen.textBaseline = 'middle'
       lines.forEach((line, i) =>
-        ctx.fillText(line.toUpperCase(), w * 0.5, top + lineHeight * (i + 0.5), w * 0.92),
+        pen.fillText(line.toUpperCase(), w * 0.5, top + lineHeight * (i + 0.5), w * 0.92),
       )
     }
   }
+  paint(image, image.naturalWidth, image.naturalHeight)
   gl.viewport(0, 0, w, h)
   gl.useProgram(program)
   gl.bindTexture(gl.TEXTURE_2D, tex)
@@ -132,19 +148,16 @@ export function refraction(source: HTMLElement, image: HTMLImageElement, canvas:
     gl.texParameteri(gl.TEXTURE_2D, axis, gl.CLAMP_TO_EDGE)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page)
   const power = gl.getUniformLocation(program, 'power')
-  const crop = gl.getUniformLocation(program, 'crop')
-  gl.uniform2f(crop, 1, 1)
   // Retain the playing element through its move into the top layer.
-  // Upload only a freshly decoded frame and match the cover's object-fit.
+  // Upload only a freshly decoded frame.
   const movie = source.querySelector<HTMLVideoElement>('video.running')
   let stamp = -1
   return {
     dispose,
     draw(k: number) {
       if (movie && movie.readyState >= 2 && movie.videoWidth && movie.currentTime !== stamp) {
-        const ratio = (w * movie.videoHeight) / (h * movie.videoWidth)
-        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, movie)
-        gl.uniform2f(crop, Math.min(1, ratio), Math.min(1, 1 / ratio))
+        paint(movie, movie.videoWidth, movie.videoHeight)
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, page)
         stamp = movie.currentTime
       }
       gl.uniform2f(power, k, w / h)

@@ -2,7 +2,6 @@ import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import { gzipSync } from 'node:zlib'
-import sharp from 'sharp'
 const dir = 'docs/evidence/'
 const base = process.env.BASE || 'http://127.0.0.1:4177'
 const b = await chromium.launch({
@@ -136,18 +135,6 @@ try {
   out.gzip = Object.fromEntries(
     fs.readdirSync('dist/assets').map((f) => [f, gzipSync(fs.readFileSync('dist/assets/' + f)).length]),
   )
-  const before = await sharp('docs/studies/edrian.dev1440.jpg').greyscale().resize(680).toBuffer()
-  const after = await sharp(dir + 'arrival-1440.jpg')
-    .greyscale()
-    .resize(680)
-    .toBuffer()
-  await sharp({ create: { width: 1360, height: 425, channels: 3, background: '#111' } })
-    .composite([
-      { input: before, left: 0, top: 0 },
-      { input: after, left: 680, top: 0 },
-    ])
-    .jpeg({ quality: 90 })
-    .toFile(dir + 'comparison.jpg')
   fs.writeFileSync(dir + 'profile.json', JSON.stringify(out, null, 2))
   console.log(out)
 } finally {

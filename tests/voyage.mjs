@@ -217,7 +217,9 @@ try {
     )
     if (playable) {
       const card = page.locator('#feature-1 .cover')
-      await card.evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      await card.evaluate((n) =>
+        n.closest('article').scrollIntoView({ block: 'center', behavior: 'instant' }),
+      )
       await page.waitForTimeout(900)
       await card.tap({ force: true })
       await page.waitForFunction(() => {

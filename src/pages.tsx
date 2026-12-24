@@ -10,6 +10,7 @@ import {
   resume,
   services,
   skills,
+  story,
   topics,
 } from './content.ts'
 import { projects, repos, type Project } from './work.ts'
@@ -37,7 +38,7 @@ function Arrival() {
         <a className="scrollcue" href="#work">
           Scroll down
         </a>
-        <div className="guide js" aria-label="Section navigation">
+        <div className="guide js" role="navigation" aria-label="Sections">
           {[
             ['entrance', 'Home'],
             ['work', 'Work'],
@@ -86,9 +87,26 @@ function Screening({ items }: { items: Project[] }) {
     </>
   )
 }
+// The scene draws the flight. These lines give it a story, and the link a way out.
+function Flight() {
+  return (
+    <div id="passage">
+      <div className="tale" aria-hidden="true">
+        {story.map(([when, line, from, to]) => (
+          <p key={when} data-from={from} data-to={to}>
+            <span>{when}</span>
+            <strong>{line}</strong>
+          </p>
+        ))}
+      </div>
+      <a className="escape" href="#contact">
+        Skip to contact <Icon name="down" />
+      </a>
+    </div>
+  )
+}
 function Featured() {
   const picks = projects.filter((p) => p.feature).sort((a, b) => a.feature - b.feature)
-  const total = picks.length
   return (
     <section id="work" className="section">
       <div className="sectionhead" id="work-list">
@@ -99,44 +117,27 @@ function Featured() {
           All work ({projects.length}) <Icon name="arrow" />
         </a>
       </div>
-      {picks.map((p, index) => (
-        <article className="feature" id={'feature-' + p.feature} key={p.slug}>
+      {picks.map((p) => (
+        <article
+          className="feature"
+          id={'feature-' + p.feature}
+          key={p.slug}
+          data-tones={p.tones.join(' ')}
+        >
           <div className="aura" aria-hidden="true">
-            <img alt="" loading="lazy" width="640" height="400" src={'/images/' + p.slug + '-640.webp'} />
+            <img alt="" loading="lazy" width="320" height="200" src={'/images/' + p.slug + '-320.webp'} />
           </div>
-          <a className="cover" data-reel={p.slug} href={caseUrl(p.slug)}>
-            <Shot p={p} shared />
-            <div className="plate" aria-hidden="true">
-              <span>{p.category}</span>
-              <strong>{p.title}</strong>
-            </div>
-          </a>
-          <div className="caption">
-            <div className="chapter">
-              <span>
-                {String(index + 1).padStart(2, '0')} / {String(total).padStart(2, '0')}
-              </span>
-              <a
-                aria-label="Previous featured project"
-                href={'#feature-' + picks[(index + total - 1) % total].feature}
-              >
-                ←
-              </a>
-              <a
-                aria-label="Next featured project"
-                href={'#feature-' + picks[(index + 1) % total].feature}
-              >
-                →
+          {/* The browser holds these in place while the articles scroll by. See carousel.ts. */}
+          <div className="track">
+            <div className="pin">
+              <a className="cover" data-reel={p.slug} href={caseUrl(p.slug)}>
+                <Shot p={p} shared />
+                <div className="plate">
+                  <span>{p.category}</span>
+                  <h3>{p.title}</h3>
+                </div>
               </a>
             </div>
-            <span className="kicker">{p.status}</span>
-            <h3>{p.title}</h3>
-            <p>{p.intro}</p>
-            <small>{p.stack.join(' · ')}</small>
-            <Actions>
-              <StudyLink p={p} />
-              <Live p={p} />
-            </Actions>
           </div>
         </article>
       ))}
@@ -376,6 +377,8 @@ function Work() {
                 width="640"
                 height="400"
                 alt=""
+                srcSet={'/images/' + p.slug + '-320.webp 320w, /images/' + p.slug + '-640.webp 640w'}
+                sizes="(max-width:760px) 27vw, 17vw"
                 src={'/images/' + p.slug + '-640.webp'}
               />
             </a>
@@ -416,7 +419,7 @@ function Work() {
                   data-words={[p.title, p.category, p.credit, ...p.stack].join(' ')}
                 >
                   <a className="entry" data-reel={p.feature ? p.slug : undefined} href={caseUrl(p.slug)}>
-                    <Shot p={p} />
+                    <Shot p={p} thumb />
                     <div>
                       <h3>{p.title}</h3>
                       <small>{p.category}</small>
@@ -446,7 +449,7 @@ function Work() {
 function Case({ p }: { p: Project }) {
   const next = project(p.related[0])
   return (
-    <article className={'case ' + (p.feature ? 'flagship' : '')}>
+    <article className={'case ' + (p.feature ? 'flagship' : '')} data-tones={p.tones.join(' ')}>
       <div className="pagehead">
         <a className="back" href="/work/">
           ← All work
@@ -547,7 +550,7 @@ function Case({ p }: { p: Project }) {
           <h3>In the finished interface</h3>
           <p>{p.outcome}</p>
           {p.source && (
-            <a href={booking + '/blob/main/siargao/wp_import.py'}>
+            <a className="textlink" href={booking + '/blob/main/siargao/wp_import.py'}>
               Read the importer <Icon name="out" />
             </a>
           )}
@@ -620,9 +623,7 @@ function Contact() {
         ))}
       </datalist>
       <form className="js" noValidate>
-        <p>
-          All fields are required. Your draft stays on this page until you copy it or open your email app.
-        </p>
+        <p>All fields are required. Your draft stays in this tab until you close it.</p>
         {['Name', 'Email', 'Topic', 'Message'].map((name, i) => (
           <label key={name}>
             {name}
@@ -686,7 +687,7 @@ export function Page({ path }: { path: string }) {
           <Ongoing />
 
           <Profile home />
-          <div id="passage" aria-hidden="true" />
+          <Flight />
         </>
       )
     case '/work/':

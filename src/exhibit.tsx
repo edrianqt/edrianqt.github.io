@@ -28,16 +28,20 @@ export function Exhibit({ id = 0 }: { id?: number }) {
           role="img"
           aria-label={lab?.intro || 'Afterlight, an iridescent E suspended on twin glass filaments.'}
         >
-          <img
-            className="poster"
-            src={'/images/scene-' + id + '-mid.webp'}
-            srcSet={!id ? '/images/scene-0-mid-sm.webp 720w, /images/scene-0-mid.webp 1500w' : undefined}
-            sizes={!id ? '(max-width:760px) 100vw, 100vw' : undefined}
-            fetchPriority="high"
-            width="1500"
-            height="1500"
-            alt=""
-          />
+          {/* At home the words come first and the scene opens behind them. Its still waits
+              for the layout, so it never holds up the stylesheet. */}
+          <picture>
+            {!id && <source media="(max-aspect-ratio: 4/5)" srcSet="/images/scene-0-mid-tall.webp" />}
+            <img
+              className="poster"
+              src={'/images/scene-' + id + '-mid.webp'}
+              loading={id ? undefined : 'lazy'}
+              fetchPriority={id ? 'high' : undefined}
+              width={id ? '1500' : '1600'}
+              height={id ? '1500' : '1000'}
+              alt=""
+            />
+          </picture>
           <canvas aria-hidden="true" />
         </div>
         {!lab && (
@@ -129,7 +133,10 @@ export function Exhibit({ id = 0 }: { id?: number }) {
           </>
         ) : (
           <button aria-expanded="false" aria-controls="craft" className="inspect">
-            <Icon name="inspect" /> Inspect the craft
+            <Icon name="inspect" />
+            <span>
+              Inspect <span>the craft</span>
+            </span>
           </button>
         )}
       </div>

@@ -17,6 +17,11 @@ mat2 rot(float r){float c=cos(r),s=sin(r);return mat2(c,s,-s,c);}
 float hash(float x){return fract(sin(x*73.127+15.2)*4431.13);}
 float grain(vec2 p){return fract(52.982*fract(dot(p,vec2(.06711056,.00583715))));}
 uniform vec4 course; // chapter position, pitch blend, optical centre, roll
+uniform vec4 spark; // opening 0 to 1, seconds since the last burst, size of the mark, narrow screen
+uniform vec4 shade; // second colour of the project in front, and how near the gallery is
+uniform float screens; // project screens on view
+// On a phone the mark hangs above the text and joins the usual path further down.
+float climb(){return .3*spark.w*(1.-min(effect.y*2.2,1.))*(1.-smoothstep(.1,1.25,view.z));}
 // The view turns down the negative Y axis of the original twin helix.
 // Keep the focus near its winding centre as the track opens up.
 vec2 focusPoint(){
@@ -33,6 +38,7 @@ vec3 project(vec3 p){
  side.yz=rot(-aim.y*.24+.21*sin(d*1.9))*side.yz;
  side.xy-=aim.xy*.058;
  side.z+=.48*sin(d*2.1);
+ side.y+=climb();
  if(k<.00001)return side;
  p.x-=.18*sin(.83*d);
  p.z-=.19*cos(.77*d);
@@ -49,6 +55,8 @@ vec3 project(vec3 p){
 }
 vec4 screen(vec3 p){
  float w=1.-p.z*.33;
+ // the camera eases back while the scene lights up
+ p.xy*=1.+.2*pow(1.-spark.x,2.);
  return vec4(p.x/view.x,p.y,-p.z*.28,w);
 }
 `
@@ -72,7 +80,21 @@ void main(){
  c+=vec3(.15,.075,.17)*exp(-length(p-vec2(.92,-1.18))*2.45);
  vec2 q=(uv-aim.xy)*vec2(view.x,1.);
  c+=.088*(tint+.3)*exp(-length(q)*5.)*(.5+aim.w);
- c+=.045*vec3(.35,.55,.67)*exp(-abs(length(vec2(uv.x*view.x,uv.y-.04))-.205)*33.)*(1.-smoothstep(0.,.45,d));
+ vec2 heart=vec2(uv.x*view.x,uv.y-.04-climb());
+ c+=.045*vec3(.35,.55,.67)*exp(-abs(length(heart)-.205*spark.z)*33./spark.z)*(1.-smoothstep(0.,.45,d));
+ c*=mix(.34,1.,smoothstep(.1,.85,spark.x));
+ if(spark.y<3.)c+=(tint+.2)*(.34*exp(-spark.y*4.6)*exp(-length(heart)*2.3)+.05*exp(-pow((length(heart)-spark.y*1.75)*5.,2.)-spark.y*1.5))*(1.-smoothstep(.2,1.,d));
+ // The screen in front throws its own colours into the haze around it.
+ if(shade.a>.001){
+  vec2 at=vec2(-cos(course.x*3.14159)*mix(.41,.09,spark.w),mix(.13,.3,spark.w));
+  // the distance to the edge of that screen, so the light hugs its frame
+  vec2 half_=vec2(min(.46,.82/view.x),.56*min(1.,view.x*1.08));
+  vec2 out_=max(abs(uv-at)-half_*.8,0.)*vec2(view.x,1.);
+  float near=length(out_);
+  vec3 vivid=max(tint-.22*dot(tint,vec3(.33)),0.)*1.25;
+  c+=shade.a*vivid*(.4*exp(-near*4.6)*screens+.13*exp(-near*1.5));
+  c+=shade.a*max(shade.rgb-.12,0.)*.2*exp(-length((uv+at*vec2(1.25,2.6))*vec2(max(view.x,.7)*.75,1.))*2.);
+ }
  if(course.y>.0){
    vec2 ray=uv*vec2(view.x,1.)-focusPoint();
    float radius=length(ray);
@@ -88,23 +110,37 @@ void main(){
  frag=vec4(c+(grain(gl_FragCoord.xy)-.5)*.018,1.);
 }`
 const metal = `
+float markSize(){return mix(spark.z,2.05,effect.y)*(1.+aim.w*.1)*(1.+.035*sin(view.y*1.7));}
 layout(location=0)in vec3 pt;
 layout(location=1)in vec3 normal;
 layout(location=2)in float material;
 out vec3 n,pos;
 out float kind;
 out vec2 st;
-vec3 rail(float t,float s){
+// The point on the ring's rim that a cable hangs from. It turns with the ring.
+vec3 clasp(float s){
+ float r=(aim.z+.18*sin(view.y*.86)+aim.x*.58+view.z*1.4)*.49+effect.x*.33,tilt=aim.y*-.48+.095*sin(view.y*1.13);
+ vec3 p=vec3(s*.193,-.056,0.);
+ p.xz=rot(r)*p.xz;p.yz=rot(tilt)*p.yz;
+ return p*markSize()+vec3(0.,.038+.009*sin(view.y*1.26),.13);
+}
+vec3 rail(float t,float side){
+ // On a phone the first crossing is left out, so past the text the two cables
+ // simply carry on along each other's path.
+ float s=side*(1.-2.*spark.w);
  float d=view.z;
  float phase=2.85*t-.22+.25*sin(4.25*t)+sin(view.y*.71)*.66*smoothstep(.04,.39,t)+view.y*.19*smoothstep(.67,1.72,t);
  float swing=smoothstep(.06,1.8,t);
- float width=mix(.162,.74,swing)*min(1.,view.x*.95+.21);
+ float width=mix(.162*spark.z,.74*min(1.,view.x*.95+.21),swing);
  float front=sin(phase)*width*s;
  float alive=aim.w*.32*sin(t*5.-view.y*2.);
  vec3 p=vec3((cos(phase)+alive)*width*s+.34*sin(1.8*t)*swing,-t,front-.052);
  p.x+=sin(t*3.+view.y)*.06*swing;
  p.z+=.7*swing*sin(t*2.22)+swing*.32;
  p.x+=aim.x*swing*.25;
+ // On a phone they part around the text and cross again below it.
+ p.x=mix(p.x,side*(view.x+.17),spark.w*smoothstep(0.,.52,t)*(1.-smoothstep(.95,1.7,t)));
+ if(t<.8)p+=(clasp(side)-vec3(cos(.22)*.162*spark.z*s,0.,-sin(.22)*.162*spark.z*s-.052))*(1.-smoothstep(0.,.8,t));
  // Continue the two glass paths into the forward-facing part of the trip.
  float a=t*1.19+.18*sin(t*2.1)+view.y*.19;
  float r=(1.03+.22*sin(t*1.6))*(.78+.22*min(view.x,1.));
@@ -151,12 +187,21 @@ void main(){
   float s=material==0.?-1.:1.;
   vec3 c=rail(t,s),T=normalize(rail(t+.002,s)-c);
   vec3 X=normalize(cross(T,vec3(0.,0.,1.))),Y=cross(X,T);
-  float rad=.011+.019*smoothstep(.1,1.3,t)+.01*effect.x+.022*course.y;
+  float rad=.012+.018*smoothstep(.1,1.3,t)+.01*effect.x+.022*course.y;
+  // One that swings up to the lens runs out to a fine point before the lens can cut it.
+  rad*=1.-smoothstep(.85,1.62,project(c).z);
   N=normalize(cos(b)*X+sin(b)*Y);
   p=project(c+N*rad);
   st.x=t;
  }else{
   p=pt;N=normal;
+  if(material>3.5&&spark.x<1.){
+   // Each bar is drawn from its left end, top bar first.
+   float bar=material-4.,g=clamp((spark.x-.56-bar*.055)/.17,0.,1.);
+   g=1.-pow(1.-g,3.);
+   float y=.075-bar*.073,left=-.088+bar*.015+(p.y-y)*.52;
+   p.x=left+(p.x-left)*g;p.z+=(1.-g)*.13;
+  }
   float r=aim.z+.18*sin(view.y*.86)+aim.x*.58+view.z*1.4;
   float tilt=aim.y*-.48+.095*sin(view.y*1.13);
   if(material>3.5){
@@ -171,8 +216,7 @@ void main(){
   r+=effect.x*.33;
   p.xz=rot(r)*p.xz;N.xz=rot(r)*N.xz;
   p.yz=rot(tilt)*p.yz;N.yz=rot(tilt)*N.yz;
-  float size=(1.+effect.y*1.05+aim.w*.1)*(1.+.035*sin(view.y*1.7));
-  p*=size;
+  p*=markSize();
   p=project(p+vec3(0.,.038+.009*sin(view.y*1.26),.13));
  }
  n=N;pos=p;
@@ -188,7 +232,23 @@ void main(){
  vec3 V=normalize(vec3(0.,0.,3.)-pos),N=normalize(n);
  vec3 R=reflect(-V,N);
  float f=pow(1.-abs(dot(N,V)),2.);
- float t=view.y*.55+effect.z*2.4;
+ float t=view.y*.55+effect.z*2.4+3.2*pow(1.-spark.x,2.);
+ float lit=0.;
+ if(spark.x<1.){
+  if(kind<1.5){
+   // a fuse runs up both cables
+   float front=1.75-1.9*pow(sat(spark.x/.42),1.5);
+   if(st.x<front)discard;
+   lit=2.6*exp(-(st.x-front)*7.)*(1.-smoothstep(.42,.6,spark.x));
+  }else if(kind<3.5){
+   // and closes the ring from both clasps
+   float way=abs(st.y/.19+.29)-1.32*sat((spark.x-.4)/.19);
+   if(way>0.)discard;
+   lit=2.4*exp(way*6.)*(1.-smoothstep(.59,.75,spark.x));
+  }else if(spark.x<.565+(kind-4.)*.055)discard;
+ }
+ // A burst from the mark travels down the glass.
+ if(spark.y<3.&&kind<6.5)lit+=kind<1.5?2.7*exp(-pow((st.x-spark.y*1.3-.05)*4.6,2.)-spark.y*.8):1.1*exp(-spark.y*4.2);
  R.xz=rot(t+aim.x)*R.xz;
  float h=R.y+.4*R.x;
  float a=R.z-.35*R.y;
@@ -201,8 +261,12 @@ void main(){
  c+=strip(a-.84,12.)*vec3(.5,.93,1.);
  c+=f*(.23+tint*.27);
  if(kind>11.5){
-  vec3 iridescence=.43+.29*cos(vec3(.0,2.1,4.15)+st.x*4.+N.z*5.+st.y*1.9);
+  float turn=st.x*4.+N.z*5.+st.y*1.9;
+  vec3 iridescence=mix(.43+.29*cos(vec3(.0,2.1,4.15)+turn),mix(tint,shade.rgb,.5+.5*cos(turn))*(1.15+.5*cos(turn*1.7)),shade.a*.86);
   c=vec3(.021,.024,.041)+c*(.096+.37*iridescence)*(.35+.53*f)+pow(f,3.)*.21*tint;
+  // lit from the side its screen is on
+  float beside=-N.x*cos(course.x*3.14159);
+  c+=shade.a*(tint*(pow(max(0.,beside*.6+.4),3.)*.34+f*.16)+shade.rgb*pow(max(0.,.35-beside*.65),3.)*.3);
  }else if(kind>6.5){
    float gap=abs(sin(st.x*3.));
    if(gap<.13 || pos.z>2.04)discard;
@@ -218,6 +282,7 @@ void main(){
    c*=(.53+.2*cos(st.y*4.))*(1.-.54*smoothstep(2.1,3.9,view.z)*(1.-course.y));
    c+=pulse*(.4+f)*tint*2.4;
    c+=vec3(.6,.84,.95)*pow(abs(sin(st.y)),12.)*.27;
+   c+=shade.a*(tint*strip(h+.12,5.)*.55+shade.rgb*strip(a-.1,7.)*.4);
    c*=.8+.16*sin(st.x*7.);
    float fade=smoothstep(-9.,-1.8,pos.z)*(1.-smoothstep(1.28,2.1,pos.z));
    c*=mix(1.-smoothstep(1.1,3.,abs(pos.y)),fade*.7,course.y);
@@ -232,6 +297,7 @@ void main(){
    c=mix(c,vec3(1.45,.61,.24)*(.44+c.x),sat(-effect.z));
    c=mix(c,vec3(.58,.21,1.1)*(.5+c.z),sat(effect.z));
  }else c+=.19*f;
+ c+=lit*(tint*.75+.35);
  c=mix(vec3(.032,.054,.065),c,smoothstep(-2.,.24,pos.z)*.84+.16);
  frag=vec4(c,1.);
 }`
@@ -270,6 +336,14 @@ void main(){
    p=mix(p,swirl,smoothstep(.05,.84,course.y));
  }
  p=project(p);
+ float shock=0.;
+ if(spark.y<3.){
+  vec2 from=p.xy-project(vec3(0.,.038,.13)).xy;
+  float far=length(from);
+  shock=exp(-pow((far-spark.y*1.75)*(4.6-spark.y),2.)-spark.y*1.1);
+  p.xy+=from/max(far,.05)*shock*.19;
+  p.z+=shock*.3;
+ }
  vec2 delta=p.xy-aim.xy*vec2(view.x,1.)*(1.-p.z*.33);
  p.xy+=delta*(.87+aim.w*2.)*exp(-dot(delta,delta)*9.);
  float pulse=sin(length(delta)*12.-view.y*5.)*aim.w;
@@ -277,14 +351,18 @@ void main(){
  p.y+=.06*pulse;
  float coc=pow(abs(p.z)*.57,2.);
  float big=pow(hash(id+7.73),15.);
- float size=(1.35+big*6.+coc*7.)*max(view.w/760.,.82);
+ float size=(1.35+big*6.+coc*7.)*max(view.w/760.,.82)*(1.+shock*.7);
  gl_Position=screen(p);
  gl_PointSize=clamp((size+gallery*1.39)/gl_Position.w,1.,25.);
  float opacity=(.38+big*.68)*(.82+.18*sin(view.y*1.38+id));
  opacity*=weight>.82?1.55:cloud*1.95;
+ opacity*=mix(.1,1.,smoothstep(.4,.8,spark.x))*(1.+shock*4.5);
  opacity*=mix(1.-smoothstep(1.7,3.,abs(p.y)),smoothstep(-8.7,-2.,p.z)*(1.-smoothstep(1.3,2.13,p.z))*.66,course.y);
  vec3 c=mix(vec3(.89,1.,.33),tint,hash(id+.13));
- c=mix(c,.33+.61*cos(vec3(1.2,3.,5.1)+id*42.)+vec3(.2,.06,.24),gallery*.86);
+ // In the gallery the dust takes the two colours of the project, with a few white glints.
+ vec3 paint=mix(tint,shade.rgb,step(.56,hash(id*1.31+7.)))*(.5+.75*hash(id+42.));
+ paint=mix(paint,vec3(.93,.97,1.),step(.93,hash(id+8.4)));
+ c=mix(c,mix(.33+.61*cos(vec3(1.2,3.,5.1)+id*42.)+vec3(.2,.06,.24),paint,step(.0001,shade.a)),gallery*.86);
  if(weight>.82)c=mix(tint,vec3(.94,.97,1.),.84);
  c=mix(c,tint*.73+vec3(.18,.2,.24),course.y);
  mote=vec4(c*opacity,coc);
@@ -318,6 +396,7 @@ out vec4 color;
 void main(){
  float x=abs(uv.x);
  vec3 c=.55+.45*cos(uv.y*5.+hue+vec3(.4,2.,4.));
+ c=mix(c,mix(tint,shade.rgb,.5+.5*sin(uv.y*5.+hue)),shade.a);
  // In the passage the trail keeps to the colours around it.
  float wave=.5+.5*sin(uv.y*5.+hue);
  c=mix(c,mix(vec3(.12,.85,.86),mix(vec3(.62,.94,1.),vec3(.42,.42,1.),wave),abs(wave*2.-1.)),smoothstep(10.35,10.8,course.x));
@@ -355,7 +434,7 @@ function geometry(low: boolean) {
         y = Math.sin(tau * u),
         z = Math.cos(tau * v),
         s = Math.sin(tau * v)
-      const width = kind === 2 ? 0.011 : 0.0021,
+      const width = kind === 2 ? 0.011 : 0.0034,
         r = (kind === 2 ? 0.201 : 0.176) + width * z
       return [
         [x * r, y * r, s * width + 0.005],
@@ -430,7 +509,21 @@ function lightPath(phase: number) {
     blend = t * t * (3 - 2 * t)
   return palette[a].map((v, i) => v + (palette[b][i] - v) * blend)
 }
+const smooth = (v: number) => {
+  const t = Math.min(1, Math.max(0, v))
+  return t * t * (3 - 2 * t)
+}
 export function flight(canvas: HTMLCanvasElement, low: boolean) {
+  // Every featured project lights the room with two colours of its own.
+  const lamps = Array.from(document.querySelectorAll<HTMLElement>('.feature[data-tones]'), (node) =>
+    node.dataset.tones!.split(' ').map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)),
+  )
+  function lamplight(at: number) {
+    const i = Math.min(lamps.length - 1, Math.max(0, Math.floor(at))),
+      next = lamps[Math.min(lamps.length - 1, i + 1)],
+      t = smooth((at - i - 0.2) / 0.6)
+    return lamps[i].map((tone, j) => tone.map((v, k) => v + (next[j][k] - v) * t))
+  }
   const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, preserveDrawingBuffer: false })
   if (!gl) throw Error('WebGL unavailable')
   const programs: WebGLProgram[] = []
@@ -471,7 +564,9 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
     gl.linkProgram(prog)
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
       throw Error(gl.getProgramInfoLog(prog) || 'Link failed')
-    const u = ['view', 'aim', 'effect', 'tint', 'course'].map((k) => gl.getUniformLocation(prog, k))
+    const u = ['view', 'aim', 'effect', 'tint', 'course', 'spark', 'shade', 'screens'].map((k) =>
+      gl.getUniformLocation(prog, k),
+    )
     return () => {
       gl.useProgram(prog)
       gl.uniform4f(u[0], canvas.width / canvas.height, time, distance, canvas.height * share)
@@ -479,13 +574,18 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       gl.uniform4f(u[2], material, zoom, light, velocity)
       const f = 0.5 + 0.5 * Math.sin(distance * 1.68)
       gl.uniform4f(u[4], phase, turn, centre, bank)
-      const color = lightPath(phase)
-      gl.uniform3f(
-        u[3],
-        (0.31 + 0.55 * f) * (1 - turn) + color[0] * turn,
-        (0.92 - 0.23 * f) * (1 - turn) + color[1] * turn,
-        (1 - 0.35 * f) * (1 - turn) + color[2] * turn,
+      const color = lightPath(phase),
+        near = lamps.length ? smooth((distance - 2.1) / 1.84) * (1 - turn) : 0,
+        [main, second] = near ? lamplight(phase) : [color, color]
+      const mixed = [0.31 + 0.55 * f, 0.92 - 0.23 * f, 1 - 0.35 * f].map(
+        (v, i) => (v + (main[i] - v) * near * 0.86) * (1 - turn) + color[i] * turn,
       )
+      gl.uniform3f(u[3], mixed[0], mixed[1], mixed[2])
+      const ratio = canvas.width / canvas.height,
+        narrow = Number(ratio < 0.8)
+      gl.uniform4f(u[5], route.birth, route.burst, 1.5 - 0.14 * narrow, narrow)
+      gl.uniform4f(u[6], second[0], second[1], second[2], near)
+      gl.uniform1f(u[7], route.screens)
     }
   }
   let ended = false,

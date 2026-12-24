@@ -141,6 +141,13 @@ export function chapters(motion: MediaQueryList) {
   const active = () => !reduce() && !document.hidden && !failed
   const visible = new Set<HTMLElement>()
   let windows: { field: (typeof fields)[number]; rect: DOMRect }[] = []
+  // The canvas scrolls with the page, so between two frames the shapes keep
+  // their place beside the words. Under a finger the page can run well ahead of
+  // this script, so there the canvas reaches past the window at both ends.
+  const touch = matchMedia('(pointer: coarse)')
+  let seen = 0,
+    from = 0,
+    tall = 0
   async function build() {
     if (loading || art || failed || !active()) return
     loading = true
@@ -221,6 +228,8 @@ export function chapters(motion: MediaQueryList) {
   function enter(node: HTMLElement) {
     if (reduce() || node.hasAttribute('data-played')) return
     node.setAttribute('data-played', '')
+    // Someone who arrives by keyboard should not wait for the entrance to finish.
+    if (node.querySelector(':focus-visible')) return
     const items = node.querySelectorAll(
       'h1,h2,.bio>p,.bio>.actions,.history,details,.service>h3,.deck article,.labgrid>div,.closing .actions,.closing .email',
     )
@@ -285,6 +294,13 @@ export function chapters(motion: MediaQueryList) {
       windows = fields
         .filter((f) => visible.has(f.node))
         .map((field) => ({ field, rect: field.node.getBoundingClientRect() }))
+      if (windows.length) {
+        const page = document.body.offsetHeight,
+          spare = touch.matches ? Math.round(h * 0.2) : 0
+        seen = scrollY
+        tall = Math.min(page, h + 2 * spare)
+        from = Math.max(0, Math.min(page - tall, Math.round(seen) - spare))
+      }
       if (choose >= 0) year(choose)
       if (spot >= 0) select(spot)
       if (!reduce())
@@ -319,7 +335,9 @@ export function chapters(motion: MediaQueryList) {
       Math.sqrt((slow() ? 1100000 : 6000000) / (innerWidth * h)),
     )
     canvas.hidden = false
-    art.begin(Math.round(root.clientWidth * ratio), Math.round(h * ratio))
+    canvas.style.height = tall + 'px'
+    canvas.style.transform = 'translate3d(0,' + from + 'px,0)'
+    art.begin(Math.round(root.clientWidth * ratio), Math.round(tall * ratio), seen - from)
     const q = Math.max(0, Math.min(1, (time - changed) / 740))
     for (const { field: f, rect } of windows) {
       f.x += (f.u - f.x) * ease

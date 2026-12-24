@@ -6,7 +6,7 @@
   --paper: #f3f7fc;
   --g: clamp(26px, 5vw, 106px);
   --head: 112px;
-  --mono: 500 12px/1.35 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --mono: 500 12px/1.35 'Cascadia Mono', 'Label Mono', Consolas, monospace;
   --ice: #b5f8ff;
   scroll-padding: 0;
 }
@@ -18,6 +18,28 @@ body:not(.home) {
     radial-gradient(ellipse 57% 78% at 0 0, #1c3444, transparent 79%),
     radial-gradient(ellipse 32% 50% at 100% 7%, #0b2a2e, transparent), #080c11;
   background-attachment: fixed;
+}
+body:has(.case) {
+  background:
+    radial-gradient(
+      ellipse 62% 84% at 0 0,
+      color-mix(in srgb, var(--room, #3f7391) 40%, #0a1118),
+      transparent 79%
+    ),
+    radial-gradient(
+      ellipse 40% 60% at 100% 7%,
+      color-mix(in srgb, var(--room-b, #1d6a70) 26%, #0a1118),
+      transparent
+    ),
+    #080c11;
+  background-attachment: fixed;
+}
+.case > figure .shot {
+  box-shadow: 0 0 130px color-mix(in srgb, var(--tone, transparent) 30%, transparent);
+}
+.case .kicker,
+.case .back:hover {
+  color: color-mix(in srgb, var(--tone, var(--ice)) 80%, white);
 }
 ::selection {
   color: #101721;
@@ -74,13 +96,10 @@ header .brand svg {
 .feedback,
 .direct,
 .scrollcue,
-.chapter,
 .kicker,
-.feature .actions,
 .case .back,
 .indexhead .actions,
-.base a:not(.brand),
-.feature small {
+.base a:not(.brand) {
   font: var(--mono);
   text-transform: uppercase;
   letter-spacing: 0.025em;
@@ -263,7 +282,7 @@ header #prefs {
   max-width: 39vw;
 }
 .intro h1 {
-  font-size: clamp(1.55rem, 2.45vw, 3.5rem);
+  font-size: clamp(2.1rem, 3.7vw, 5.6rem);
   font-weight: 500;
   line-height: 1.08;
   letter-spacing: -0.067em;
@@ -271,34 +290,42 @@ header #prefs {
   margin-bottom: 12px;
 }
 .intro p {
-  font-size: clamp(0.84rem, 1vw, 1.1rem);
-  color: #bfd1dc;
-  line-height: 1.5;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.25rem, 1.56vw, 2.35rem);
+  color: #e3eef5;
+  line-height: 1.35;
+  letter-spacing: -0.025em;
 }
 .intro p + p {
-  margin-top: 1px;
-  color: #9cabb9;
+  margin-top: 5px;
+  font-size: clamp(1rem, 1.15vw, 1.65rem);
+  letter-spacing: -0.015em;
+  color: #b3c2ce;
 }
 .intro .actions {
-  gap: 23px;
-  margin-top: 10px;
+  gap: 10px 24px;
+  margin-top: clamp(16px, 1.6vw, 34px);
 }
 .intro .actions a {
   font: var(--mono);
+  font-size: clamp(13px, 0.92vw, 20px);
   text-transform: uppercase;
   letter-spacing: 0.035em;
-  gap: 7px;
-  min-height: 36px;
+  gap: 9px;
+  min-height: 44px;
 }
 .intro a svg {
-  width: 14px;
+  width: 1.15em;
 }
 .intro a:hover {
   color: var(--ice);
 }
+.film .intro .explore {
+  min-height: clamp(46px, 3.3vw, 70px);
+  padding: 0 1.5em;
+  border-radius: 40px;
+}
 .scrollcue {
-  top: calc(48svh - min(20svh, 22vw));
+  top: calc(47svh - min(23svh, 27vw));
   left: 50%;
   translate: -50% -50%;
   display: flex;
@@ -334,7 +361,7 @@ header #prefs {
   min-height: 44px;
   align-items: center;
   display: flex;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 .film .inspect:before {
@@ -397,7 +424,7 @@ header #prefs {
   background: #080d17cf;
   backdrop-filter: blur(14px);
   border: 1px solid var(--line);
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.28s;
@@ -411,6 +438,10 @@ header #prefs {
 }
 .film .light label {
   white-space: nowrap;
+}
+.film .light input {
+  flex: 0 1 96px;
+  min-width: 0;
 }
 .film .light .reset {
   margin: 0;
@@ -434,7 +465,7 @@ header #prefs {
   right: 3.45vw;
   bottom: calc(6svh + 156px);
   max-width: 295px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ready .film .exhibit:not(:has(#craft:not([hidden]))) .direct.js:not([hidden]),
 .ready .film .exhibit.still .direct.js:not([hidden]) {
@@ -571,13 +602,27 @@ header #prefs {
 #work h2 em {
   font:
     italic 400 1.13em/0.96 Georgia,
+    Gelasio,
     serif;
   letter-spacing: -0.08em;
   color: #bdfdff;
 }
 #work .sectionhead a {
   font: var(--mono);
+  font-size: 13px;
   text-transform: uppercase;
+  min-height: 46px;
+  padding: 0 22px;
+  border: 1px solid #a4c7de4d;
+  border-radius: 40px;
+  background: #050911b8;
+  transition: border-color 0.3s;
+}
+#work .sectionhead a:hover {
+  border-color: #bdf8ff;
+}
+#work .sectionhead a:after {
+  content: none;
 }
 .feature,
 .feature:nth-of-type(even) {
@@ -617,80 +662,68 @@ header #prefs {
   opacity: 0.63;
   inset: 10% 0;
 }
-.feature .caption {
-  grid-area: 1/1;
-  align-self: end;
-  justify-self: start;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  pointer-events: none;
-  z-index: 2;
-  padding: 55px 38px 24px 0;
-  max-width: min(67vw, 1200px);
-  margin-bottom: -10svh;
-  position: relative;
-  transform: translateY(calc(var(--depth) * -15svh));
-  text-shadow: 0 2px 12px #000c;
-}
-.caption:before {
-  content: '';
-  position: absolute;
-  inset: -17% -15% -15% -10%;
-  z-index: -1;
-  background: radial-gradient(ellipse at 43% 68%, #070b10 6%, #060a10b8 45%, transparent 71%);
-}
-.caption a {
-  pointer-events: auto;
-}
-.feature .chapter {
-  order: 5;
-  gap: 10px;
-  margin: 14px 0 0;
-}
-.feature .chapter span {
-  margin-right: 16px;
-}
-.feature .chapter a {
-  background: #070b119c;
-}
-.feature .kicker {
-  font-size: 11px;
-  letter-spacing: 0.09em;
-}
-.feature h3 {
-  font:
-    450 clamp(3rem, 7.3vw, 9.5rem)/0.99 Manrope,
-    sans-serif;
-  letter-spacing: -0.08em;
-  margin: 0 0 18px;
-}
-.feature .caption p {
-  color: #edf3f7;
-  font-size: clamp(0.95rem, 1.15vw, 1.3rem);
-  max-width: 49ch;
-}
-.feature small {
-  display: none;
-}
-.feature .actions {
-  margin-top: 15px;
-}
-.feature .actions a {
-  font: inherit;
-}
-.feature:nth-of-type(even) .caption {
-  justify-self: end;
-  align-items: flex-end;
-  text-align: right;
-}
-.feature:nth-of-type(even) .caption:before {
-  transform: scaleX(-1);
-}
+
 .home .section > h2,
 .home .columns > h2,
 .home .sectionhead > h2 {
   font-weight: 390;
+}
+/* On upright screens the mark hangs in the upper third, above the words. */
+@media (max-aspect-ratio: 4/5) {
+  .film .scrollcue {
+    top: 13.5svh;
+  }
+}
+@media (min-width: 761px) and (max-aspect-ratio: 4/5) {
+  .home .film .intro {
+    max-width: 80vw;
+  }
+  .film .intro h1 {
+    font-size: 7vw;
+  }
+  .film .intro p {
+    font-size: 3.1vw;
+  }
+  .film .intro p + p {
+    font-size: 2.3vw;
+  }
+}
+@media (max-width: 350px) {
+  .film .inspect span span {
+    display: none;
+  }
+}
+/* The words arrive first, then the scene lights up behind them. */
+@media (prefers-reduced-motion: no-preference) {
+  .film .intro > *,
+  .home header :is(.links, .tools),
+  .film :is(.transport, .controlbox, .scrollcue) {
+    animation: arrive 0.95s cubic-bezier(0.17, 0.78, 0.2, 1) backwards;
+  }
+  .film .intro > :nth-child(2) {
+    animation-delay: 0.09s;
+  }
+  .film .intro > :nth-child(3) {
+    animation-delay: 0.17s;
+  }
+  .film .intro > :nth-child(4) {
+    animation-delay: 0.25s;
+  }
+  .film :is(.transport, .controlbox, .scrollcue) {
+    animation-name: appear;
+    animation-delay: 1.1s;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0.16;
+    transform: translateY(26px);
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
 }
 @media (max-width: 960px) {
   .film .guide {
@@ -730,16 +763,22 @@ header #prefs {
     font-size: 0;
     gap: 0;
   }
+  /* With larger text the pill gives way, never the menu beside it. */
   header .links {
     height: 41px;
-    font-size: 11px;
+    font-size: 12px;
     gap: 9px;
-    padding: 0 15px;
+    padding: 0 min(15px, 3.6vw);
     margin-left: auto;
+    min-width: 0;
   }
   .links i,
   .links:hover i {
     width: 19px;
+    min-width: 0;
+  }
+  header .tools {
+    flex: none;
   }
   header .tools .round {
     width: 35px;
@@ -750,19 +789,23 @@ header #prefs {
   .home .film .intro {
     left: var(--g);
     bottom: calc(9svh + 44px);
-    max-width: 90vw;
+    max-width: calc(100vw - 2 * var(--g));
     width: fit-content;
   }
   .film .intro h1 {
-    font-size: clamp(1.5rem, 6.7vw, 2.15rem);
-    margin-bottom: 6px;
+    font-size: clamp(1.75rem, 8.7vw, 3.2rem);
+    margin-bottom: 8px;
   }
   .film .intro p {
-    font-size: clamp(0.75rem, 3.24vw, 1rem);
-    max-width: 96%;
+    font-size: clamp(1.1rem, 5.15vw, 1.6rem);
+    max-width: 17em;
+  }
+  .film .intro p + p {
+    font-size: clamp(0.95rem, 4.1vw, 1.25rem);
+    max-width: none;
   }
   .film .intro .actions {
-    margin-top: 5px;
+    margin-top: 14px;
   }
   .film .controlbox,
   .film .transport {
@@ -774,17 +817,29 @@ header #prefs {
     right: auto;
     gap: 14px;
   }
-  .film .transport button,
+  /* Its own line when larger text leaves no room beside the other button. */
+  .film .transport.raised {
+    bottom: calc(3svh + 44px);
+  }
+  .home .film:has(.raised) .intro {
+    bottom: calc(9svh + 66px);
+  }
+  .film .still:has(.raised) .light {
+    width: auto;
+  }
+  .film .still:has(.raised) .light label {
+    display: none;
+  }
   .film .inspect {
-    font-size: 10px;
+    /* The cable runs through this corner. */
+    padding: 0 14px;
+    margin-right: -14px;
+    border-radius: 30px;
+    background: #060b15e0;
   }
   .film .feedback {
     bottom: 1svh;
-    font-size: 10px;
-  }
-  .film .scrollcue {
-    top: 23svh;
-    font-size: 11px;
+    font-size: 12px;
   }
   .film .object .poster {
     object-fit: cover;
@@ -832,25 +887,7 @@ header #prefs {
     transform: perspective(700px) rotateX(calc(var(--depth) * -35deg))
       scale(calc(1 - var(--depth) * var(--depth) * 0.25));
   }
-  .feature .caption,
-  .feature:nth-of-type(even) .caption {
-    display: flex;
-    align-items: flex-start;
-    text-align: left;
-    padding: 0;
-    max-width: 100%;
-    margin: 0;
-    transform: none;
-  }
-  .feature h3 {
-    font-size: clamp(2.25rem, 9.1vw, 4rem);
-  }
-  .feature .chapter {
-    margin: 8px 0;
-  }
-  .feature .caption p {
-    font-size: 1rem;
-  }
+
   #work .sectionhead h2 {
     font-size: 17vw;
   }
@@ -866,6 +903,7 @@ header #prefs {
   }
   html:not(.ready) .home header {
     position: absolute;
+    padding-top: 12px;
   }
 }
 @media (max-height: 610px) and (orientation: landscape) {
@@ -881,7 +919,7 @@ header #prefs {
     max-width: 38vw;
   }
   .film .intro p {
-    font-size: 11px;
+    font-size: 15px;
   }
   .film .intro .statement {
     display: none;
@@ -969,12 +1007,7 @@ header #prefs {
 .ready .home .return.js:not([hidden]) {
   display: none !important;
 }
-.home .feature .caption:before {
-  background: radial-gradient(ellipse at 43% 62%, #030912f2 19%, #030712b0 47%, transparent 73%);
-}
-.home .feature h3 {
-  line-height: 1.07;
-}
+
 .feature:focus,
 #work:focus,
 .section:focus {
@@ -1081,9 +1114,6 @@ html:not(.ready) header .tools .btn {
 .film .controlbox:hover .light :is(button, input, label) {
   pointer-events: auto;
 }
-.film .intro .actions a {
-  font-size: 12px;
-}
 .film .feedback:empty {
   display: none;
 }
@@ -1100,9 +1130,7 @@ html:not(.ready) header .tools .btn {
 .feature .cover:hover .shot img {
   transform: none;
 }
-.home #work .feature .caption .actions a {
-  min-height: 44px;
-}
+
 @media (max-width: 760px) {
   .home .film .intro {
     background: none;
@@ -1115,16 +1143,10 @@ html:not(.ready) header .tools .btn {
     background: radial-gradient(ellipse at 40% 54%, #040a13b8 15%, transparent 74%);
   }
   .home .film .intro .actions a {
-    font-size: 11px;
+    font-size: 14px;
   }
 }
 @media (min-width: 761px) {
-  #work .feature .caption h3 {
-    font-size: clamp(3.5rem, 7.4vw, 9rem);
-  }
-  .home .film .intro p {
-    font-size: clamp(0.85rem, 1.06vw, 1.12rem);
-  }
   .ready .home .film .guide {
     left: 1.36vw;
   }

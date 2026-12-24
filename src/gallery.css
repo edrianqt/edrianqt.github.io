@@ -86,43 +86,7 @@
 .labshot:hover:after {
   opacity: 1;
 }
-.caption {
-  transform: translateY(calc(var(--depth) * -7svh));
-}
-.feature h3 {
-  font-size: clamp(1.9rem, 3.83vw, 5.2rem);
-  font-weight: 465;
-  line-height: 1.06;
-  overflow-wrap: anywhere;
-  letter-spacing: -0.073em;
-}
-.feature .kicker {
-  margin-bottom: 14px;
-}
-.chapter {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 clamp(15px, 4svh, 45px);
-  font-size: 0.85rem;
-  letter-spacing: 0.12em;
-}
-.chapter span {
-  margin-right: auto;
-}
-.chapter a {
-  width: 44px;
-  height: 44px;
-  border: 1px solid #fff6;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  font-size: 1.17rem;
-}
-.chapter a:hover {
-  background: var(--paper);
-  color: #16181c;
-}
+
 .visit {
   position: absolute;
   display: none;
@@ -399,8 +363,7 @@ html:has(dialog[open]) {
 .brand,
 nav a,
 .solid,
-.return,
-.chapter a {
+.return {
   transition:
     translate 0.32s var(--ease),
     color 0.3s,
@@ -444,17 +407,7 @@ nav a,
   scale: 0.935;
   transform-origin: 50% 90%;
 }
-@media (max-width: 980px) {
-  .feature h3 {
-    font-size: 3.7vw;
-  }
-  .feature .actions {
-    gap: 10px 14px;
-  }
-  .caption small {
-    font-size: 0.8rem;
-  }
-}
+
 @media (max-width: 760px) {
   .ready header nav.open {
     background:
@@ -493,12 +446,7 @@ nav a,
     min-height: 0;
     gap: 25px;
   }
-  .caption {
-    transform: none;
-  }
-  .feature h3 {
-    font-size: clamp(2.05rem, 8.9vw, 3.6rem);
-  }
+
   .feature + .feature {
     margin-top: 76px;
   }
@@ -506,12 +454,7 @@ nav a,
     transform: perspective(700px) rotateX(calc(var(--depth) * -17deg))
       scale(calc(1 - var(--depth) * var(--depth) * 0.17));
   }
-  .feature .actions {
-    margin-top: 14px;
-  }
-  .chapter {
-    margin-bottom: 14px;
-  }
+
   .wall {
     grid-template-columns: repeat(3, 1fr);
     gap: 9px;

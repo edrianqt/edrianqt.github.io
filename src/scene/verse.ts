@@ -16,7 +16,8 @@ void main(){
  p.xy+=place.xy;
  p.z+=turn_.z;
  float w=1.-p.z*.42;
- gl_Position=vec4(p.x/turn_.w,p.y,.04*w,w);
+ // On a phone only the nearest loops may pass in front of the words.
+ gl_Position=vec4(p.x/turn_.w,p.y,(turn_.w<.8?-.2:.04)*w,w);
 }`
 const fragment = `#version 300 es
 precision highp float;
@@ -97,7 +98,7 @@ export function verse(gl: WebGL2RenderingContext, low: boolean) {
     const page = document.createElement('canvas'),
       ink = page.getContext('2d', { willReadFrequently: false })!
     const plain = '500 ' + size + 'px Manrope, Arial, sans-serif',
-      italic = 'italic 400 ' + size * 1.07 + 'px Georgia, serif'
+      italic = 'italic 400 ' + size * 1.07 + 'px Georgia, Gelasio, serif'
     for (const runs of narrow ? tall : wide) {
       const style = (slanted: boolean) => {
         ink.font = slanted ? italic : plain

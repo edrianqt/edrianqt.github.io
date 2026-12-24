@@ -21,7 +21,9 @@ function check(p, errors) {
   p.setDefaultTimeout(6000)
   p.on('pageerror', (e) => errors.push([p.url(), e.message]))
   p.on('request', (r) => {
-    if (r.method() !== 'GET' || !r.url().startsWith(base)) errors.push(r.method() + ' ' + r.url())
+    // WebKit also reports the videos that the page holds in memory as requests.
+    if (r.method() !== 'GET' || !r.url().replace(/^blob:/, '').startsWith(base))
+      errors.push(r.method() + ' ' + r.url())
   })
 }
 async function journeys(browser, engine) {
@@ -62,6 +64,8 @@ async function journeys(browser, engine) {
   await p.locator('[data-filter="Applications"]').click()
   assert.equal(await p.locator('.workrow:visible').count(), 2)
   await p.fill('#search', 'Flask')
+  // Reloading before the new address is committed would reload the old one.
+  await p.waitForURL(/q=Flask/)
   await p.reload()
   assert.equal(await p.locator('.workrow:visible').count(), 1)
   await p.locator('.workrow:visible .entry').click()
@@ -275,8 +279,11 @@ async function advanced(b) {
       await page.goto(base + '/contact/')
       assert.ok(await page.isVisible('.email a'))
     } else if (scenario === 'images') {
-      await page.locator('#work').scrollIntoViewIfNeeded()
-      await page.waitForSelector('.shot span:not([hidden])')
+      await page
+        .locator('#feature-1')
+        .evaluate((n) => n.scrollIntoView({ block: 'center', behavior: 'instant' }))
+      // Under load the picture can break before the page's script runs.
+      await page.waitForSelector('.shot span:not([hidden])', { timeout: 20000 })
     } else if (scenario === 'storage') {
       await graphics(page)
     } else {

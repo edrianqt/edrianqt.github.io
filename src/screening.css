@@ -1,11 +1,54 @@
+/* In a plain list the title stands below its picture. In the gallery it sits in
+   a strip on the panel. */
 .plate {
-  display: none;
+  padding-top: 20px;
+}
+.plate span {
+  display: block;
+  font: var(--mono);
+  font-size: clamp(12px, 0.95vw, 18px);
+  letter-spacing: 0.04em;
+  margin-bottom: 0.5em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--tone, #f5faff) 55%, white);
+}
+.plate h3 {
+  font:
+    450 clamp(2.1rem, 5.2vw, 6rem)/1.07 Manrope,
+    sans-serif;
+  letter-spacing: -0.072em;
+  word-spacing: 0.075em;
+  margin: 0;
+}
+.track,
+.pin {
+  display: contents;
 }
 #work.reel {
   isolation: isolate;
-  overflow: clip;
   padding-bottom: 2svh;
 }
+/* Each project keeps its own screen of scrolling. Its track runs the length of
+   the whole gallery, so the browser holds every panel still from the first
+   project to the last and carries them off with the page after that. */
+#work.reel .track {
+  display: block;
+  position: absolute;
+  top: calc(var(--i) * -100%);
+  left: 0;
+  width: 100%;
+  height: calc(var(--n) * 100%);
+}
+#work.reel .pin {
+  display: block;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+#work.reel [data-off] {
+  visibility: hidden;
+}
+
 #work.reel .feature {
   min-height: 0;
   height: 100svh;
@@ -27,42 +70,51 @@
   inset: 0;
   margin: auto;
   pointer-events: auto;
-  width: min(46vw, 80svh);
+  /* The picture's share of the panel's height. carousel.ts sets --strip when
+     the words below it need more. */
+  --picture: var(--strip, 0.8);
+  width: min(52vw, 80svh);
   height: fit-content;
   transition: none;
   cursor: pointer;
   perspective: none;
 }
-#work.reel .cover[inert],
-#work.reel .caption[inert] a {
+#work.reel .cover[inert] {
   pointer-events: none;
 }
 #work.reel .shot {
   border-radius: 5% / 6.4%;
-  aspect-ratio: 1.34;
+  aspect-ratio: calc(1.6 * var(--picture));
   transform: none;
   background: #101426;
-  border: 3px solid #99d7ea73;
+  border: 3px solid color-mix(in srgb, var(--tone, #99d7ea) 62%, #3d5566);
   box-shadow:
     0 0 0 2px #051320b0,
-    0 0 29px #7bcafa21,
+    0 0 70px color-mix(in srgb, var(--tone, #7bcafa) calc(6% + 30% * var(--near, 0)), transparent),
     0 23px 65px #0006;
   transition:
     border-color 0.35s,
     box-shadow 0.35s;
 }
 #work.reel .cover:is(:hover, :focus-visible) .shot {
-  border-color: #bcfaffc9;
+  border-color: color-mix(in srgb, var(--tone, #bcfaff) 75%, white);
   box-shadow:
-    0 0 3px #86cfed,
-    0 0 50px #809fd841;
+    0 0 3px var(--tone, #86cfed),
+    0 0 90px color-mix(in srgb, var(--tone, #809fd8) 50%, transparent);
 }
+/* The whole screenshot, uncropped, with the title in a strip below it. The
+   lens and the clip sit exactly on the picture. */
+#work.reel .cover :is(img, .glass, .reel-film) {
+  height: auto;
+  bottom: auto;
+  aspect-ratio: 1.6;
+}
+/* The panel in front is bright; the ones behind sink back. */
 #work.reel .cover :is(img, .glass) {
-  opacity: 0.65;
-  filter: saturate(0.92);
+  opacity: calc(0.55 + 0.45 * var(--near, 0));
 }
 #work.reel .cover:is(:hover, :focus-visible) :is(img, .glass) {
-  opacity: 0.84;
+  opacity: 1;
 }
 #work.reel .plate {
   position: absolute;
@@ -73,97 +125,26 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding-top: 62.5%;
   text-align: center;
   color: #f5faff;
-  background:
-    radial-gradient(ellipse at center, #050c20ae 2%, #07142f7d 46%, #15193816 83%),
-    linear-gradient(125deg, #97dcf955, transparent 52%, #ca77df50);
   text-shadow:
     0 1px 11px #060714,
     0 1px 32px #020814;
 }
-.plate strong {
-  font:
-    440 clamp(26px, min(4.15vw, 7.1svh), 118px)/0.98 Manrope,
-    sans-serif;
-  letter-spacing: -0.058em;
-  max-width: 90%;
-  text-wrap: balance;
-  text-transform: uppercase;
-}
-.plate span {
-  font: var(--mono);
-  font-size: clamp(10px, 1vw, 16px);
-  letter-spacing: 0.04em;
-  margin-bottom: 1.4em;
-  text-transform: uppercase;
-}
 #work.reel .visit {
   display: none;
 }
-#work.reel .caption {
-  position: absolute;
-  inset: auto auto 4svh 0;
-  justify-self: normal;
-  align-self: auto;
-  max-width: none;
-  margin: 0;
-  padding: 0;
-}
-#work.reel .feature:nth-of-type(even) .caption {
-  inset: auto 0 4svh auto;
-}
-#work.reel .caption :is(h3, .kicker, p) {
-  position: absolute;
-  clip-path: inset(50%);
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  white-space: nowrap;
-}
-#work.reel .caption:before {
-  inset: -60% -20%;
-  background: radial-gradient(ellipse, #050813e6 20%, #050813ad 49%, transparent 72%);
-}
-#work.reel .caption .chapter {
-  margin: 4px 0 0;
-}
-#work.reel .actions {
-  margin: 0;
-  flex-wrap: wrap;
-  gap: 1.3em;
-}
-#work.reel .actions a {
-  font: var(--mono);
-  font-size: 12px;
-  text-transform: uppercase;
-}
-#work.reel .chapter a {
-  border: 1px solid #b7d9e485;
-}
-#work.reel .chapter span {
-  color: #f0f9ff;
+
+@media (min-width: 761px) and (max-aspect-ratio: 1/1) {
+  #work.reel .cover {
+    width: min(72vw, 48svh);
+  }
 }
 @media (max-width: 760px) {
   #work.reel .cover {
-    width: min(80vw, 62svh);
-  }
-  .plate strong {
-    font-size: min(7.3vw, 5.8svh);
-  }
-  #work.reel .caption,
-  #work.reel .feature:nth-of-type(even) .caption {
-    inset: auto auto 6svh 0;
-    align-items: flex-start;
-    max-width: 100%;
-    text-align: left;
-  }
-  #work.reel .caption:before {
-    inset: -40% -20% -35%;
-    background: radial-gradient(ellipse, #030710fc 18%, #030714da 48%, transparent 72%);
-  }
-  #work.reel .actions a {
-    font-size: 10px;
+    --picture: var(--strip, 0.77);
+    width: min(84vw, 62svh);
   }
 }
 .screening {
@@ -246,7 +227,7 @@
   position: absolute;
   bottom: calc(100% + 15px);
   width: 100%;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.05em;
   opacity: var(--text);
 }
@@ -330,7 +311,6 @@
     translate: -50% 0;
   }
   .screen span {
-    font-size: 10px;
     bottom: calc(100% + 10px);
   }
   .notes {
@@ -372,7 +352,7 @@
     left: 4%;
   }
   .synopsis {
-    font-size: 11px;
+    font-size: 12px;
     gap: 2px;
   }
 }
@@ -390,34 +370,45 @@
   margin: 0 0 0.2em;
   text-align: left;
 }
-#work.reel .plate strong {
-  font-family: Consolas, 'Courier New', monospace;
-  font-size: min(3.72vw, 6.36svh);
+#work.reel .plate h3 {
+  --size: min(3.3vw, 5.7svh);
+  font-family: Consolas, 'Label Mono', monospace;
+  /* carousel.ts sets --fit when a title would not fit on one line. */
+  font-size: calc(var(--size) * var(--fit, 1));
+  white-space: nowrap;
+  max-width: none;
+  font-weight: 440;
   line-height: 0.99;
   letter-spacing: -0.055em;
   word-spacing: 0;
+  text-transform: uppercase;
 }
+#work.reel .plate span {
+  --size: clamp(12px, 0.95vw, 18px);
+  font-size: calc(var(--size) * var(--fit, 1));
+  line-height: 1.3;
+  white-space: nowrap;
+}
+#work.reel .roomy .plate span {
+  white-space: normal;
+  text-wrap: balance;
+  max-width: 94%;
+}
+/* src/refraction.ts paints the same strip when a project opens. */
 #work.reel .plate {
-  background:
-    radial-gradient(ellipse at center, #040919e6 4%, #08112994 48%, #070c2310 84%),
-    linear-gradient(120deg, #7bb6db50, transparent 55%, #b794e460);
+  background: linear-gradient(
+    transparent calc(100% * var(--picture) - 8%),
+    #070d1cd9 calc(100% * var(--picture) - 0.5%),
+    #070d1c calc(100% * var(--picture) + 0.5%)
+  );
 }
-#work.reel .caption {
-  transition: opacity 0.15s;
-}
-html.project-open #work .caption {
-  visibility: hidden;
-}
-#work.reel .caption .actions {
-  word-spacing: 0.03em;
-}
+
 @media (max-width: 760px) {
-  #work.reel .plate strong {
-    font-size: min(7.1vw, 5.8svh);
+  #work.reel .plate h3 {
+    --size: min(5.7vw, 4.3svh);
   }
-  #work.reel .caption,
-  #work.reel .feature:nth-of-type(even) .caption {
-    bottom: 3svh;
+  #work.reel .plate span {
+    letter-spacing: 0;
   }
 }
 
@@ -459,9 +450,6 @@ html.project-open #work .caption {
   z-index: 3;
   transition: opacity 0.3s;
 }
-#work.reel .cover:has(.running) .plate {
-  opacity: 0;
-}
 #work.reel .cover:has(.running) .glass {
   visibility: hidden;
 }
@@ -485,5 +473,167 @@ html.project-open #work .caption {
 @media (prefers-reduced-motion: no-preference) and (max-width: 760px) {
   .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home #passage {
     height: 1250svh;
+  }
+}
+
+/* The story told over the flight. */
+.tale,
+.escape {
+  display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ready:not(.no-flight, .no-voyage, [data-quality='static'], [data-paused]) .home :is(.tale, .escape) {
+    display: flex;
+  }
+}
+.tale::before {
+  content: '';
+  position: fixed;
+  z-index: 1;
+  inset: 34% 24% 0 0;
+  background: radial-gradient(ellipse 88% 92% at 8% 100%, #02060ce8 18%, #02060c99 56%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+.tale.on::before {
+  opacity: 1;
+}
+.tale p {
+  position: fixed;
+  z-index: 2;
+  left: 4.5vw;
+  bottom: 7svh;
+  width: min(15.5em, 46vw);
+  max-width: none;
+  font:
+    470 clamp(1.7rem, 2.95vw, 3.9rem)/1.13 Manrope,
+    sans-serif;
+  letter-spacing: -0.052em;
+  color: #f5fbff;
+  visibility: hidden;
+  transition: visibility 0s 0.5s;
+}
+.tale p.on {
+  visibility: visible;
+  transition-delay: 0s;
+}
+.tale p > span {
+  display: block;
+  font: var(--mono);
+  font-size: clamp(13px, 1vw, 18px);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ice);
+  margin-bottom: 0.9em;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.tale p.on > span {
+  opacity: 1;
+}
+.tale strong {
+  font-weight: inherit;
+}
+.tale strong > span {
+  display: inline-block;
+  overflow: clip;
+  /* room for descenders inside the mask */
+  padding: 0.05em 0.04em 0.16em 0;
+  margin: -0.05em -0.04em -0.16em 0;
+  vertical-align: top;
+}
+.tale strong > span > span {
+  display: inline-block;
+  transform: translateY(115%) rotate(4deg);
+  transform-origin: 0 100%;
+  transition: transform 0.42s cubic-bezier(0.5, 0, 0.8, 0.4);
+}
+.tale p.on strong > span > span {
+  transform: none;
+  transition: transform 0.85s cubic-bezier(0.16, 0.84, 0.24, 1) calc(var(--i) * 45ms + 80ms);
+}
+.tale p.gone strong > span > span {
+  transform: translateY(-115%);
+}
+.escape {
+  position: fixed;
+  z-index: 3;
+  right: 3.45vw;
+  bottom: 5svh;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 20px;
+  border: 1px solid #a4c7de4d;
+  border-radius: 40px;
+  background: #050911c9;
+  font: var(--mono);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  pointer-events: auto;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.4s,
+    border-color 0.3s,
+    visibility 0s 0.4s;
+}
+.escape svg {
+  width: 15px;
+}
+.escape:hover {
+  border-color: #bdf8ff;
+  color: var(--ice);
+}
+.escape.on {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+.dip {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #04070d;
+  pointer-events: none;
+}
+@media (max-width: 760px) {
+  .tale::before {
+    inset: 57% 0 0;
+    background: linear-gradient(transparent, #02060ca3 38%, #02060cde);
+  }
+  .tale p {
+    left: var(--g);
+    bottom: calc(2.6svh + 66px);
+    width: calc(100% - 2 * var(--g));
+    font-size: clamp(1.6rem, 7.9vw, 2.6rem);
+  }
+  .escape {
+    left: var(--g);
+    right: auto;
+    bottom: 2.6svh;
+  }
+}
+@media (max-height: 535px) and (orientation: landscape) {
+  .tale p {
+    left: 4.5vw;
+    bottom: 6svh;
+    width: min(15.5em, 46vw);
+    font-size: 1.45rem;
+  }
+  .escape {
+    left: auto;
+    right: 3.45vw;
+  }
+}
+@media (max-width: 760px) and (max-height: 535px) and (orientation: landscape) {
+  .tale::before {
+    inset: 30% 0 0;
+  }
+  /* beside the round button that leads back up */
+  .escape {
+    right: 76px;
+    bottom: 22px;
   }
 }

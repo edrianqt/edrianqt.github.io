@@ -60,7 +60,8 @@ export function screening(motion: MediaQueryList) {
       finish()
       return
     }
-    const dt = last ? Math.min(85, now - last) : 0
+    // Real time, so a slow screen closes a project as quickly as a fast one.
+    const dt = last ? Math.min(250, now - last) : 0
     last = now
     progress = allowed() ? clamp(progress + (target ? dt / 1150 : -dt / 895)) : target
     const p = progress
@@ -119,7 +120,9 @@ export function screening(motion: MediaQueryList) {
   function enter(link: HTMLAnchorElement, push: boolean) {
     const slug = link.pathname.split('/')[2]
     const template = document.querySelector<HTMLTemplateElement>('template[data-pass="' + slug + '"]')
-    const node = link.matches('.entry') ? link.querySelector<HTMLElement>('.shot')! : link
+    // In the gallery the title strip opens along with the picture. In a list only
+    // the picture does, and on the wall a tile is nothing but its picture.
+    const node = link.closest('.reel') ? link : (link.querySelector<HTMLElement>('.shot') ?? link)
     const img = node.querySelector('img')
     if (!template || !img || !img.naturalWidth || !node.offsetWidth) return false
     if (current === link) {
@@ -132,7 +135,7 @@ export function screening(motion: MediaQueryList) {
     source = node
     scroll = scrollY
     others = Array.from(document.querySelectorAll<HTMLElement>('.feature .cover:not([inert])')).filter(
-      (n) => n !== source,
+      (n) => n !== link,
     )
     notes.replaceChildren(template.content.cloneNode(true))
     dialog.setAttribute('aria-labelledby', 'title-' + slug)

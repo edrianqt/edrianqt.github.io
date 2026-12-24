@@ -1,6 +1,5 @@
 import fs from 'node:fs'
 import { build } from 'vite'
-import sharp from 'sharp'
 import { pathToFileURL } from 'node:url'
 import { resolve } from 'node:path'
 await build({
@@ -27,35 +26,6 @@ fs.writeFileSync(
     '</urlset>',
 )
 fs.writeFileSync('dist/robots.txt', 'User-agent: *\nAllow: /\nSitemap: ' + site + '/sitemap.xml\n')
-fs.mkdirSync('dist/share', { recursive: true })
-for (const p of [...projects, { slug: 'edrian', title: 'Edrian Nathaniel' }]) {
-  const home = p.slug === 'edrian'
-  const media = await sharp('public/images/' + (home ? 'scene-0-mid' : p.slug + '-1440') + '.webp')
-    .resize(550, 520, { fit: 'contain', background: '#101114' })
-    .png()
-    .toBuffer()
-  const title = p.title.replaceAll('&', '&amp;')
-  const lines = title.split(' ').reduce(
-    (a, s) => {
-      if (a.at(-1).length + s.length > 14) a.push('')
-      a[a.length - 1] += ' ' + s
-      return a
-    },
-    [''],
-  )
-  const svg =
-    '<svg width="1200" height="630" xmlns="http://www.w3.org/2000/svg"><rect width="1200" height="630" fill="#101114"/><g font-family="Arial" fill="#ebe8e1"><text x="58" y="82" font-size="27">◢  edrian.dev</text>' +
-    lines
-      .map((l, i) => '<text x="55" y="' + (245 + i * 72) + '" font-size="60">' + l.trim() + '</text>')
-      .join('') +
-    '<text x="58" y="556" font-size="23" fill="#d9c9ad">' +
-    (home ? 'Creative frontend &amp; full-stack developer' : 'Project study   /   Edrian Nathaniel') +
-    '</text></g></svg>'
-  await sharp(Buffer.from(svg))
-    .composite([{ input: media, top: 55, left: 600 }])
-    .jpeg({ quality: 88 })
-    .toFile('dist/share/' + p.slug + '.jpg')
-}
 fs.mkdirSync('docs/evidence', { recursive: true })
 fs.writeFileSync(
   'docs/INVENTORY.md',

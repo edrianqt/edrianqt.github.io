@@ -106,9 +106,6 @@ try {
   await page.mouse.wheel(0, 320)
   await page.waitForSelector('.screening', { state: 'hidden' })
   await pause(360)
-  await click('.chapter a[aria-label^=Next]')
-  assert.equal(new URL(page.url()).hash, '#feature-2')
-  await grab('post-meridiem', 1150)
   const visit = async (id, name, anchor = 'center') => {
     const y = await page.locator('#' + id).evaluate((node, anchor) => {
       const r = node.getBoundingClientRect()
@@ -117,6 +114,7 @@ try {
     await travel(y, 1080)
     await grab(name, 740)
   }
+  await visit('feature-2', 'post-meridiem')
   await visit('feature-3', 'vanna')
   await visit('feature-4', 'hotels')
   await visit('feature-5', 'zung')

@@ -13,6 +13,8 @@ const types = {
   '.webp': 'image/webp',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.pdf': 'application/pdf',
   '.xml': 'application/xml',
   '.txt': 'text/plain',
@@ -28,7 +30,7 @@ const headers = Object.fromEntries(
     .filter((l) => l.includes(':'))
     .map((l) => [l.slice(0, l.indexOf(':')).trim(), l.slice(l.indexOf(':') + 1).trim()]),
 )
-createServer((req, res) => {
+const server = createServer((req, res) => {
   try {
     const url = new URL(req.url, 'http://localhost')
     const path = decodeURIComponent(url.pathname)
@@ -81,6 +83,10 @@ createServer((req, res) => {
     res.writeHead(400)
     res.end()
   }
-}).listen(Number(process.env.PORT || 4177), '127.0.0.1', () =>
+})
+// Node drops idle connections after five seconds, sometimes just as a browser reuses one.
+server.keepAliveTimeout = 65000
+server.headersTimeout = 66000
+server.listen(Number(process.env.PORT || 4177), '127.0.0.1', () =>
   console.log('Afterlight on http://127.0.0.1:' + (process.env.PORT || 4177)),
 )

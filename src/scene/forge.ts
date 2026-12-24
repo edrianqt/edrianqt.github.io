@@ -177,7 +177,8 @@ export function forge(canvas: HTMLCanvasElement) {
     shot: Shot | undefined,
     asked = false,
     ended = false,
-    reveal = 0
+    reveal = 0,
+    above = 0
   async function summon(low: boolean) {
     const [module, { model }] = await Promise.all([import('./astronaut.ts'), import('./model.ts')])
     const data = await model()
@@ -211,7 +212,7 @@ export function forge(canvas: HTMLCanvasElement) {
       const w = Math.round(rect.width * ratio * 1.24),
         h = Math.round(rect.height * ratio * 1.16)
       const left = Math.round((rect.left + rect.width / 2) * ratio - w / 2),
-        top = canvas.height - Math.round((rect.top + rect.height / 2) * ratio + h / 2)
+        top = canvas.height - Math.round((rect.top + above + rect.height / 2) * ratio + h / 2)
       if (w < 2 || h < 2) return false
       const aspect = w / h,
         view = 0.46,
@@ -246,7 +247,9 @@ export function forge(canvas: HTMLCanvasElement) {
       gl.useProgram(program)
       return shown
     },
-    begin(w: number, h: number) {
+    // The canvas may start above the window, by this many pixels of the page.
+    begin(w: number, h: number, over: number) {
+      above = over
       if (canvas.width !== w || canvas.height !== h) {
         canvas.width = w
         canvas.height = h
@@ -271,9 +274,11 @@ export function forge(canvas: HTMLCanvasElement) {
       const w = Math.round(rect.width * ratio),
         h = Math.round(rect.height * ratio)
       if (w < 1 || h < 1) return
+      const left = Math.round(rect.left * ratio),
+        under = canvas.height - Math.round((rect.bottom + above) * ratio)
       gl.enable(gl.SCISSOR_TEST)
-      gl.scissor(Math.round(rect.left * ratio), canvas.height - Math.round(rect.bottom * ratio), w, h)
-      gl.viewport(Math.round(rect.left * ratio), canvas.height - Math.round(rect.bottom * ratio), w, h)
+      gl.scissor(left, under, w, h)
+      gl.viewport(left, under, w, h)
       const facets = low ? 8 : 14,
         steps = (mode === 1 ? 288 : 160) / (low ? 2 : 1)
       gl.uniform1f(spin, angle)

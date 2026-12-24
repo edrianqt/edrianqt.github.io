@@ -10,6 +10,21 @@
   font-weight: 100 1000;
   font-display: swap;
 }
+/* Windows carries both of these faces already. Phones, Macs and Linux fetch
+   the one they lack, so the labels and italics look the same everywhere. */
+@font-face {
+  font-family: 'Label Mono';
+  src: url('/fonts/label-mono.woff2') format('woff2');
+  font-weight: 400 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Gelasio;
+  src: url('/fonts/gelasio-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
 :root {
   color-scheme: dark;
   --paper: #f3f2ee;
@@ -338,11 +353,27 @@ nav svg,
   color: #0b0c0e;
   font-weight: 650;
 }
-.solid:hover,
-.solid:focus-visible,
 .btn[aria-pressed='true']:hover {
   background: var(--gold);
   color: #101010;
+}
+/* The main action looks the same on every page. */
+.solid,
+.film .intro .explore {
+  color: #04121c;
+  border: 0;
+  background: linear-gradient(110deg, #d8fbff, #96e6ec 58%, #b9c4f6);
+  box-shadow: 0 0 26px #6fe9f238;
+  text-shadow: none;
+  transition:
+    box-shadow 0.3s,
+    translate 0.3s;
+}
+.solid:is(:hover, :focus-visible),
+.film .intro .explore:is(:hover, :focus-visible) {
+  color: #04121c;
+  background: linear-gradient(110deg, #e9fdff, #a9f0f5 58%, #c9d1fa);
+  box-shadow: 0 0 44px #7cf1f97a;
 }
 .textlink {
   position: relative;
@@ -399,9 +430,35 @@ nav svg,
   -webkit-user-drag: none;
   pointer-events: none;
 }
+.object picture {
+  display: contents;
+}
 .object canvas,
 .rendering .poster {
   opacity: 0;
+}
+/* The scene usually opens before this. The still covers for it when it cannot: soon
+   without scripts, at once without 3D, and only after a while when 3D is on its way. */
+.film .poster {
+  animation: still 0.9s 1.2s both;
+}
+.ready .film .poster {
+  animation-delay: 2.8s;
+}
+.no-flight .film .poster {
+  animation-delay: 0s;
+}
+.rendering .film .poster,
+.film .rendering .poster {
+  animation: none;
+}
+@keyframes still {
+  from {
+    opacity: 0;
+  }
+}
+html[data-quality='static'] .film .poster {
+  animation: none;
 }
 .rendering canvas {
   opacity: 1;
@@ -555,7 +612,6 @@ input[type='range']::-moz-range-thumb {
   gap: 8px;
 }
 .trio small,
-.feature small,
 .profile small {
   display: block;
   margin-top: 21px;
@@ -603,11 +659,7 @@ a:is(:hover, :focus-visible) :is(.shot, .labshot) img {
 .feature:nth-of-type(even) .cover {
   order: 2;
 }
-.feature h3 {
-  font-size: clamp(2rem, 3.6vw, 4.8rem);
-  letter-spacing: -0.06em;
-}
-.feature .actions,
+
 .profile .actions,
 .closing .actions,
 .pagehead .actions,
@@ -752,6 +804,29 @@ details .textlink,
 .error {
   font-size: 0.88rem;
   color: var(--gold);
+}
+.email a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  overflow-wrap: anywhere;
+}
+/* Clear of the focus ring, and never the colour of a link. */
+.error:not(:empty) {
+  display: block;
+  margin-top: 12px;
+  color: #ffc4a6;
+}
+.error:not(:empty):before {
+  content: '!';
+  display: inline-grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  margin-right: 0.55em;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.85em;
 }
 .base {
   border-top: 1px solid var(--line);
@@ -942,6 +1017,7 @@ code,
 .code {
   font:
     400 clamp(0.84rem, 1vw, 1.1rem)/1.6 Consolas,
+    'Label Mono',
     monospace;
   color: var(--gold);
   overflow-wrap: anywhere;
@@ -1171,9 +1247,7 @@ html[data-quality='static'] ::before {
   .feature:nth-of-type(even) .cover {
     order: 0;
   }
-  .feature h3 {
-    margin-bottom: 16px;
-  }
+
   .kicker {
     margin-bottom: 15px;
   }
@@ -1201,6 +1275,12 @@ html[data-quality='static'] ::before {
   .contact {
     gap: 56px;
   }
+  /* With very large text a long word breaks rather than widening the page. */
+  :is(h1, h2, h3, h4) {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: break-word;
+  }
   .sectionhead,
   .base {
     align-items: start;
@@ -1218,6 +1298,15 @@ html[data-quality='static'] ::before {
   }
   .actions {
     gap: 8px 18px;
+  }
+  /* Room for wider letter and word spacing (WCAG 1.4.12). */
+  .actions .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .case h1,
+  .labpage h1 {
+    overflow-wrap: anywhere;
   }
   .repo {
     grid-template-columns: 1fr auto;

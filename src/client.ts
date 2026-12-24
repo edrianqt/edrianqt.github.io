@@ -3,13 +3,15 @@ import './gallery.css'
 import './world.css'
 import './chapters.css'
 import { chapters } from './chapters.ts'
+import { fit } from './fit.ts'
 import { figure } from './figure.ts'
 import { glide } from './glide.ts'
+import { tale } from './tale.ts'
 import { cipher } from './cipher.ts'
 import { atmosphere } from './atmosphere.ts'
 import { enhance } from './gallery.ts'
 
-import { draft, matches } from './logic.ts'
+import { draft, letter, matches, reachable } from './logic.ts'
 import { mount } from './scene/controller.ts'
 
 const el = <T extends HTMLElement = HTMLElement>(s: string, root: ParentNode = document) =>
@@ -226,7 +228,31 @@ function contact() {
       topic.selectedIndex = option.dataset.kind === 'Interactive' ? 2 : 1
     }
   }
+  // Phones often reload this tab on the way back from the mail app. Keep what
+  // was typed for as long as the tab is open, and nowhere else.
+  const fields = [name, from, message, topic]
+  const key = 'letter'
+  const keep = () => {
+    try {
+      if (fields.slice(0, 3).some((f) => f.value))
+        sessionStorage.setItem(key, JSON.stringify([location.search, ...fields.map((f) => f.value)]))
+      else sessionStorage.removeItem(key)
+    } catch {
+      // Private modes may refuse storage. The form still works.
+    }
+  }
+  try {
+    const [where, ...kept] = letter(sessionStorage.getItem(key))
+    kept.forEach((value, i) => {
+      // A link that names a topic beats the topic chosen on an earlier visit.
+      if (value && (fields[i] !== topic || where === location.search)) fields[i].value = value
+    })
+  } catch {
+    // As above.
+  }
+  form.onchange = keep
   form.oninput = (e) => {
+    keep()
     panel.hidden = true
     fallback.hidden = true
     result.textContent = ''
@@ -237,7 +263,9 @@ function contact() {
   }
   form.onsubmit = (e) => {
     e.preventDefault()
-    const invalid = [name, from, message].filter((f) => !f.value.trim() || !f.validity.valid)
+    const invalid = [name, from, message].filter(
+      (f) => !f.value.trim() || !f.validity.valid || (f === from && !reachable(f.value)),
+    )
     for (const f of invalid) {
       f.ariaInvalid = 'true'
       el('#' + f.getAttribute('aria-describedby')).textContent =
@@ -279,14 +307,25 @@ function skills() {
   }
 }
 function media() {
-  for (const image of all<HTMLImageElement>('.shot img')) {
-    const failed = () => {
-      image.hidden = true
-      image.nextElementSibling!.removeAttribute('hidden')
-    }
-    image.onerror = failed
-    if (image.complete && !image.naturalWidth) failed()
+  const images = new Set(all<HTMLImageElement>('.shot img'))
+  const failed = (image: HTMLImageElement) => {
+    images.delete(image)
+    image.hidden = true
+    image.nextElementSibling!.removeAttribute('hidden')
   }
+  const check = () => {
+    for (const image of images)
+      if (image.complete && image.currentSrc && !image.naturalWidth) failed(image)
+  }
+  for (const image of images) image.onerror = () => failed(image)
+  check()
+  // A picture that broke before this script ran may be trying another size by now.
+  // Browsers report no error when that second try fails, so look again for a while.
+  let looks = 12
+  const again = setInterval(() => {
+    check()
+    if (!--looks) clearInterval(again)
+  }, 1500)
 }
 navigation()
 
@@ -299,6 +338,8 @@ root.classList.add('ready')
 atmosphere(motion)
 enhance(motion)
 chapters(motion)
+fit()
 figure(motion)
 glide(motion)
+tale(motion)
 cipher(motion)

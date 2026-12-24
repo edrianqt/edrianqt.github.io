@@ -39,7 +39,7 @@ export function projection(enabled: () => boolean, motion: MediaQueryList) {
     if (Math.hypot(dx, dy) > 0.0004 || power < 0.998) frame = requestAnimationFrame(draw)
   }
   function location(e: PointerEvent, node: HTMLElement) {
-    const r = node.getBoundingClientRect()
+    const r = node.querySelector('img')!.getBoundingClientRect()
     targetX = (e.clientX - r.left) / r.width
     targetY = (e.clientY - r.top) / r.height
   }

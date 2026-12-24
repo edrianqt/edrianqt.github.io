@@ -199,18 +199,22 @@ export function Shot({
   p,
   priority = false,
   shared = false,
+  thumb = false,
 }: {
   p: { slug: string; alt: string }
   priority?: boolean
   shared?: boolean
+  thumb?: boolean
 }) {
   const url = '/images/' + p.slug
   return (
     <div className="shot" data-handoff={shared ? p.slug : undefined}>
       <img
         src={url + '-1440.webp'}
-        srcSet={url + '-640.webp 640w, ' + url + '-1440.webp 1200w'}
-        sizes={priority ? '94vw' : 'auto, (max-width:760px) 88vw, 55vw'}
+        srcSet={url + '-320.webp 320w, ' + url + '-640.webp 640w, ' + url + '-1440.webp 1200w'}
+        sizes={
+          thumb ? '(max-width:760px) 22vw, 9vw' : priority ? '94vw' : 'auto, (max-width:760px) 88vw, 55vw'
+        }
         width="1440"
         height="900"
         loading={priority ? 'eager' : 'lazy'}
