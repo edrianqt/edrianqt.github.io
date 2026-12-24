@@ -1,7 +1,9 @@
-node_modules
-dist
-dist-ssr
-test-results
-playwright-report
+node_modules/
+.review/
+dist/
 *.log
-.DS_Store
+.env*
+
+.wrangler/
+docs/evidence/
+docs/studies/
