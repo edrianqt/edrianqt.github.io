@@ -66,7 +66,7 @@ try {
     [1440, 900],
   ]) {
     const page = await open(w, h)
-    for (const at of [0.02, 0.3, 1, 2.6, 4.9]) {
+    for (const at of [0.02, 0.3, 1, 2.6, 5.9]) {
       await project(page, at)
       await page.waitForTimeout(700)
       const moved = await carried(page)
@@ -76,7 +76,7 @@ try {
         `project ${at + 1} at ${w}: the scroll drags it ${moved}`,
       )
     }
-    for (const at of [-0.4, 5.3]) {
+    for (const at of [-0.4, 6.3]) {
       await project(page, at)
       await page.waitForTimeout(700)
       const moved = await carried(page)
@@ -114,7 +114,7 @@ try {
     passed.push('no words are pushed against the scroll anywhere on the page')
 
     // Each project comes to the middle of the window, with nothing in front of it.
-    for (const i of [0, 1, 2, 3, 4, 5]) {
+    for (const i of [0, 1, 2, 3, 4, 5, 6]) {
       await project(page, i)
       await page.waitForTimeout(700)
       const [off, own] = await page.evaluate((i) => {
@@ -149,7 +149,7 @@ try {
         n.querySelectorAll('p, button').length,
       ]),
     )
-    assert.deepEqual(plain, Array(6).fill([1, 1, 0]))
+    assert.deepEqual(plain, Array(7).fill([1, 1, 0]))
     await project(page, 1)
     await page.waitForTimeout(700)
     await page.locator('#feature-2 .cover').click()

@@ -14,12 +14,14 @@ import { pacer } from '../src/scene/pace.ts'
 test('typed inventory, evidence and media', () => {
   assert.equal(new Set(pages).size, pages.length)
   assert.equal(new Set(projects.map((p) => p.slug)).size, projects.length)
-  assert.ok(projects.length >= 15 && repos.length === 6 && ongoing.length === 3 && labs.length >= 3)
+  assert.ok(projects.length >= 15 && repos.length === 6 && ongoing.length === 2 && labs.length >= 3)
   for (const item of [...projects, ...ongoing]) {
     assert.match(item.slug, /^[a-z0-9-]+$/)
     assert.equal(new URL(item.url).protocol, 'https:')
     for (const width of [640, 1440])
-      assert.ok(fs.statSync('public/images/' + item.slug + '-' + width + '.webp').size > 1000)
+      assert.ok(
+        fs.statSync('public/images/' + (item.art ?? item.slug) + '-' + width + '.webp').size > 1000,
+      )
   }
   for (const p of projects) {
     if (p.feature) assert.ok(p.detail?.[1]?.length)
@@ -94,6 +96,7 @@ test('selected projects follow the editorial order', () => {
       [4, 'siargaohotels'],
       [5, 'zung-zung-sangco'],
       [6, 'hillsbrook-farm'],
+      [7, 'aura'],
     ],
   )
 })
@@ -207,7 +210,12 @@ test('a kept message survives only in the shape it was saved in', () => {
   assert.throws(() => letter('{broken'))
 })
 test('an address needs a full domain', () => {
-  for (const ok of ['ana@example.com', ' ana@mail.example.ph ', 'a.b+c@sub.example.co.uk', 'ana@bücher.example'])
+  for (const ok of [
+    'ana@example.com',
+    ' ana@mail.example.ph ',
+    'a.b+c@sub.example.co.uk',
+    'ana@bücher.example',
+  ])
     assert.ok(reachable(ok), ok)
   for (const bad of ['a@b', 'a@b.', 'a@.com', 'a b@example.com', '@example.com', 'ana@example.c', ''])
     assert.ok(!reachable(bad), bad)
@@ -218,7 +226,7 @@ test('project light and the story in the flight', () => {
     for (const tone of p.tones) assert.match(tone, /^#[0-9a-f]{6}$/)
     assert.ok(fs.existsSync('public/share/' + p.slug + '.jpg'), p.slug)
     // The thumbnail wall must never go back to full-size pictures.
-    assert.ok(fs.statSync('public/images/' + p.slug + '-320.webp').size < 20000, p.slug)
+    assert.ok(fs.statSync('public/images/' + (p.art ?? p.slug) + '-320.webp').size < 20000, p.slug)
   }
   // Lines appear in order, never together, inside the flight.
   let before = 0.2
@@ -227,5 +235,6 @@ test('project light and the story in the flight', () => {
     before = to
   }
   // The years come from the experience section.
-  for (const [when] of story.slice(0, -1)) assert.ok(historyRows.some(([years]) => years.startsWith(when)))
+  for (const [when] of story.slice(0, -1))
+    assert.ok(historyRows.some(([years]) => years.startsWith(when)))
 })

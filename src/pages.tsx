@@ -13,7 +13,7 @@ import {
   story,
   topics,
 } from './content.ts'
-import { projects, repos, type Project } from './work.ts'
+import { media, picture, projects, repos, type Project } from './work.ts'
 import { Actions, Email, Icon, Live, Shot, StudyLink } from './ui.tsx'
 import { Exhibit, Lab, LabGallery } from './exhibit.tsx'
 
@@ -125,12 +125,12 @@ function Featured() {
           data-tones={p.tones.join(' ')}
         >
           <div className="aura" aria-hidden="true">
-            <img alt="" loading="lazy" width="320" height="200" src={'/images/' + p.slug + '-320.webp'} />
+            <img alt="" loading="lazy" width="320" height="200" src={picture(p) + '-320.webp'} />
           </div>
           {/* The browser holds these in place while the articles scroll by. See carousel.ts. */}
           <div className="track">
             <div className="pin">
-              <a className="cover" data-reel={p.slug} href={caseUrl(p.slug)}>
+              <a className="cover" data-reel={media(p)} href={caseUrl(p.slug)}>
                 <Shot p={p} shared />
                 <div className="plate">
                   <span>{p.category}</span>
@@ -368,7 +368,7 @@ function Work() {
           {projects.map((p) => (
             <a
               key={p.slug}
-              data-reel={p.feature ? p.slug : undefined}
+              data-reel={p.feature ? media(p) : undefined}
               href={caseUrl(p.slug)}
               aria-label={p.title}
             >
@@ -377,9 +377,9 @@ function Work() {
                 width="640"
                 height="400"
                 alt=""
-                srcSet={'/images/' + p.slug + '-320.webp 320w, /images/' + p.slug + '-640.webp 640w'}
+                srcSet={picture(p) + '-320.webp 320w, ' + picture(p) + '-640.webp 640w'}
                 sizes="(max-width:760px) 27vw, 17vw"
-                src={'/images/' + p.slug + '-640.webp'}
+                src={picture(p) + '-640.webp'}
               />
             </a>
           ))}
@@ -418,7 +418,11 @@ function Work() {
                   data-kind={p.kind}
                   data-words={[p.title, p.category, p.credit, ...p.stack].join(' ')}
                 >
-                  <a className="entry" data-reel={p.feature ? p.slug : undefined} href={caseUrl(p.slug)}>
+                  <a
+                    className="entry"
+                    data-reel={p.feature ? media(p) : undefined}
+                    href={caseUrl(p.slug)}
+                  >
                     <Shot p={p} thumb />
                     <div>
                       <h3>{p.title}</h3>
@@ -476,13 +480,7 @@ function Case({ p }: { p: Project }) {
             <Icon name="close" />
           </button>
           <button className="zoom" aria-label="Zoom image" aria-pressed="false">
-            <img
-              alt={p.alt}
-              loading="lazy"
-              width="1440"
-              height="900"
-              src={'/images/' + p.slug + '-1440.webp'}
-            />
+            <img alt={p.alt} loading="lazy" width="1440" height="900" src={picture(p) + '-1440.webp'} />
           </button>
         </dialog>
         <figcaption>

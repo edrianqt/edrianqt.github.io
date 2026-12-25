@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { email, git, resume, caseUrl } from './content.ts'
-import type { Project } from './work.ts'
+import { picture, type Project } from './work.ts'
 const paths = {
   arrow: 'M4 12h16m-7-7 7 7-7 7',
   out: 'M5 19 19 5M6 5h13v13',
@@ -201,12 +201,12 @@ export function Shot({
   shared = false,
   thumb = false,
 }: {
-  p: { slug: string; alt: string }
+  p: { slug: string; alt: string; art?: string }
   priority?: boolean
   shared?: boolean
   thumb?: boolean
 }) {
-  const url = '/images/' + p.slug
+  const url = picture(p)
   return (
     <div className="shot" data-handoff={shared ? p.slug : undefined}>
       <img

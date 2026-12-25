@@ -179,12 +179,12 @@ details,
   --yaw: 0;
   --rise: 0;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 1vw;
   transform-style: preserve-3d;
   transform: translateZ(-16vw) rotateX(calc(-7deg * var(--rise))) rotateY(calc(var(--yaw) * 10deg));
   transition: transform 0.67s var(--ease);
-  padding: 3vw 6vw;
+  padding: 3vw 13vw;
 }
 .wall a {
   display: block;
@@ -456,8 +456,8 @@ nav a,
   }
 
   .wall {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 9px;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
     padding: 8px;
   }
   .walltitle {

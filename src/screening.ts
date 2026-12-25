@@ -150,7 +150,7 @@ export function screening(motion: MediaQueryList) {
     poster.alt = ''
     rift.prepend(poster)
     screen.append(image)
-    if (innerWidth > 630) image.src = '/images/' + slug + '-1440.webp'
+    if (innerWidth > 630) image.src = image.src.replace(/-\d+\.webp$/, '-1440.webp')
     if (allowed())
       try {
         lens = refraction(node, img, canvas)

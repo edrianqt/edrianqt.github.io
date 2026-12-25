@@ -31,7 +31,7 @@ body{background:
 .shot{position:absolute;left:584px;top:88px;width:664px;border-radius:26px;overflow:hidden;border:4px solid color-mix(in srgb,${p.tones[0]} 66%,#3d5566);
  box-shadow:0 0 110px color-mix(in srgb,${p.tones[0]} 46%,transparent),0 40px 80px #0009;transform:rotateY(-15deg) rotateX(3deg) rotateZ(1.6deg)}
 .shot img{display:block;width:100%;aspect-ratio:1.6;object-fit:cover;object-position:top}
-</style><div class="room"><div class="shot"><img src="${webp(p.slug + '-1440')}"></div></div>
+</style><div class="room"><div class="shot"><img src="${webp((p.art ?? p.slug) + '-1440')}"></div></div>
 <div class="brand">${mark}Edrian Nathaniel</div>
 <div class="words"><small>${safe(p.category)}</small><h1 style="font-size:${p.title.length > 22 ? 58 : p.title.length > 15 ? 70 : 80}px">${safe(p.title)}</h1><p>Case study</p></div>`
 const home = `<style>${style}
