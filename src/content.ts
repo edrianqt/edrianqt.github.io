@@ -6,15 +6,6 @@ export const booking = git + '/siargaohotels'
 export const caseUrl = (slug: string) => '/work/' + slug + '/'
 export const ongoing = [
   {
-    slug: 'aura',
-    title: 'AURA',
-    url: 'https://aura.edrian.dev/',
-    kind: 'Interactive commerce',
-    intro:
-      'Turn a fragrance bottle in the light and explore four fictional scents. The store runs in test mode.',
-    alt: 'Ember bottle on the amber AURA collection screen',
-  },
-  {
     slug: 'discover-siargao',
     title: 'Discover Siargao',
     url: 'https://siargao.edrian.dev/',

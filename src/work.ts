@@ -20,6 +20,9 @@ export type Project = {
   architecture: { layer: string; detail: string }[]
   challenges: { challenge: string; solution: string }[]
   stack: string[]
+  // Name of the picture and clip files when it differs from the slug. Browsers
+  // keep them for days, so a new picture or clip needs a new name.
+  art?: string
   alt: string
   caption: string
   outcome: string
@@ -27,7 +30,83 @@ export type Project = {
   detail?: [heading: string, copy: string]
   feature: number
 }
+export const media = (p: { slug: string; art?: string }) => p.art ?? p.slug
+export const picture = (p: { slug: string; art?: string }) => '/images/' + media(p)
 export const projects: Project[] = [
+  {
+    slug: 'aura',
+    tones: ['#f0935a', '#58b4cf'],
+    detail: [
+      'Four bottles, four climates',
+      'The page opens on four bottles in front of four columns of light. Point at one and the room takes its colour. Choose it and the camera flies in, then scrolling moves you through its world.',
+    ],
+    title: 'AURA',
+    category: 'Interactive fragrance concept',
+    kind: 'Interactive',
+    status: 'Live website · Store in test mode',
+    credit: 'Personal project · Design & development',
+    place: 'Philippines',
+    period: '2026',
+    url: 'https://aura.edrian.dev/',
+    linkState: 'ok',
+    intro:
+      'I invented a fragrance house and gave each of its four scents a world in 3D. Choose a bottle, scroll through its world, then engrave your own.',
+    problem:
+      'A screen can’t carry a scent. I wanted light, glass and movement to suggest one instead, on a site that still works as a store. The brand, the products and the prices are fictional, and no real orders are placed.',
+    role: [
+      'Designed the brand, the four worlds and every page',
+      'Built the bottle with a Blender script and lit it live in the browser',
+      'Built the scroll journey from the four bottles into each world',
+      'Built the atelier, the scent finder and the bag',
+    ],
+    steps: [
+      'Built every page in plain HTML first, then added the 3D over a matching still',
+      'Finished Ember from start to end before the other three worlds',
+      'Measured the live site on a Windows laptop and fixed what made it wait',
+    ],
+    architecture: [
+      {
+        layer: 'Interface',
+        detail: 'Next.js and TypeScript, with text and links ready before any 3D loads',
+      },
+      {
+        layer: '3D',
+        detail:
+          'One bottle in React Three Fiber, with its own GLSL for the glass, the wet floor and the light',
+      },
+      {
+        layer: 'Motion',
+        detail: 'Scroll position drives the camera, the words and the cuts. GSAP times the entrances',
+      },
+      {
+        layer: 'Atelier',
+        detail: 'Glass, cap, size and up to 12 engraved characters, kept in a link you can share',
+      },
+      {
+        layer: 'Delivery',
+        detail: 'Cloudflare Workers, with full versions for reduced motion, no 3D and no JavaScript',
+      },
+    ],
+    challenges: [
+      {
+        challenge: 'A first visit on a Windows laptop froze for about 10 seconds while the 3D got ready.',
+        solution:
+          'The graphics driver now prepares everything in the background while the still image stays up. On the same laptop, the longest pause fell to 0.2 seconds.',
+      },
+      {
+        challenge: 'Real glass is expensive to draw on built-in graphics.',
+        solution:
+          'Quality follows the device. The journey through Ember runs at 55 to 58 frames a second on an Intel Iris Xe at the middle setting.',
+      },
+    ],
+    stack: ['Next.js', 'React', 'TypeScript', 'Three.js', 'React Three Fiber', 'GSAP', 'GLSL', 'Blender'],
+    art: 'aura-four-worlds',
+    alt: 'AURA opening screen with four perfume bottles in front of columns of orange, blue, pink and grey light',
+    caption: 'Opening screen, four worlds',
+    outcome: 'Four worlds to scroll through, a bottle you can engrave and a five-question scent finder',
+    related: ['hillsbrook-farm', 'zung-zung-sangco'],
+    feature: 7,
+  },
   {
     slug: 'hillsbrook-farm',
     tones: ['#8fe07a', '#ffa566'],
@@ -45,13 +124,13 @@ export const projects: Project[] = [
     url: 'https://hillsbrook.farm/',
     linkState: 'ok',
     intro:
-      'I turned a dairy delivery route into a five-step story. Tap a building to explore the farm, or go straight to an order in Messenger.',
+      'I built the page as one day on the farm. Follow the milk from sunrise in the fields to the boat for Siargao, then order in Messenger.',
     problem:
       'The farm needed customers in Siargao and Bucas Grande to understand where the milk comes from and to order without friction, in the languages they speak.',
     role: [
       'Designed and built the full site',
-      'Built the 3D farm scene with clickable buildings and interactive cows',
-      'Built the scroll-driven five-step “Farm to You” journey',
+      'Built a 3D farm you can look around, with cows that turn and show a name tag',
+      'Built the five-step “Farm to You” journey, with a bottle that fills as you scroll',
       'Set up English, Bisaya and Filipino versions',
     ],
     steps: [
@@ -88,13 +167,19 @@ export const projects: Project[] = [
       },
       {
         challenge: 'Customers order through Messenger, not carts.',
-        solution: 'Ordering is a single tap that opens Messenger, matching how buyers already order.',
+        solution: 'Every product opens Messenger with the order already written.',
+      },
+      {
+        challenge: 'White haze behind the headline hid about half the farm.',
+        solution:
+          'I moved the horizon to the middle. The words now have the sky and the farm has the rest.',
       },
     ],
     stack: ['React', 'Three.js', 'React Three Fiber', 'GSAP'],
-    alt: 'Hillsbrook Farm homepage with the 3D farm scene',
-    caption: 'Homepage, 3D farm hero',
-    outcome: 'Explorable 3D farm with clickable buildings and cows you can tap',
+    art: 'hillsbrook-farm-sunrise',
+    alt: 'Hillsbrook Farm homepage with the 3D farm at sunrise',
+    caption: 'Homepage, sunrise on the farm',
+    outcome: 'A 3D farm to look around, cows you can tap and a page that ends at dusk with the lamps on',
     related: ['zung-zung-sangco', 'siargaohotels'],
     feature: 6,
   },
@@ -102,8 +187,8 @@ export const projects: Project[] = [
     slug: 'zung-zung-sangco',
     tones: ['#ffd2bd', '#e98a7a'],
     detail: [
-      'Fabric in motion',
-      'I let the silk drift behind the collection name and kept rentals separate from bespoke gowns. A visitor can find an entourage package without following the custom fitting process.',
+      'One piece of silk',
+      'The silk hangs over the opening, falls onto a dress form and becomes a gown. At sunset it returns as the drape on a beach arch. Rentals stay separate, so a visitor can find an entourage package without following the custom fitting process.',
     ],
     title: 'Zung Zung Sangco',
     category: 'Couture atelier website',
@@ -115,13 +200,13 @@ export const projects: Project[] = [
     url: 'https://zungzungsangco.com/',
     linkState: 'ok',
     intro:
-      'I built a couture catalogue around silk in motion, with separate paths for a custom gown, a rental and an event booking.',
+      'Scroll and a gown is sketched, draped, measured and finished in front of you. I built separate paths for a custom gown, a rental and an event.',
     problem:
       'The atelier needed one elegant place to present collections, explain how a custom gown is made and take bookings.',
     role: [
       'Designed and built the site',
-      'Built the 3D flowing-silk and floating-pearl hero',
-      'Built collections, rental packages, event styling and booking pages',
+      'Built the silk, the gown and the beach at sunset in code, with no 3D model files',
+      'Built the portfolio, saved board, rental packages, event styling and booking',
       'Deployed on Cloudflare Workers',
     ],
     steps: [
@@ -135,7 +220,11 @@ export const projects: Project[] = [
       },
       {
         layer: '3D',
-        detail: 'Silk cloth and pearls rendered in real time in the hero',
+        detail: 'One camera path from the silk to the gown to the beach, driven by scrolling',
+      },
+      {
+        layer: 'Fallback',
+        detail: 'A still picture for every chapter when motion or 3D is off',
       },
       {
         layer: 'Hosting',
@@ -148,11 +237,18 @@ export const projects: Project[] = [
         solution:
           'Slow, soft cloth motion and a restrained palette so the 3D reads as fabric, not a tech demo.',
       },
+      {
+        challenge:
+          'Opening all the photos made the page longer, and the beach appeared behind the wrong chapter.',
+        solution:
+          'The scene now reads its place from the page in every frame, so it always keeps in step.',
+      },
     ],
-    stack: ['React', '3D', 'Cloudflare Workers'],
-    alt: 'Zung Zung Sangco homepage with a 3D silk hero',
+    stack: ['React', 'TypeScript', 'Three.js', 'React Three Fiber', 'Cloudflare Workers'],
+    art: 'zung-zung-sangco-silk',
+    alt: 'Zung Zung Sangco homepage with blush silk hanging beside the name',
     caption: 'Homepage, silk and pearls',
-    outcome: '3D hero of flowing silk and floating pearls',
+    outcome: 'A gown you can turn and recolour, 47 photos to browse and a board for favourites',
     related: ['hillsbrook-farm', 'post-meridiem-spirits'],
     feature: 5,
   },

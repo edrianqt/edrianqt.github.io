@@ -173,6 +173,10 @@
   transform: none;
 }
 @media (min-width: 761px) {
+  .deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3.5vw;
+  }
   .deck article {
     translate: 0 calc(var(--side) * 22px);
     rotate: y calc(var(--side) * -12deg);
@@ -700,15 +704,11 @@
 }
 
 #ongoing-projects[data-active='0'] {
-  --hot: 20%;
-  --hue: #ab52214a;
-}
-#ongoing-projects[data-active='1'] {
-  --hot: 52%;
+  --hot: 28%;
   --hue: #077a7657;
 }
-#ongoing-projects[data-active='2'] {
-  --hot: 84%;
+#ongoing-projects[data-active='1'] {
+  --hot: 74%;
   --hue: #435aa960;
 }
 #ongoing-projects:after {

@@ -504,8 +504,9 @@ const palette = [
   [0.54, 0.55, 1, 0.04],
   [0.33, 1, 0.92, 0.54],
 ]
-function lightPath(phase: number) {
-  const index = Math.min(palette.length - 1, Math.max(0, phase - 5))
+// Counted from the last featured project.
+function lightPath(past: number) {
+  const index = Math.min(palette.length - 1, Math.max(0, past))
   const a = Math.floor(index),
     b = Math.min(a + 1, palette.length - 1)
   const t = index - a,
@@ -519,8 +520,11 @@ const smooth = (v: number) => {
 export function flight(canvas: HTMLCanvasElement, low: boolean) {
   // Every featured project lights the room with two colours of its own.
   const lamps = Array.from(document.querySelectorAll<HTMLElement>('.feature[data-tones]'), (node) =>
-    node.dataset.tones!.split(' ').map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)),
+    node.dataset
+      .tones!.split(' ')
+      .map((hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)),
   )
+  const last = lamps.length ? lamps.length - 1 : 5
   function lamplight(at: number) {
     const i = Math.min(lamps.length - 1, Math.max(0, Math.floor(at))),
       next = lamps[Math.min(lamps.length - 1, i + 1)],
@@ -577,7 +581,7 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
       gl.uniform4f(u[2], material, zoom, light, velocity)
       const f = 0.5 + 0.5 * Math.sin(distance * 1.68)
       gl.uniform4f(u[4], phase, turn, centre, bank)
-      const color = lightPath(phase),
+      const color = lightPath(phase - last),
         near = lamps.length ? smooth((distance - 2.1) / 1.84) * (1 - turn) : 0,
         [main, second] = near ? lamplight(phase) : [color, color]
       const mixed = [0.31 + 0.55 * f, 0.92 - 0.23 * f, 1 - 0.35 * f].map(
@@ -824,10 +828,11 @@ export function flight(canvas: HTMLCanvasElement, low: boolean) {
           )
           if (timed) gl.endQuery(timer.TIME_ELAPSED_EXT)
         }
-        const k = Math.max(0, Math.min(1, (phase - 5.01) / 1.12))
+        const k = Math.max(0, Math.min(1, (phase - last - 0.01) / 1.12))
         turn = k * k * (3 - 2 * k)
-        centre = lightPath(phase)[3] * (ratio < 0.85 ? 0.42 : 1)
-        bank = 0.46 * Math.sin(phase * 1.34) + 0.23 * (phase - 5) + 0.1 * Math.sin(time * 0.28)
+        centre = lightPath(phase - last)[3] * (ratio < 0.85 ? 0.42 : 1)
+        bank =
+          0.46 * Math.sin((phase - last + 5) * 1.34) + 0.23 * (phase - last) + 0.1 * Math.sin(time * 0.28)
         gl.viewport(0, 0, wide, high)
         gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
         if (flying && trip!.covers()) {

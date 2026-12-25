@@ -60,6 +60,7 @@ try {
       'feature-4',
       'feature-5',
       'feature-6',
+      'feature-7',
       'ongoing-projects',
       'engineer',
       'journey',
@@ -99,8 +100,8 @@ try {
         assert.ok(state.draws > samples.at(-1).draws)
       }
       samples.push({ id, ...state })
-      if (index === 11) await page.screenshot({ path: directory + 'flight-' + width + '.jpg' })
-      if (index >= 6) continue
+      if (index === 12) await page.screenshot({ path: directory + 'flight-' + width + '.jpg' })
+      if (index >= 7) continue
       const anchor = page.locator(sel + ' .cover')
       const href = await anchor.getAttribute('href')
       const home = page.url()
@@ -150,16 +151,16 @@ try {
       assert.ok(await anchor.evaluate((n) => n === document.activeElement))
     }
     await page
-      .locator('#feature-6')
+      .locator('#feature-7')
       .evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
-    await page.waitForFunction(() => Math.abs(window.capture.phase - 5) < 0.05)
+    await page.waitForFunction(() => Math.abs(window.capture.phase - 6) < 0.05)
     assert.equal(await page.evaluate(() => window.capture.contexts), 1)
     assert.deepEqual(errors, [])
     report.push({ width, height, samples, errors })
     console.log(
       width,
       samples.map((s) => s.phase.toFixed(2)),
-      'six previews, return, scroll and continuous camera passed',
+      'seven previews, return, scroll and continuous camera passed',
     )
     await page.close()
   }

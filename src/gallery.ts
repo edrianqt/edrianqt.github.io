@@ -98,8 +98,8 @@ export function enhance(motion: MediaQueryList) {
     wall.style.setProperty('--yaw', String(x))
     wall.style.setProperty('--rise', String(y))
     tiles.forEach((tile, i) => {
-      const side = (i % 5) - 2
-      const row = Math.floor(i / 5) - 1
+      const side = ((i % 4) - 1.5) * 1.33
+      const row = (Math.floor(i / 4) - 1.5) * 0.67
       const focus = tile === live
       const push = focus ? 1 : 0
       tile.style.setProperty('--lift', String(push))

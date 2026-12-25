@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { gzipSync } from 'node:zlib'
 import { pages, site, resume } from '../src/content.ts'
-import { projects } from '../src/work.ts'
+import { media, projects } from '../src/work.ts'
 const read = (path) => fs.readFileSync('dist/' + path)
 const files = fs
   .readdirSync('dist', { recursive: true })
@@ -17,12 +17,13 @@ assert.equal(html.length, pages.length + 1)
 assert.equal(files.filter((n) => n.startsWith('share/')).length, projects.length + 1)
 // client, home scene, sculptures, passage and the shared astronaut
 assert.ok(scripts.length <= 8)
-for (const kind of ['.webm', '.mp4']) assert.equal(files.filter((n) => n.endsWith(kind)).length, 6)
+for (const kind of ['.webm', '.mp4'])
+  assert.equal(files.filter((n) => n.endsWith(kind)).length, projects.filter((p) => p.feature).length)
 for (const project of projects.filter((p) => p.feature)) {
-  const bytes = read('reels/' + project.slug + '.webm')
+  const bytes = read('reels/' + media(project) + '.webm')
   assert.equal(bytes.readUInt32BE(0), 0x1a45dfa3)
   // The index has to come before the pictures for a quick start.
-  const copy = read('reels/' + project.slug + '.mp4')
+  const copy = read('reels/' + media(project) + '.mp4')
   assert.equal(copy.toString('latin1', 4, 8), 'ftyp')
   assert.ok(copy.indexOf('moov') < copy.indexOf('mdat'))
 }
@@ -63,11 +64,12 @@ assert.equal(
   createHash('sha256')
     .update(read(resume.slice(1)))
     .digest('hex'),
-  '3a967202055787eee932143acf0838705fbc0a8123deaAD7c56f296f6da52561'.toLowerCase(),
+  '8417508e4f409e3d54243f779ebdc42b72eeee6e094f6e48ebcc24b2e9e6c405'.toLowerCase(),
 )
 const bytes = Object.fromEntries([...scripts, ...css].map((name) => [name, gzipSync(read(name)).length]))
 assert.ok(Object.values(bytes).reduce((a, b) => a + b, 0) < 180000)
-for (const still of ['mid', 'mid-tall']) assert.ok(read('images/scene-0-' + still + '.webp').length < 190000)
+for (const still of ['mid', 'mid-tall'])
+  assert.ok(read('images/scene-0-' + still + '.webp').length < 190000)
 const figure = files.filter((n) => /^assets\/astronaut-.*\.bin$/.test(n))
 assert.equal(figure.length, 1)
 assert.ok(read(figure[0]).length < 420000)

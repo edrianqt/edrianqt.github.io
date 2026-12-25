@@ -22,7 +22,13 @@ function check(p, errors) {
   p.on('pageerror', (e) => errors.push([p.url(), e.message]))
   p.on('request', (r) => {
     // WebKit also reports the videos that the page holds in memory as requests.
-    if (r.method() !== 'GET' || !r.url().replace(/^blob:/, '').startsWith(base))
+    if (
+      r.method() !== 'GET' ||
+      !r
+        .url()
+        .replace(/^blob:/, '')
+        .startsWith(base)
+    )
       errors.push(r.method() + ' ' + r.url())
   })
 }
@@ -51,6 +57,7 @@ async function journeys(browser, engine) {
     'SiargaoHotels.ph',
     'Zung Zung Sangco',
     'Hillsbrook Farm',
+    'AURA',
   ])
   await p.locator('.years button').last().click()
   await p.waitForFunction(() => document.activeElement?.getAttribute('data-year') === '2018–2020')
