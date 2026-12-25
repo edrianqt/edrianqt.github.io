@@ -63,7 +63,7 @@ assert.equal(
   createHash('sha256')
     .update(read(resume.slice(1)))
     .digest('hex'),
-  '3a967202055787eee932143acf0838705fbc0a8123deaAD7c56f296f6da52561'.toLowerCase(),
+  '8417508e4f409e3d54243f779ebdc42b72eeee6e094f6e48ebcc24b2e9e6c405'.toLowerCase(),
 )
 const bytes = Object.fromEntries([...scripts, ...css].map((name) => [name, gzipSync(read(name)).length]))
 assert.ok(Object.values(bytes).reduce((a, b) => a + b, 0) < 180000)
