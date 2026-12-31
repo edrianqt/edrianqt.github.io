@@ -78,6 +78,7 @@ export const projects: Project[] = [
       },
     ],
     stack: ['Three.js', 'WebGL', 'TypeScript', 'Vite', 'SVG'],
+    art: 'amihan-house-tour',
     alt: 'Amihan House above the rocky shore, with a sunlit timber facade and a pool facing the sea',
     caption: 'The approach from the water in Siargao.',
     outcome:

@@ -9,10 +9,11 @@ export const ongoing = [
     slug: 'discover-siargao',
     title: 'Discover Siargao',
     url: 'https://siargao.edrian.dev/',
-    kind: 'Island atlas',
+    kind: 'Playable island guide',
+    art: 'discover-siargao-ride',
     intro:
-      'Explore Siargao and Bucas Grande in relief. A destination guide and a local itinerary keep trip planning within reach.',
-    alt: 'Island atlas with the 3D terrain of Siargao and Bucas Grande',
+      'Ride a motorbike, sail an outrigger boat and surf Cloud 9 on a small 3D Siargao. There are 22 places to find, plus a travel guide and a trip planner.',
+    alt: 'A rider on a wooden pier facing giant SIARGAO letters on a 3D beach, beside the Ride Siargao start menu',
   },
   {
     slug: 'terra',

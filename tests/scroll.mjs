@@ -1,5 +1,6 @@
 import { chromium } from 'playwright'
 import assert from 'node:assert/strict'
+import { projects } from '../src/work.ts'
 // A phone scrolls the page at 60 or 120 frames a second while scripts may run at
 // half of that. Between two script frames nothing may leave its place, so every
 // check here scrolls and measures in one go, before any script can answer.
@@ -9,6 +10,7 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 const passed = []
+const count = projects.filter((p) => p.feature).length
 const open = async (width, height, { path = '/', scene = false } = {}) => {
   const phone = width < 800
   const page = await browser.newPage({ viewport: { width, height }, hasTouch: phone, isMobile: phone })
@@ -66,7 +68,7 @@ try {
     [1440, 900],
   ]) {
     const page = await open(w, h)
-    for (const at of [0.02, 0.3, 1, 2.6, 5.9]) {
+    for (const at of [0.02, 0.3, 1, 2.6, count - 1.1]) {
       await project(page, at)
       await page.waitForTimeout(700)
       const moved = await carried(page)
@@ -76,7 +78,7 @@ try {
         `project ${at + 1} at ${w}: the scroll drags it ${moved}`,
       )
     }
-    for (const at of [-0.4, 6.3]) {
+    for (const at of [-0.4, count - 0.7]) {
       await project(page, at)
       await page.waitForTimeout(700)
       const moved = await carried(page)
@@ -114,7 +116,7 @@ try {
     passed.push('no words are pushed against the scroll anywhere on the page')
 
     // Each project comes to the middle of the window, with nothing in front of it.
-    for (const i of [0, 1, 2, 3, 4, 5, 6]) {
+    for (const i of Array(count).keys()) {
       await project(page, i)
       await page.waitForTimeout(700)
       const [off, own] = await page.evaluate((i) => {
@@ -149,7 +151,7 @@ try {
         n.querySelectorAll('p, button').length,
       ]),
     )
-    assert.deepEqual(plain, Array(8).fill([1, 1, 0]))
+    assert.deepEqual(plain, Array(count).fill([1, 1, 0]))
     await project(page, 1)
     await page.waitForTimeout(700)
     await page.locator('#feature-2 .cover').click()
