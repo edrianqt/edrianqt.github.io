@@ -34,6 +34,62 @@ export const media = (p: { slug: string; art?: string }) => p.art ?? p.slug
 export const picture = (p: { slug: string; art?: string }) => '/images/' + media(p)
 export const projects: Project[] = [
   {
+    slug: 'amihan-house',
+    tones: ['#f0b67a', '#7baab8'],
+    title: 'Amihan House',
+    category: '3D architectural tour',
+    kind: 'Interactive',
+    status: 'Live website · Fictional residence',
+    credit: 'Personal project · Design & development',
+    place: 'Siargao, Philippines',
+    period: '2026',
+    url: 'https://amihan.edrian.dev/',
+    linkState: 'ok',
+    intro:
+      'I designed a fictional coastal home in Siargao. Scroll from the water to the living pavilion, follow the pool terrace and step inside the suites.',
+    problem:
+      'A view from the water shows how the house sits on the coast. It tells you very little about how the rooms connect. I wanted visitors to see both without losing their place.',
+    role: [
+      'Designed the tour and its five chapters',
+      'Built the 3D house, coastal scene and camera movement',
+      'Drew floor plans for both levels',
+    ],
+    steps: [
+      'Framed the house from offshore so the terrace and the two floors are visible together',
+      'Lined up the camera approach with the view from the living pavilion',
+      'Added room details and plans that open over the tour',
+    ],
+    architecture: [
+      {
+        layer: 'House',
+        detail: 'Three.js renders the glTF model, shadows and pool reflections in the browser.',
+      },
+      {
+        layer: 'Tour',
+        detail: 'TypeScript maps scroll position to the camera path and the active chapter.',
+      },
+      { layer: 'Plans', detail: 'Two SVG drawings keep room labels sharp as visitors zoom in.' },
+    ],
+    challenges: [
+      {
+        challenge: 'Keeping the house visible when 3D is unavailable',
+        solution:
+          'A still view of the residence takes the place of the WebGL scene. Visitors can still explore the rooms and plans.',
+      },
+    ],
+    stack: ['Three.js', 'WebGL', 'TypeScript', 'Vite', 'SVG'],
+    alt: 'Amihan House above the rocky shore, with a sunlit timber facade and a pool facing the sea',
+    caption: 'The approach from the water in Siargao.',
+    outcome:
+      'Visitors can tour five chapters at their own pace or jump straight to a room and check its position on the floor plan.',
+    related: ['hillsbrook-farm', 'aura'],
+    detail: [
+      'From the terrace to the plan',
+      'Open a floor plan, switch levels and zoom in on a room. Close the plan and the tour resumes at the same view.',
+    ],
+    feature: 1,
+  },
+  {
     slug: 'aura',
     tones: ['#f0935a', '#58b4cf'],
     detail: [
@@ -105,7 +161,7 @@ export const projects: Project[] = [
     caption: 'Opening screen, four worlds',
     outcome: 'Four worlds to scroll through, a bottle you can engrave and a five-question scent finder',
     related: ['hillsbrook-farm', 'zung-zung-sangco'],
-    feature: 7,
+    feature: 8,
   },
   {
     slug: 'hillsbrook-farm',
@@ -181,7 +237,7 @@ export const projects: Project[] = [
     caption: 'Homepage, sunrise on the farm',
     outcome: 'A 3D farm to look around, cows you can tap and a page that ends at dusk with the lamps on',
     related: ['zung-zung-sangco', 'siargaohotels'],
-    feature: 6,
+    feature: 7,
   },
   {
     slug: 'zung-zung-sangco',
@@ -250,7 +306,7 @@ export const projects: Project[] = [
     caption: 'Homepage, silk and pearls',
     outcome: 'A gown you can turn and recolour, 47 photos to browse and a board for favourites',
     related: ['hillsbrook-farm', 'post-meridiem-spirits'],
-    feature: 5,
+    feature: 6,
   },
   {
     slug: 'avalon-events-center',
@@ -312,7 +368,7 @@ export const projects: Project[] = [
     caption: 'Homepage',
     outcome: '"Plan your event" call to action site-wide',
     related: ['vanna-vans', 'eyes-on-45th'],
-    feature: 1,
+    feature: 2,
   },
   {
     slug: 'post-meridiem-spirits',
@@ -357,7 +413,7 @@ export const projects: Project[] = [
     caption: 'Homepage, video hero',
     outcome: 'Full-width video hero',
     related: ['zung-zung-sangco', 'siargaohotels'],
-    feature: 2,
+    feature: 3,
   },
   {
     slug: 'siargaohotels',
@@ -430,7 +486,7 @@ export const projects: Project[] = [
     caption: 'Homepage, search',
     outcome: 'Hotel, tour and rental search with filters, sorting and pagination',
     related: ['avalon-events-center', 'hillsbrook-farm'],
-    feature: 4,
+    feature: 5,
   },
   {
     slug: 'alagamind',
@@ -843,7 +899,7 @@ export const projects: Project[] = [
     caption: 'Homepage',
     outcome: 'Mega menu of eight models with Drive/Sleep counts',
     related: ['christensen-law', 'avalon-events-center'],
-    feature: 3,
+    feature: 4,
   },
   {
     slug: 'christensen-law',
