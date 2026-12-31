@@ -149,7 +149,7 @@ try {
         n.querySelectorAll('p, button').length,
       ]),
     )
-    assert.deepEqual(plain, Array(7).fill([1, 1, 0]))
+    assert.deepEqual(plain, Array(8).fill([1, 1, 0]))
     await project(page, 1)
     await page.waitForTimeout(700)
     await page.locator('#feature-2 .cover').click()

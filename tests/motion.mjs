@@ -114,12 +114,13 @@ try {
     await travel(y, 1080)
     await grab(name, 740)
   }
-  await visit('feature-2', 'post-meridiem')
-  await visit('feature-3', 'vanna')
-  await visit('feature-4', 'hotels')
-  await visit('feature-5', 'zung')
-  await visit('feature-6', 'farm')
-  await visit('feature-7', 'aura')
+  await visit('feature-2', 'avalon')
+  await visit('feature-3', 'post-meridiem')
+  await visit('feature-4', 'vanna')
+  await visit('feature-5', 'hotels')
+  await visit('feature-6', 'zung')
+  await visit('feature-7', 'farm')
+  await visit('feature-8', 'aura')
   await page.mouse.move(38, 120)
   await visit('ongoing-projects', 'development')
   await click('#ongoing-projects button:last-child')
@@ -169,7 +170,7 @@ try {
   await click('.links a[href="/work/"]')
   await page.waitForURL('**/work/')
   await pause(630)
-  assert.equal(await page.locator('.wall a').count(), 16)
+  assert.equal(await page.locator('.wall a').count(), 17)
   const tile = page.locator('.wall a').nth(7)
   await tile.hover()
   await grab('gallery', 750)
@@ -230,7 +231,7 @@ try {
           'twist',
           'reset',
           'scroll passage',
-          'seven featured projects',
+          'eight featured projects',
           'project lens and scroll return',
           'archive preview',
           'case study handoff',

@@ -51,6 +51,7 @@ async function journeys(browser, engine) {
   assert.equal(await p.inputValue('#light'), '0')
   assert.equal(await p.locator('#systems,.tracebox,a[href$="#systems"]').count(), 0)
   assert.deepEqual(await p.locator('.feature h3').allTextContents(), [
+    'Amihan House',
     'Avalon Events Center',
     'Post Meridiem Spirits',
     'Vanna Vans',
@@ -95,10 +96,10 @@ async function journeys(browser, engine) {
   }
   await p.click('#empty button')
   assert.equal(await p.locator('.workrow:visible').count(), projects.length)
-  await p.locator('.entry').nth(2).focus()
+  await p.locator('.entry').nth(3).focus()
   assert.equal(await p.textContent('#preview p'), 'Vanna Vans')
   await p.locator('.entry').first().focus()
-  assert.equal(await p.textContent('#preview p'), 'Avalon Events Center')
+  assert.equal(await p.textContent('#preview p'), 'Amihan House')
   await open(p, '/contact/?project=zung-zung-sangco')
   assert.match(await p.inputValue('textarea[name=message]'), /Zung/)
   assert.equal(await p.inputValue('select[name=topic]'), 'Interactive 3D site')
@@ -266,7 +267,7 @@ async function advanced(b) {
       await page.addInitScript(() => {
         WebGL2RenderingContext.prototype.getShaderParameter = () => false
       })
-    if (scenario === 'images') await page.route('**/images/avalon-events-center*', (r) => r.abort())
+    if (scenario === 'images') await page.route('**/images/amihan-house*', (r) => r.abort())
     if (scenario === 'storage')
       await page.addInitScript(() => {
         Object.defineProperty(window, 'localStorage', {

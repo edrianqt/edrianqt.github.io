@@ -90,13 +90,14 @@ test('selected projects follow the editorial order', () => {
       .sort((a, b) => a.feature - b.feature)
       .map((p) => [p.feature, p.slug]),
     [
-      [1, 'avalon-events-center'],
-      [2, 'post-meridiem-spirits'],
-      [3, 'vanna-vans'],
-      [4, 'siargaohotels'],
-      [5, 'zung-zung-sangco'],
-      [6, 'hillsbrook-farm'],
-      [7, 'aura'],
+      [1, 'amihan-house'],
+      [2, 'avalon-events-center'],
+      [3, 'post-meridiem-spirits'],
+      [4, 'vanna-vans'],
+      [5, 'siargaohotels'],
+      [6, 'zung-zung-sangco'],
+      [7, 'hillsbrook-farm'],
+      [8, 'aura'],
     ],
   )
 })
